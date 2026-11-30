@@ -23,7 +23,7 @@ export async function GET(
   })
 
   if (!empresa) {
-    return NextResponse.json({ error: "Empresa no encontrada" }, { status: 404 })
+    return NextResponse.json({ error: "Carta no encontrada" }, { status: 404 })
   }
 
   const productos = await prisma.producto.findMany({
@@ -37,6 +37,11 @@ export async function GET(
     },
     orderBy: [{ categoria: { nombre: "asc" } }, { nombre: "asc" }],
   })
+
+  // Sin carta publicada → 404: no expone nombres de empresas por id.
+  if (productos.length === 0) {
+    return NextResponse.json({ error: "Carta no encontrada" }, { status: 404 })
+  }
 
   const categorias = Array.from(
     new Map(

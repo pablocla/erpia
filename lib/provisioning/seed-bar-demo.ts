@@ -22,6 +22,7 @@ import { FEATURE_FACTURACION_AFIP } from "@/lib/fiscal/afip-off-guard"
 import { setTenantPlan } from "@/lib/ops/tenant-plan-service"
 import { FEATURE_NAV_OCULTAR_PATHS } from "@/lib/comercial/nav-tenant-hide"
 import { BAR_DEMO_CUIT, BAR_DEMO_NOMBRE } from "@/lib/hospitalidad/bar-demo-constants"
+import { FEATURE_MENU_QR_PEDIDOS } from "@/lib/hospitalidad/comanda-mesa-service"
 
 export const BAR_DEMO_SKU = "core.claver"
 export const BAR_DEMO_PLAN = "Pro" as const
@@ -153,6 +154,9 @@ export async function seedBarDemo(): Promise<SeedBarDemoResult> {
     activado: true,
     parametros: { paths: [...BAR_DEMO_NAV_OCULTA] },
   })
+
+  // ── Pedidos anónimos por QR: opt-in SOLO para este tenant ─
+  await setFeature(empresaId, FEATURE_MENU_QR_PEDIDOS, { activado: true })
 
   // ── POS/caja + Ingresar ERP ─────────────────────────────
   await prisma.productoComercial.upsert({

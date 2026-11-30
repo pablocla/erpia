@@ -37,6 +37,9 @@ beforeEach(() => {
   }))
   mockPrismaClient.mesa.update.mockResolvedValue({})
   mockPrismaClient.comanda.findFirst.mockResolvedValue(null)
+  // carta publicada + opt-in menu_qr_pedidos (como el bar demo sembrado)
+  mockPrismaClient.producto.count.mockResolvedValue(27)
+  mockPrismaClient.featureEmpresa.findUnique.mockResolvedValue({ activado: true })
 })
 
 describe("carta QR por mesa", () => {
@@ -141,6 +144,57 @@ describe("carta QR por mesa", () => {
     const res = await getMenu(req("/api/public/menu/otro-slug"), params("otro-slug"))
     expect(res.status).toBe(404)
     expect(mockPrismaClient.empresa.findUnique).not.toHaveBeenCalled()
+  })
+
+  it("bar demo con flag: GET devuelve pedidosHabilitados=true y consulta la flag de SU empresa", async () => {
+    const res = await getMenu(req("/api/public/menu/bar-demo?mesa=4"), params("bar-demo"))
+    expect(res.status).toBe(200)
+    const json = await res.json()
+    expect(json.pedidosHabilitados).toBe(true)
+    expect(json.mesa).toMatchObject({ numero: 4 })
+    expect(mockPrismaClient.featureEmpresa.findUnique.mock.calls[0][0].where).toEqual({
+      empresaId_featureKey: { empresaId: 7, featureKey: "menu_qr_pedidos" },
+    })
+  })
+
+  it("tenant SIN flag menu_qr_pedidos: POST pedido → 403 y no crea ni suma nada", async () => {
+    mockPrismaClient.featureEmpresa.findUnique.mockResolvedValue(null)
+    const res = await postPedido(req("/api/public/menu/7/pedido", { mesa: 4, items: [{ productoId: 100, cantidad: 1 }] }), params("7"))
+    expect(res.status).toBe(403)
+    expect(mockPrismaClient.comanda.create).not.toHaveBeenCalled()
+    expect(mockPrismaClient.lineaComanda.createMany).not.toHaveBeenCalled()
+    expect(mockPrismaClient.mesa.update).not.toHaveBeenCalled()
+  })
+
+  it("flag explícitamente apagada (activado=false) también rechaza", async () => {
+    mockPrismaClient.featureEmpresa.findUnique.mockResolvedValue({ activado: false })
+    const res = await postPedido(req("/api/public/menu/7/pedido", { mesa: 4, items: [{ productoId: 100, cantidad: 1 }] }), params("7"))
+    expect(res.status).toBe(403)
+    expect(mockPrismaClient.comanda.create).not.toHaveBeenCalled()
+  })
+
+  it("tenant SIN flag: GET carta solo lectura (pedidosHabilitados=false, sin mesa)", async () => {
+    mockPrismaClient.featureEmpresa.findUnique.mockResolvedValue(null)
+    mockPrismaClient.producto.findMany.mockResolvedValue([
+      { id: 100, nombre: "IPA Pinta", descripcion: null, precioVenta: 4500, categoria: null },
+    ])
+    const res = await getMenu(req("/api/public/menu/7?mesa=4"), params("7"))
+    expect(res.status).toBe(200)
+    const json = await res.json()
+    expect(json.pedidosHabilitados).toBe(false)
+    expect(json.mesa).toBeNull()
+    expect(json.platos).toHaveLength(1)
+  })
+
+  it("empresa sin carta publicada → 404 sin nombre (no lista empresas por id)", async () => {
+    mockPrismaClient.empresa.findUnique.mockResolvedValue({ id: 8, nombre: "Otra SA" })
+    mockPrismaClient.producto.count.mockResolvedValue(0)
+    const get = await getMenu(req("/api/public/menu/8"), params("8"))
+    expect(get.status).toBe(404)
+    expect(JSON.stringify(await get.json())).not.toContain("Otra SA")
+    const post = await postPedido(req("/api/public/menu/8/pedido", { mesa: 1, items: [{ productoId: 1, cantidad: 1 }] }), params("8"))
+    expect(post.status).toBe(404)
+    expect(mockPrismaClient.comanda.create).not.toHaveBeenCalled()
   })
 
   it("self-order legacy ya no miente: 410", async () => {

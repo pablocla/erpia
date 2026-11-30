@@ -20,6 +20,8 @@ interface MenuPublicoResponse {
   error?: string
   empresa: { id: number; nombre: string; logoUrl: string | null }
   mesa: { id: number; numero: number; salonNombre: string } | null
+  /** Opt-in del local (menu_qr_pedidos). false → carta solo lectura, sin carrito. */
+  pedidosHabilitados?: boolean
   platos: PlatoPublico[]
 }
 
@@ -99,7 +101,7 @@ export default function MenuPublicoPage({ params, searchParams }: PageProps) {
     .filter((i): i is { plato: PlatoPublico; cantidad: number } => Boolean(i.plato) && i.cantidad > 0)
   const totalCarrito = itemsCarrito.reduce((a, i) => a + i.plato.precioVenta * i.cantidad, 0)
   const cantidadCarrito = itemsCarrito.reduce((a, i) => a + i.cantidad, 0)
-  const puedePedir = Boolean(data?.mesa)
+  const puedePedir = Boolean(data?.pedidosHabilitados && data?.mesa)
 
   const cambiar = (id: number, delta: number) => {
     setEnviado(null)
@@ -270,7 +272,7 @@ export default function MenuPublicoPage({ params, searchParams }: PageProps) {
         </div>
       )}
 
-      {!puedePedir && (
+      {data.pedidosHabilitados && !data.mesa && (
         <p className="mx-auto mt-6 max-w-lg px-4 text-center text-xs text-slate-500">
           Para pedir desde la mesa escaneá el QR de tu mesa.
         </p>

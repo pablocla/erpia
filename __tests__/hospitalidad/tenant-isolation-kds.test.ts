@@ -107,7 +107,9 @@ describe("/api/menu-publico pública (solo GET)", () => {
 
   it("GET filtra por empresa y no expone teléfono", async () => {
     mockPrismaClient.empresa.findUnique.mockResolvedValue({ id: 7, nombre: "Bar" })
-    mockPrismaClient.producto.findMany.mockResolvedValue([])
+    mockPrismaClient.producto.findMany.mockResolvedValue([
+      { id: 1, nombre: "IPA", descripcion: null, precioVenta: 4500, categoria: null },
+    ])
     const res = await menuPublico(new NextRequest("http://test.local/api/menu-publico/7"), {
       params: Promise.resolve({ empresaId: "7" }),
     })
@@ -115,5 +117,15 @@ describe("/api/menu-publico pública (solo GET)", () => {
     expect(mockPrismaClient.producto.findMany.mock.calls[0][0].where).toMatchObject({ empresaId: 7, esPlato: true, activo: true })
     const body = await res.json()
     expect(body.empresa).toEqual({ id: 7, nombre: "Bar" })
+  })
+
+  it("empresa sin carta publicada → 404 sin nombre (no enumera empresas)", async () => {
+    mockPrismaClient.empresa.findUnique.mockResolvedValue({ id: 8, nombre: "Otra SA" })
+    mockPrismaClient.producto.findMany.mockResolvedValue([])
+    const res = await menuPublico(new NextRequest("http://test.local/api/menu-publico/8"), {
+      params: Promise.resolve({ empresaId: "8" }),
+    })
+    expect(res.status).toBe(404)
+    expect(JSON.stringify(await res.json())).not.toContain("Otra SA")
   })
 })

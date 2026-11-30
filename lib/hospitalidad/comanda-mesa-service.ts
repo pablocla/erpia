@@ -49,14 +49,40 @@ export interface MesaResuelta {
  * Resuelve `?mesa=<numero>` (y opcional `salon=<id>`) dentro de una empresa.
  * Si dos salones tienen el mismo número y no viene salón → 409 (ambigua).
  */
-/** `{empresaId}` de la URL pública: entero o alias `bar-demo` (por CUIT DEMO-BAR-0001). */
+/**
+ * Opt-in por empresa (FeatureEmpresa) para recibir pedidos anónimos desde el QR.
+ * Por defecto APAGADA: solo cuenta un override explícito activado=true en FeatureEmpresa
+ * (no cae al default del rubro). Hoy la enciende únicamente el seed del bar demo.
+ */
+export const FEATURE_MENU_QR_PEDIDOS = "menu_qr_pedidos"
+
+export async function pedidosQrHabilitados(empresaId: number): Promise<boolean> {
+  const f = await prisma.featureEmpresa.findUnique({
+    where: { empresaId_featureKey: { empresaId, featureKey: FEATURE_MENU_QR_PEDIDOS } },
+    select: { activado: true },
+  })
+  return f?.activado === true
+}
+
+/**
+ * `{empresaId}` de la URL pública: entero o alias `bar-demo` (por CUIT DEMO-BAR-0001).
+ * Solo resuelve empresas con carta publicada (≥1 plato activo): así el GET público no sirve
+ * para listar nombres de empresas por id (sin carta → null → 404, sin nombre).
+ */
 export async function resolverEmpresaPublica(raw: string): Promise<{ id: number; nombre: string } | null> {
+  let empresa: { id: number; nombre: string } | null = null
   if (raw === BAR_DEMO_ALIAS) {
-    return prisma.empresa.findUnique({ where: { cuit: BAR_DEMO_CUIT }, select: { id: true, nombre: true } })
+    empresa = await prisma.empresa.findUnique({ where: { cuit: BAR_DEMO_CUIT }, select: { id: true, nombre: true } })
+  } else {
+    const id = Number(raw)
+    if (!Number.isInteger(id) || id <= 0) return null
+    empresa = await prisma.empresa.findUnique({ where: { id }, select: { id: true, nombre: true } })
   }
-  const id = Number(raw)
-  if (!Number.isInteger(id) || id <= 0) return null
-  return prisma.empresa.findUnique({ where: { id }, select: { id: true, nombre: true } })
+  if (!empresa) return null
+  const platos = await prisma.producto.count({
+    where: { empresaId: empresa.id, esPlato: true, activo: true, deletedAt: null },
+  })
+  return platos > 0 ? empresa : null
 }
 
 export async function resolverMesaPublica(

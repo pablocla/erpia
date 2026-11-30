@@ -53,6 +53,7 @@ describe("seedBarDemo", () => {
     })
     expect(saveFiscalEmissionConfig).toHaveBeenCalledWith(50, { modoComprobante: "ticket_solo", permitirTicketSinAfip: true })
     expect(setFeature).toHaveBeenCalledWith(50, "facturacion_afip", { activado: false })
+    expect(setFeature).toHaveBeenCalledWith(50, "menu_qr_pedidos", { activado: true })
     expect(setFeature).toHaveBeenCalledWith(50, "nav_ocultar_paths", { activado: true, parametros: { paths: [...BAR_DEMO_NAV_OCULTA] } })
     expect(setTenantPlan).toHaveBeenCalledWith(50, "Pro")
     expect(mockPrismaClient.usuario.create).not.toHaveBeenCalled()

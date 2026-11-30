@@ -28,7 +28,6 @@ const PIXEL_PACKS: Array<{ prefix: string; pack: PixelPack }> = [
   { prefix: "/oficios", pack: { contentName: "Claver Oficios", contentId: "oficios", category: "servicios" } },
   { prefix: "/claver/apps/cobra", pack: { contentName: "Claver Cobra WA", contentId: "cobra", category: "cobranzas" } },
   { prefix: "/claver/apps/gastronomia", pack: { contentName: "Claver Restó", contentId: "pack.gastronomia", category: "gastronomia" } },
-  { prefix: "/menu", pack: { contentName: "Claver Menú QR", contentId: "menu-qr", category: "gastronomia" } },
   { prefix: "/claver/apps/pos", pack: { contentName: "Claver POS", contentId: "pos", category: "pos" } },
   { prefix: "/f", pack: { contentName: "Claver Fiado", contentId: "pos.fiado_barrio", category: "fiado" } },
   { prefix: "/software", pack: { contentName: "Claver Soft", contentId: "ferreteria", category: "ferreteria" } },
@@ -40,8 +39,9 @@ export function getPixelPack(pathname: string): PixelPack {
   return PIXEL_PACKS.find(({ prefix }) => pathname === prefix || pathname.startsWith(prefix + "/"))?.pack ?? DEFAULT_PACK
 }
 
+/** Las cartas /menu/* son de los comercios clientes: nunca llevan el Pixel de Claver. */
 export function isPixelPath(pathname: string): boolean {
-  return PIXEL_PATHS.has(pathname) || pathname.startsWith("/demo/") || pathname.startsWith("/menu/")
+  return PIXEL_PATHS.has(pathname) || pathname.startsWith("/demo/")
 }
 
 type MetaFbq = ((...args: unknown[]) => void) & { q?: unknown[][] }

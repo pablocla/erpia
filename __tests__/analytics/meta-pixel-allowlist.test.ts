@@ -3,12 +3,16 @@ import { isPixelPath, getPixelPack } from "@/components/meta-pixel"
 import { getSubSaasApp } from "@/lib/comercial/sub-saas-catalog"
 
 describe("Meta Pixel allowlist (demo bar)", () => {
-  it("incluye /claver/apps/gastronomia y /menu/*", () => {
+  it("incluye /claver/apps/gastronomia", () => {
     expect(isPixelPath("/claver/apps/gastronomia")).toBe(true)
-    expect(isPixelPath("/menu/bar-demo")).toBe(true)
-    expect(isPixelPath("/menu/42")).toBe(true)
     expect(getPixelPack("/claver/apps/gastronomia").contentId).toBe("pack.gastronomia")
-    expect(getPixelPack("/menu/bar-demo").contentId).toBe("menu-qr")
+  })
+
+  it("NO dispara en las cartas de comercios /menu/*", () => {
+    for (const p of ["/menu/x", "/menu/bar-demo", "/menu/42", "/menu/42/algo", "/menu"]) {
+      expect(isPixelPath(p)).toBe(false)
+    }
+    expect(getPixelPack("/menu/x").contentId).toBe("claver")
   })
 
   it("no cambia el resto: rutas previas siguen, dashboard/menu raíz no", () => {

@@ -61,6 +61,13 @@ export async function PATCH(request: NextRequest) {
     estado: z.enum(["libre", "ocupada", "reservada", "cuenta_pedida"]),
   }).parse(body)
 
+  // Tenant scope: la mesa tiene que ser de un salón de la empresa de la sesión.
+  const propia = await prisma.mesa.findFirst({
+    where: { id: mesaId, salon: { empresaId: ctx.auth.empresaId } },
+    select: { id: true },
+  })
+  if (!propia) return NextResponse.json({ error: "Mesa no encontrada" }, { status: 404 })
+
   const { hospitalidadService } = await import("@/lib/hospitalidad/hospitalidad-service")
   const mesa = await hospitalidadService.actualizarEstadoMesa(mesaId, estado)
 

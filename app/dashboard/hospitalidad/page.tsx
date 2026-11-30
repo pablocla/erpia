@@ -19,6 +19,7 @@ import { useKeyboardShortcuts, erpShortcuts } from "@/hooks/use-keyboard-shortcu
 import { PageShell, PageHeader, KpiStrip, StatusBadge } from "@/components/layout"
 import { mesaEstadoVariant, mesaEstadoLabel } from "@/lib/ui/status-map"
 import { cn } from "@/lib/utils"
+import Link from "next/link"
 import { parseApiList } from "@/lib/api/parse-list-response"
 
 type EstadoMesa = "libre" | "ocupada" | "reservada"
@@ -236,6 +237,7 @@ export default function HospitalidadPage() {
               </SelectContent>
             </Select>
             <Button variant="outline" size="sm" onClick={cargarDatos} className="h-8">Actualizar</Button>
+            <Button asChild variant="outline" size="sm" className="h-8"><Link href="/dashboard/hospitalidad/mesas-qr">QR mesas</Link></Button>
           </div>
         }
       />

@@ -1,5 +1,5 @@
 /**
- * GET /api/public/menu/{empresaId}?mesa=N[&salon=ID] — carta pública (QR).
+ * GET /api/public/menu/{empresaId|bar-demo}?mesa=N[&salon=ID] — carta pública (QR).
  *
  * Bajo /api/public/ porque es la única rama pública del middleware
  * (/api/menu-publico requiere Bearer en prod). Valida empresa y mesa contra DB.
@@ -8,7 +8,7 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { checkRateLimit } from "@/lib/auth/rate-limiter"
-import { resolverMesaPublica } from "@/lib/hospitalidad/comanda-mesa-service"
+import { resolverEmpresaPublica, resolverMesaPublica } from "@/lib/hospitalidad/comanda-mesa-service"
 
 export async function GET(
   request: NextRequest,
@@ -18,18 +18,11 @@ export async function GET(
   if (blocked) return blocked
 
   const { empresaId: raw } = await params
-  const empresaId = Number(raw)
-  if (!Number.isInteger(empresaId) || empresaId <= 0) {
-    return NextResponse.json({ success: false, error: "Empresa inválida" }, { status: 400 })
-  }
-
-  const empresa = await prisma.empresa.findUnique({
-    where: { id: empresaId },
-    select: { id: true, nombre: true },
-  })
+  const empresa = await resolverEmpresaPublica(raw)
   if (!empresa) {
     return NextResponse.json({ success: false, error: "Comercio no encontrado" }, { status: 404 })
   }
+  const empresaId = empresa.id
 
   const sp = request.nextUrl.searchParams
   let mesa: { id: number; numero: number; salonNombre: string } | null = null

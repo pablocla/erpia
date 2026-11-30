@@ -5,9 +5,13 @@
  * - Nombre y precio de cada línea salen SIEMPRE de la DB (Producto.precioVenta),
  *   nunca del cliente.
  * - La comanda nace en "enviada_cocina" para que la vea el KDS existente (/api/cocina).
+ * - Si la mesa ya tiene una comanda abierta, las líneas nuevas se SUMAN a esa comanda
+ *   (estado de líneas previas intacto) y la comanda vuelve a "enviada_cocina": así el POS
+ *   modo Mesa (que carga comandas[0] y cierra una sola) cobra todo junto.
  * - No toca POS, caja, stock ni AFIP: solo Comanda / LineaComanda / Mesa.estado.
  */
 import { prisma } from "@/lib/prisma"
+import { BAR_DEMO_ALIAS, BAR_DEMO_CUIT } from "./bar-demo-constants"
 
 export const MAX_LINEAS_PEDIDO = 30
 export const MAX_CANTIDAD_LINEA = 20
@@ -45,6 +49,16 @@ export interface MesaResuelta {
  * Resuelve `?mesa=<numero>` (y opcional `salon=<id>`) dentro de una empresa.
  * Si dos salones tienen el mismo número y no viene salón → 409 (ambigua).
  */
+/** `{empresaId}` de la URL pública: entero o alias `bar-demo` (por CUIT DEMO-BAR-0001). */
+export async function resolverEmpresaPublica(raw: string): Promise<{ id: number; nombre: string } | null> {
+  if (raw === BAR_DEMO_ALIAS) {
+    return prisma.empresa.findUnique({ where: { cuit: BAR_DEMO_CUIT }, select: { id: true, nombre: true } })
+  }
+  const id = Number(raw)
+  if (!Number.isInteger(id) || id <= 0) return null
+  return prisma.empresa.findUnique({ where: { id }, select: { id: true, nombre: true } })
+}
+
 export async function resolverMesaPublica(
   empresaId: number,
   mesaNumero: number,
@@ -119,7 +133,29 @@ export async function crearComandaMesa(input: CrearComandaMesaInput) {
   }
   const porId = new Map(productos.map((p) => [p.id, p]))
 
-  const comanda = await prisma.$transaction(async (tx) => {
+  const lineasData = input.lineas.map((l) => {
+    const p = porId.get(l.productoId)!
+    return {
+      productoId: p.id,
+      nombre: p.nombre,
+      precio: p.precioVenta,
+      cantidad: l.cantidad,
+      notas: l.notas,
+    }
+  })
+
+  const resultado = await prisma.$transaction(async (tx) => {
+    const abierta = await tx.comanda.findFirst({
+      where: { mesaId: mesa.id, estado: { notIn: ["cerrada", "cancelada"] } },
+      orderBy: { createdAt: "desc" },
+      select: { id: true },
+    })
+    if (abierta) {
+      await tx.lineaComanda.createMany({ data: lineasData.map((l) => ({ ...l, comandaId: abierta.id })) })
+      await tx.comanda.update({ where: { id: abierta.id }, data: { estado: "enviada_cocina" } })
+      await tx.mesa.update({ where: { id: mesa.id }, data: { estado: "ocupada" } })
+      return { comandaId: abierta.id, agregada: true }
+    }
     const cmd = await tx.comanda.create({
       data: {
         mesaId: mesa.id,
@@ -127,27 +163,20 @@ export async function crearComandaMesa(input: CrearComandaMesaInput) {
         comensales: input.comensales ?? 1,
         mozo: input.mozo ?? (input.origen === "qr" ? "QR mesa" : undefined),
         notas: input.notas,
-        lineas: {
-          create: input.lineas.map((l) => {
-            const p = porId.get(l.productoId)!
-            return {
-              productoId: p.id,
-              nombre: p.nombre,
-              precio: p.precioVenta,
-              cantidad: l.cantidad,
-              notas: l.notas,
-            }
-          }),
-        },
+        lineas: { create: lineasData },
       },
-      include: { lineas: true, mesa: { select: { id: true, numero: true } } },
+      select: { id: true },
     })
     await tx.mesa.update({ where: { id: mesa.id }, data: { estado: "ocupada" } })
-    return cmd
+    return { comandaId: cmd.id, agregada: false }
   })
 
-  const total = comanda.lineas.reduce((acc, l) => acc + Number(l.precio) * l.cantidad, 0)
-  return { ok: true as const, data: { comanda, total } }
+  const total = lineasData.reduce((acc, l) => acc + Number(l.precio) * l.cantidad, 0)
+  const totalItems = lineasData.reduce((acc, l) => acc + l.cantidad, 0)
+  return {
+    ok: true as const,
+    data: { comandaId: resultado.comandaId, agregadaAComandaAbierta: resultado.agregada, total, totalItems, mesaNumero: mesa.numero },
+  }
 }
 
 /** Path del QR de una mesa: `/menu/{empresaId}?mesa=N` (+ `&salon=ID` solo si el número se repite). */

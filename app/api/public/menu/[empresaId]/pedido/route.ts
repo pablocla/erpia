@@ -7,10 +7,10 @@
  * Precios: siempre de la DB.
  */
 import { type NextRequest, NextResponse } from "next/server"
-import { prisma } from "@/lib/prisma"
 import { checkRateLimit, checkRateLimitByKey } from "@/lib/auth/rate-limiter"
 import {
   crearComandaMesa,
+  resolverEmpresaPublica,
   resolverMesaPublica,
   validarLineasPedido,
 } from "@/lib/hospitalidad/comanda-mesa-service"
@@ -24,10 +24,6 @@ export async function POST(
 
   try {
     const { empresaId: raw } = await params
-    const empresaId = Number(raw)
-    if (!Number.isInteger(empresaId) || empresaId <= 0) {
-      return NextResponse.json({ ok: false, error: "Empresa inválida" }, { status: 400 })
-    }
 
     const body = (await request.json().catch(() => null)) as Record<string, unknown> | null
     if (!body) return NextResponse.json({ ok: false, error: "Body inválido" }, { status: 400 })
@@ -35,8 +31,9 @@ export async function POST(
     const lineas = validarLineasPedido(body.items)
     if (!lineas.ok) return NextResponse.json({ ok: false, error: lineas.error }, { status: lineas.status })
 
-    const empresa = await prisma.empresa.findUnique({ where: { id: empresaId }, select: { id: true } })
+    const empresa = await resolverEmpresaPublica(raw)
     if (!empresa) return NextResponse.json({ ok: false, error: "Comercio no encontrado" }, { status: 404 })
+    const empresaId = empresa.id
 
     const mesa = await resolverMesaPublica(
       empresaId,
@@ -63,9 +60,10 @@ export async function POST(
     return NextResponse.json(
       {
         ok: true,
-        comandaId: r.data.comanda.id,
-        mesa: mesa.data.numero,
-        totalItems: r.data.comanda.lineas.reduce((a, l) => a + l.cantidad, 0),
+        comandaId: r.data.comandaId,
+        agregadaAComandaAbierta: r.data.agregadaAComandaAbierta,
+        mesa: r.data.mesaNumero,
+        totalItems: r.data.totalItems,
         total: r.data.total,
       },
       { status: 201 },

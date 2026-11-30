@@ -6,6 +6,7 @@ import { NextRequest } from "next/server"
 import { mockPrismaClient } from "../setup"
 import { GET as getMenu } from "@/app/api/public/menu/[empresaId]/route"
 import { POST as postPedido } from "@/app/api/public/menu/[empresaId]/pedido/route"
+import { POST as selfOrderLegacy } from "@/app/api/hospitalidad/self-order/route"
 import { pathQrMesa, validarLineasPedido } from "@/lib/hospitalidad/comanda-mesa-service"
 
 const params = (empresaId: string) => ({ params: Promise.resolve({ empresaId }) })
@@ -35,6 +36,7 @@ beforeEach(() => {
     mesa: { id: 31, numero: 4 },
   }))
   mockPrismaClient.mesa.update.mockResolvedValue({})
+  mockPrismaClient.comanda.findFirst.mockResolvedValue(null)
 })
 
 describe("carta QR por mesa", () => {
@@ -112,6 +114,38 @@ describe("carta QR por mesa", () => {
     mockPrismaClient.empresa.findUnique.mockResolvedValue(null)
     const res = await getMenu(req("/api/public/menu/999"), params("999"))
     expect(res.status).toBe(404)
+  })
+
+  it("si la mesa ya tiene comanda abierta, suma líneas a esa comanda y la reenvía a cocina", async () => {
+    mockPrismaClient.comanda.findFirst.mockResolvedValue({ id: 900 })
+    mockPrismaClient.producto.findMany.mockResolvedValue([{ id: 100, nombre: "IPA Pinta", precioVenta: 4500 }])
+    mockPrismaClient.lineaComanda.createMany.mockResolvedValue({ count: 1 })
+    mockPrismaClient.comanda.update.mockResolvedValue({})
+    const res = await postPedido(req("/api/public/menu/7/pedido", { mesa: 4, items: [{ productoId: 100, cantidad: 1 }] }), params("7"))
+    expect(res.status).toBe(201)
+    const json = await res.json()
+    expect(json).toMatchObject({ comandaId: 900, agregadaAComandaAbierta: true, totalItems: 1, total: 4500 })
+    expect(mockPrismaClient.comanda.create).not.toHaveBeenCalled()
+    expect(mockPrismaClient.lineaComanda.createMany.mock.calls[0][0].data[0]).toMatchObject({ comandaId: 900, productoId: 100, precio: 4500 })
+    expect(mockPrismaClient.comanda.update).toHaveBeenCalledWith({ where: { id: 900 }, data: { estado: "enviada_cocina" } })
+  })
+
+  it("alias bar-demo resuelve por CUIT DEMO-BAR-0001", async () => {
+    mockPrismaClient.producto.findMany.mockResolvedValue([])
+    const res = await getMenu(req("/api/public/menu/bar-demo?mesa=4"), params("bar-demo"))
+    expect(res.status).toBe(200)
+    expect(mockPrismaClient.empresa.findUnique.mock.calls[0][0].where).toEqual({ cuit: "DEMO-BAR-0001" })
+  })
+
+  it("slug desconocido → 404", async () => {
+    const res = await getMenu(req("/api/public/menu/otro-slug"), params("otro-slug"))
+    expect(res.status).toBe(404)
+    expect(mockPrismaClient.empresa.findUnique).not.toHaveBeenCalled()
+  })
+
+  it("self-order legacy ya no miente: 410", async () => {
+    const res = await selfOrderLegacy()
+    expect(res.status).toBe(410)
   })
 
   it("pathQrMesa agrega salón solo si el número se repite", () => {

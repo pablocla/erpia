@@ -45,6 +45,7 @@ export default function MenuPublicoPage({ params, searchParams }: PageProps) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [carrito, setCarrito] = useState<Record<number, number>>({})
+  const [notas, setNotas] = useState<Record<number, string>>({})
   const [nombre, setNombre] = useState("")
   const [enviando, setEnviando] = useState(false)
   const [envioError, setEnvioError] = useState<string | null>(null)
@@ -123,13 +124,18 @@ export default function MenuPublicoPage({ params, searchParams }: PageProps) {
           mesa: data.mesa.numero,
           salon: salonParam ? Number(salonParam) : undefined,
           nombre: nombre.trim() || undefined,
-          items: itemsCarrito.map((i) => ({ productoId: i.plato.id, cantidad: i.cantidad })),
+          items: itemsCarrito.map((i) => ({
+            productoId: i.plato.id,
+            cantidad: i.cantidad,
+            notas: notas[i.plato.id]?.trim() || undefined,
+          })),
         }),
       })
       const json = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string; comandaId?: number; totalItems?: number }
       if (res.ok && json.ok && json.comandaId) {
         setEnviado({ comandaId: json.comandaId, totalItems: json.totalItems ?? cantidadCarrito })
         setCarrito({})
+        setNotas({})
       } else {
         setEnvioError(json.error ?? "No se pudo enviar el pedido")
       }
@@ -175,7 +181,7 @@ export default function MenuPublicoPage({ params, searchParams }: PageProps) {
       {enviado && (
         <div className="mx-auto mt-4 max-w-lg px-4">
           <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-center text-emerald-900" role="status">
-            ¡Pedido enviado! {enviado.totalItems} ítems para la mesa {data.mesa?.numero} (comanda #{enviado.comandaId}).
+            ¡Listo! Tu pedido está en camino — Mesa {data.mesa?.numero} ({enviado.totalItems} ítems, comanda #{enviado.comandaId}).
           </div>
         </div>
       )}
@@ -224,6 +230,17 @@ export default function MenuPublicoPage({ params, searchParams }: PageProps) {
                               </button>
                             </div>
                           )}
+                        </CardContent>
+                      )}
+                      {puedePedir && cant > 0 && (
+                        <CardContent className="pt-0">
+                          <input
+                            value={notas[plato.id] ?? ""}
+                            onChange={(e) => setNotas((prev) => ({ ...prev, [plato.id]: e.target.value.slice(0, 200) }))}
+                            placeholder="Nota (ej: sin hielo)"
+                            aria-label={`Nota para ${plato.nombre}`}
+                            className="h-11 w-full rounded-lg border px-3 text-base"
+                          />
                         </CardContent>
                       )}
                     </Card>

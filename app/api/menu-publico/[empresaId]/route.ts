@@ -1,10 +1,15 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
+import { checkRateLimit } from "@/lib/auth/rate-limiter"
 
+/** Pública (middleware: solo GET /api/menu-publico/{id}). Read-only, filtrada por empresa, rate-limit por IP. */
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   { params }: { params: Promise<{ empresaId: string }> },
 ) {
+  const blocked = checkRateLimit(request, "menu-publico-get", 120, 15 * 60 * 1000)
+  if (blocked) return blocked
+
   const { empresaId: empresaIdRaw } = await params
   const empresaId = Number(empresaIdRaw)
 
@@ -14,7 +19,7 @@ export async function GET(
 
   const empresa = await prisma.empresa.findUnique({
     where: { id: empresaId },
-    select: { id: true, nombre: true, telefono: true },
+    select: { id: true, nombre: true },
   })
 
   if (!empresa) {
@@ -22,7 +27,7 @@ export async function GET(
   }
 
   const productos = await prisma.producto.findMany({
-    where: { empresaId, esPlato: true, activo: true },
+    where: { empresaId, esPlato: true, activo: true, deletedAt: null },
     select: {
       id: true,
       nombre: true,

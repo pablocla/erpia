@@ -62,6 +62,11 @@ export async function middleware(request: NextRequest) {
     return response
   }
 
+  // ─── Carta QR pública: SOLO GET /api/menu-publico/{empresaId} (read-only, rate-limit en la ruta) ─
+  if (request.method === "GET" && /^\/api\/menu-publico\/\d+\/?$/.test(pathname)) {
+    return addRequestId(NextResponse.next(), request)
+  }
+
   // ─── Public routes ────────────────────────────────────────────────────────
   if (RUTAS_PUBLICAS.some((ruta) => pathname.startsWith(ruta))) {
     return applyMarketCookies(addRequestId(NextResponse.next(), request), request)

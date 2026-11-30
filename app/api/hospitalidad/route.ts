@@ -78,6 +78,15 @@ export async function POST(request: NextRequest) {
     const body = await request.json()
     const data = crearComandaSchema.parse(body)
 
+    // Aislamiento tenant: la mesa tiene que ser de la empresa de la sesión.
+    const mesa = await prisma.mesa.findFirst({
+      where: { id: data.mesaId, salon: { empresaId: ctx.auth.empresaId } },
+      select: { id: true },
+    })
+    if (!mesa) {
+      return NextResponse.json({ error: "Mesa no encontrada" }, { status: 404 })
+    }
+
     const productoIds = data.lineas
       .map((l) => l.productoId)
       .filter((id): id is number => Boolean(id))
@@ -97,6 +106,8 @@ export async function POST(request: NextRequest) {
       const cmd = await tx.comanda.create({
         data: {
           mesaId: data.mesaId,
+          // Nace visible para el KDS (/api/cocina lista enviada_cocina | en_preparacion).
+          estado: "enviada_cocina",
           comensales: data.comensales,
           mozo: data.mozo,
           lineas: {

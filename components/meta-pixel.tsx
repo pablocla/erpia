@@ -17,6 +17,7 @@ const PIXEL_PATHS = new Set([
   "/oficios",
   "/demo",
   "/login/register",
+  "/claver/apps/gastronomia",
 ])
 
 const PIXEL_PACKS: Array<{ prefix: string; pack: PixelPack }> = [
@@ -26,6 +27,8 @@ const PIXEL_PACKS: Array<{ prefix: string; pack: PixelPack }> = [
   { prefix: "/f/servicios", pack: { contentName: "Claver Servicios", contentId: "servicios", category: "servicios" } },
   { prefix: "/oficios", pack: { contentName: "Claver Oficios", contentId: "oficios", category: "servicios" } },
   { prefix: "/claver/apps/cobra", pack: { contentName: "Claver Cobra WA", contentId: "cobra", category: "cobranzas" } },
+  { prefix: "/claver/apps/gastronomia", pack: { contentName: "Claver Restó", contentId: "pack.gastronomia", category: "gastronomia" } },
+  { prefix: "/menu", pack: { contentName: "Claver Menú QR", contentId: "menu-qr", category: "gastronomia" } },
   { prefix: "/claver/apps/pos", pack: { contentName: "Claver POS", contentId: "pos", category: "pos" } },
   { prefix: "/f", pack: { contentName: "Claver Fiado", contentId: "pos.fiado_barrio", category: "fiado" } },
   { prefix: "/software", pack: { contentName: "Claver Soft", contentId: "ferreteria", category: "ferreteria" } },
@@ -33,12 +36,12 @@ const PIXEL_PACKS: Array<{ prefix: string; pack: PixelPack }> = [
 
 const DEFAULT_PACK: PixelPack = { contentName: "Claver", contentId: "claver", category: "claver" }
 
-function getPixelPack(pathname: string): PixelPack {
+export function getPixelPack(pathname: string): PixelPack {
   return PIXEL_PACKS.find(({ prefix }) => pathname === prefix || pathname.startsWith(prefix + "/"))?.pack ?? DEFAULT_PACK
 }
 
-function isPixelPath(pathname: string): boolean {
-  return PIXEL_PATHS.has(pathname) || pathname.startsWith("/demo/")
+export function isPixelPath(pathname: string): boolean {
+  return PIXEL_PATHS.has(pathname) || pathname.startsWith("/demo/") || pathname.startsWith("/menu/")
 }
 
 type MetaFbq = ((...args: unknown[]) => void) & { q?: unknown[][] }

@@ -6,6 +6,7 @@
 
 import type { ModoLite } from "@/lib/comercial/pack-calle-catalog"
 import { microSaasSubSaasToAppend } from "@/lib/comercial/micro-saas-portfolio"
+import { BAR_DEMO_MENU_PATH } from "@/lib/hospitalidad/bar-demo-constants"
 
 function activarSkuHref(sku: string): string {
   return `/login?activar=${encodeURIComponent(sku)}`
@@ -37,6 +38,8 @@ export interface SubSaasApp {
   /** Ruta pública para el cliente final. Placeholders: {empresaId}, {slug} */
   publicPath?: string
   publicPathLabel?: string
+  /** Link real a una vista cliente viva (demo). Si existe, la landing lo muestra como link. */
+  publicDemoUrl?: string
   procesosReciclados: string[]
   serviciosBackend: string[]
   listoPct: number
@@ -710,6 +713,7 @@ export const SUB_SAAS_APPS: SubSaasApp[] = [
     dashboardPath: "/dashboard/hospitalidad",
     publicPath: "/menu/{empresaId}",
     publicPathLabel: "Carta QR interactiva",
+    publicDemoUrl: BAR_DEMO_MENU_PATH,
     procesosReciclados: ["Mesas y Salón", "Comandas KDS Cocina", "Carta QR en Vivo", "Punto de Venta Rápido"],
     serviciosBackend: [
       "app/api/hospitalidad/mesas/route.ts",

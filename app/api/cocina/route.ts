@@ -2,12 +2,22 @@ import { NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { getAuthContext } from "@/lib/auth/empresa-guard"
 import { z } from "zod"
+import { esEstacion, estacionDeCategoria } from "@/lib/hospitalidad/estaciones"
 
-/** GET /api/cocina — comandas activas para la pantalla de cocina */
+/**
+ * GET /api/cocina[?estacion=barra|cocina|postres|parrilla] — comandas activas para el KDS.
+ * Cada línea trae `estacion`, derivada de la categoría persistida del producto
+ * (lib/hospitalidad/estaciones.ts). Con ?estacion se devuelven solo las líneas de esa estación.
+ */
 export async function GET(request: NextRequest) {
   try {
     const ctx = await getAuthContext(request)
     if (!ctx.ok) return ctx.response
+
+    const estacionParam = request.nextUrl.searchParams.get("estacion")
+    if (estacionParam && !esEstacion(estacionParam)) {
+      return NextResponse.json({ success: false, error: "Estación inválida" }, { status: 400 })
+    }
 
     const comandas = await prisma.comanda.findMany({
       where: {
@@ -15,13 +25,29 @@ export async function GET(request: NextRequest) {
         mesa: { salon: { empresaId: ctx.auth.empresaId } },
       },
       include: {
-        lineas: { orderBy: { id: "asc" } },
+        lineas: {
+          orderBy: { id: "asc" },
+          include: {
+            producto: {
+              select: { categoria: { select: { nombre: true, parent: { select: { nombre: true } } } } },
+            },
+          },
+        },
         mesa: { select: { numero: true, id: true } },
       },
       orderBy: { createdAt: "asc" },
     })
 
-    return NextResponse.json({ success: true, data: comandas })
+    const data = comandas
+      .map((c) => ({
+        ...c,
+        lineas: c.lineas
+          .map(({ producto, ...l }) => ({ ...l, estacion: estacionDeCategoria(producto?.categoria) }))
+          .filter((l) => !estacionParam || l.estacion === estacionParam),
+      }))
+      .filter((c) => c.lineas.length > 0)
+
+    return NextResponse.json({ success: true, data })
   } catch (error) {
     console.error("Error cocina GET:", error)
     return NextResponse.json({ success: false, error: "Error al obtener comandas" }, { status: 500 })

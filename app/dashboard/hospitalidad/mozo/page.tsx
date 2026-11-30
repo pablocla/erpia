@@ -1,267 +1,264 @@
 "use client"
 
-import { useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
+import Link from "next/link"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Input } from "@/components/ui/input"
 import { useToast } from "@/hooks/use-toast"
-import {
-  UtensilsCrossed,
-  Send,
-  Plus,
-  Minus,
-  Trash2,
-  CheckCircle2,
-  Coffee,
-  Beer,
-  Pizza,
-  Cake,
-  ArrowLeft,
-  Sparkles,
-} from "lucide-react"
-import Link from "next/link"
+import { ArrowLeft, Plus, Send, UtensilsCrossed, Receipt } from "lucide-react"
+
+/**
+ * Tomapedidos mozo — contra productos (esPlato) y mesas REALES de la empresa.
+ * Envía a POST /api/hospitalidad con enviarCocina=true → la comanda aparece en el KDS.
+ * El toast de éxito solo se muestra si la API devolvió la comanda creada.
+ */
+
+interface ProductoCarta {
+  id: number
+  nombre: string
+  precio: number
+  categoriaId: number | null
+  categoriaNombre: string
+  estacion: string
+}
+
+interface MesaReal {
+  id: number
+  numero: number
+  estado: string
+  salon: { id: number; nombre: string }
+  comandas: Array<{ id: number; estado: string }>
+}
+
+/** Estado de cocina de la mesa, leído de la comanda abierta (persistida). */
+const ESTADO_COCINA: Record<string, { label: string; className: string }> = {
+  enviada_cocina: { label: "En cocina", className: "bg-yellow-100 text-yellow-900" },
+  en_preparacion: { label: "En prep.", className: "bg-blue-100 text-blue-900" },
+  lista: { label: "Lista para llevar", className: "bg-emerald-600 text-white" },
+  entregada: { label: "Entregada", className: "bg-slate-200 text-slate-700" },
+  abierta: { label: "Abierta", className: "bg-slate-100 text-slate-700" },
+}
 
 interface ItemPedido {
+  productoId: number
   nombre: string
   precio: number
   cantidad: number
-  categoria: string
 }
 
-const CATEGORIAS_RAPIDAS = [
-  { id: "bebidas", nombre: "Bebidas", icon: Beer },
-  { id: "platos", nombre: "Platos", icon: Pizza },
-  { id: "cafeteria", nombre: "Cafetería", icon: Coffee },
-  { id: "postres", nombre: "Postres", icon: Cake },
-]
-
-const MENU_DEMO: Record<string, { nombre: string; precio: number }[]> = {
-  bebidas: [
-    { nombre: "Gaseosa 500ml", precio: 1500 },
-    { nombre: "Agua Mineral 500ml", precio: 1200 },
-    { nombre: "Cerveza Tirada Pint", precio: 2800 },
-    { nombre: "Vino Malbec Copa", precio: 3200 },
-  ],
-  platos: [
-    { nombre: "Milanesa Napolitana con Fritas", precio: 8500 },
-    { nombre: "Hamburguesa Completa Claver", precio: 7200 },
-    { nombre: "Pizza Muzzarella Ocho Porciones", precio: 6800 },
-    { nombre: "Empanada de Carne Cuchillo", precio: 1200 },
-  ],
-  cafeteria: [
-    { nombre: "Café Doble Espresso", precio: 1800 },
-    { nombre: "Capuchino Italiano", precio: 2200 },
-    { nombre: "Medialuna de Manteca", precio: 800 },
-  ],
-  postres: [
-    { nombre: "Flan Casero con Mixto", precio: 2500 },
-    { nombre: "Volcán de Chocolate", precio: 3500 },
-  ],
-}
+const fmt = (n: number) => `$${n.toLocaleString("es-AR")}`
 
 export default function MozoMobilePage() {
   const { toast } = useToast()
-  const [mesaSeleccionada, setMesaSeleccionada] = useState<string>("1")
-  const [categoriaActiva, setCategoriaActiva] = useState<string>("bebidas")
-  const [comanda, setComanda] = useState<ItemPedido[]>([])
+  const [productos, setProductos] = useState<ProductoCarta[]>([])
+  const [mesas, setMesas] = useState<MesaReal[]>([])
+  const [mesaId, setMesaId] = useState<number | null>(null)
+  const [categoriaActiva, setCategoriaActiva] = useState<string | null>(null)
+  const [pedido, setPedido] = useState<ItemPedido[]>([])
   const [enviando, setEnviando] = useState(false)
+  const [cargando, setCargando] = useState(true)
+  const [errorCarga, setErrorCarga] = useState<string | null>(null)
 
-  const agregarItem = (nombre: string, precio: number, categoria: string) => {
-    setComanda((prev) => {
-      const idx = prev.findIndex((i) => i.nombre === nombre)
-      if (idx >= 0) {
-        const next = [...prev]
-        next[idx].cantidad += 1
-        return next
-      }
-      return [...prev, { nombre, precio, cantidad: 1, categoria }]
+  const authHeaders = useCallback((): Record<string, string> => {
+    const token = localStorage.getItem("token")
+    return token ? { Authorization: `Bearer ${token}` } : {}
+  }, [])
+
+  const cargar = useCallback(async (silencioso = false) => {
+    if (!silencioso) setCargando(true)
+    setErrorCarga(null)
+    try {
+      const [rCarta, rMesas] = await Promise.all([
+        fetch("/api/hospitalidad/carta", { headers: authHeaders(), cache: "no-store" }),
+        fetch("/api/hospitalidad", { headers: authHeaders(), cache: "no-store" }),
+      ])
+      if (!rCarta.ok || !rMesas.ok) throw new Error("No se pudo cargar carta o mesas")
+      const carta = (await rCarta.json()) as { productos?: ProductoCarta[] }
+      const hosp = (await rMesas.json()) as { mesas?: MesaReal[] }
+      const prods = carta.productos ?? []
+      setProductos(prods)
+      setMesas(hosp.mesas ?? [])
+      setCategoriaActiva((prev) => prev ?? prods[0]?.categoriaNombre ?? null)
+      setMesaId((prev) => prev ?? hosp.mesas?.[0]?.id ?? null)
+    } catch (e) {
+      setErrorCarga(e instanceof Error ? e.message : "Error")
+    } finally {
+      setCargando(false)
+    }
+  }, [authHeaders])
+
+  useEffect(() => {
+    void cargar()
+    // Estado de cocina de las mesas (lista para llevar, etc.) cada 10 s.
+    const t = setInterval(() => void cargar(true), 10000)
+    return () => clearInterval(t)
+  }, [cargar])
+
+  const categorias = useMemo(() => Array.from(new Set(productos.map((p) => p.categoriaNombre))), [productos])
+  const mesa = mesas.find((m) => m.id === mesaId) ?? null
+  const total = pedido.reduce((a, i) => a + i.precio * i.cantidad, 0)
+  const totalItems = pedido.reduce((a, i) => a + i.cantidad, 0)
+
+  const agregar = (p: ProductoCarta) =>
+    setPedido((prev) => {
+      const i = prev.findIndex((x) => x.productoId === p.id)
+      if (i >= 0) return prev.map((x, j) => (j === i ? { ...x, cantidad: x.cantidad + 1 } : x))
+      return [...prev, { productoId: p.id, nombre: p.nombre, precio: p.precio, cantidad: 1 }]
     })
-  }
 
-  const modificarCantidad = (nombre: string, delta: number) => {
-    setComanda((prev) =>
+  const modificar = (productoId: number, delta: number) =>
+    setPedido((prev) =>
       prev
-        .map((i) => {
-          if (i.nombre === nombre) {
-            const nextCant = i.cantidad + delta
-            return nextCant > 0 ? { ...i, cantidad: nextCant } : null
-          }
-          return i
-        })
-        .filter(Boolean) as ItemPedido[],
+        .map((x) => (x.productoId === productoId ? { ...x, cantidad: x.cantidad + delta } : x))
+        .filter((x) => x.cantidad > 0),
     )
-  }
 
-  const totalComanda = comanda.reduce((acc, i) => acc + i.precio * i.cantidad, 0)
-  const totalItems = comanda.reduce((acc, i) => acc + i.cantidad, 0)
-
-  const enviarACocina = async () => {
-    if (comanda.length === 0) return
+  const enviar = async () => {
+    if (!mesa || pedido.length === 0) return
     setEnviando(true)
     try {
-      const res = await fetch("/api/hospitalidad/comandas/ruteo", {
+      const res = await fetch("/api/hospitalidad", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...authHeaders() },
         body: JSON.stringify({
-          mesaNumero: mesaSeleccionada,
-          items: comanda,
+          mesaId: mesa.id,
+          enviarCocina: true,
+          lineas: pedido.map((i) => ({ productoId: i.productoId, cantidad: i.cantidad })),
         }),
       })
-
-      if (res.ok) {
-        toast({
-          title: "¡Comanda enviada!",
-          description: `Mesa #${mesaSeleccionada}: ${totalItems} ítems enviados a cocina y barra`,
-        })
-        setComanda([])
+      const json = (await res.json().catch(() => ({}))) as { success?: boolean; comanda?: { id: number }; error?: string }
+      if (res.ok && json.success && json.comanda?.id) {
+        toast({ title: "Enviado a cocina/barra", description: `Mesa ${mesa.numero}: ${totalItems} ítems en la comanda #${json.comanda.id}.` })
+        setPedido([])
+        void cargar()
       } else {
-        toast({ variant: "destructive", title: "Error", description: "No se pudo enviar la comanda" })
+        toast({ variant: "destructive", title: "No se envió", description: json.error ?? `Error ${res.status}` })
       }
     } catch {
-      toast({ variant: "destructive", title: "Error de red", description: "Verificá la conexión" })
+      toast({ variant: "destructive", title: "Error de red", description: "No se envió. Verificá la conexión." })
     } finally {
       setEnviando(false)
     }
   }
 
   return (
-    <div className="max-w-md mx-auto min-h-screen bg-background pb-20 space-y-4">
-      {/* Header Mozo */}
-      <div className="sticky top-0 z-30 bg-background/95 backdrop-blur border-b p-3 flex items-center justify-between">
+    <div className="mx-auto min-h-screen max-w-md space-y-4 bg-background pb-24">
+      <div className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b bg-background/95 p-3 backdrop-blur">
         <div className="flex items-center gap-2">
-          <Button asChild variant="ghost" size="icon" className="h-9 w-9">
-            <Link href="/dashboard/hospitalidad">
+          <Button asChild variant="ghost" size="icon" className="h-10 w-10">
+            <Link href="/dashboard/hospitalidad" aria-label="Volver">
               <ArrowLeft className="h-5 w-5" />
             </Link>
           </Button>
-          <div>
-            <div className="flex items-center gap-1.5">
-              <h1 className="text-base font-bold">Tomapedidos Mozo</h1>
-              <Badge variant="outline" className="text-[10px] bg-primary/10 text-primary border-primary/20">
-                PWA Touch
-              </Badge>
-            </div>
-            <p className="text-[11px] text-muted-foreground">Mesa activa: #{mesaSeleccionada}</p>
-          </div>
+          <h1 className="text-base font-bold">Mozo</h1>
         </div>
-
-        {/* Selección de Mesa */}
-        <div className="flex items-center gap-1">
-          <span className="text-xs font-semibold text-muted-foreground">Mesa:</span>
-          <Input
-            type="number"
-            value={mesaSeleccionada}
-            onChange={(e) => setMesaSeleccionada(e.target.value)}
-            className="w-16 h-9 text-center font-bold text-base"
-          />
-        </div>
+        {mesa && (
+          <Button asChild variant="outline" className="h-11 gap-1.5">
+            <Link href="/dashboard/pos" aria-label="Cobrar en POS modo Mesa">
+              <Receipt className="h-5 w-5" /> Cobrar (POS · Mesa)
+            </Link>
+          </Button>
+        )}
       </div>
 
-      {/* Pestañas Táctiles de Categorías */}
-      <div className="grid grid-cols-4 gap-1.5 px-3">
-        {CATEGORIAS_RAPIDAS.map((cat) => {
-          const CatIcon = cat.icon
-          const isActive = categoriaActiva === cat.id
+      <div className="grid grid-cols-4 gap-2 px-3" role="listbox" aria-label="Mesas">
+        {mesas.map((m) => {
+          const cmd = m.comandas?.[0]
+          const est = cmd ? ESTADO_COCINA[cmd.estado] : undefined
+          const activa = m.id === mesaId
           return (
             <button
-              key={cat.id}
-              onClick={() => setCategoriaActiva(cat.id)}
-              className={`flex flex-col items-center justify-center p-2.5 rounded-xl border transition-all touch-manipulation min-h-[56px] ${
-                isActive
-                  ? "bg-primary text-primary-foreground border-primary shadow-sm"
-                  : "bg-card hover:bg-muted text-muted-foreground"
+              key={m.id}
+              role="option"
+              aria-selected={activa}
+              onClick={() => setMesaId(m.id)}
+              className={`flex min-h-[64px] flex-col items-center justify-center rounded-xl border p-1 text-center ${
+                activa ? "border-primary ring-2 ring-primary" : m.estado === "ocupada" ? "border-blue-300 bg-blue-50" : "bg-card"
               }`}
             >
-              <CatIcon className="h-5 w-5 mb-0.5" />
-              <span className="text-[11px] font-semibold">{cat.nombre}</span>
+              <span className="text-base font-bold">{m.numero}</span>
+              {est && <span className={`mt-0.5 rounded px-1 text-[11px] font-semibold leading-tight ${est.className}`}>{est.label}</span>}
             </button>
           )
         })}
       </div>
 
-      {/* Grilla de Platos Táctiles (48px+ touch targets) */}
-      <div className="px-3 space-y-2">
-        <div className="grid grid-cols-1 gap-2">
-          {MENU_DEMO[categoriaActiva]?.map((item) => (
-            <button
-              key={item.nombre}
-              onClick={() => agregarItem(item.nombre, item.precio, categoriaActiva)}
-              className="flex items-center justify-between p-3.5 bg-card border rounded-xl hover:border-primary/50 active:scale-[0.98] transition-all touch-manipulation min-h-[56px] text-left"
-            >
-              <span className="font-semibold text-sm">{item.nombre}</span>
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-primary">
-                  ${item.precio.toLocaleString("es-AR")}
-                </span>
-                <div className="h-7 w-7 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
-                  <Plus className="h-4 w-4" />
-                </div>
-              </div>
-            </button>
-          ))}
-        </div>
+      {cargando && <p className="px-3 text-sm text-muted-foreground">Cargando carta…</p>}
+      {errorCarga && <p className="px-3 text-sm text-red-600">{errorCarga}</p>}
+      {!cargando && !errorCarga && productos.length === 0 && (
+        <p className="px-3 text-sm text-muted-foreground">No hay productos de carta (esPlato) cargados.</p>
+      )}
+      {!cargando && !errorCarga && mesas.length === 0 && (
+        <p className="px-3 text-sm text-muted-foreground">No hay mesas configuradas.</p>
+      )}
+
+      <div className="flex gap-1.5 overflow-x-auto px-3 pb-1">
+        {categorias.map((c) => (
+          <button
+            key={c}
+            onClick={() => setCategoriaActiva(c)}
+            className={`min-h-[44px] shrink-0 rounded-xl border px-3 text-sm font-semibold ${
+              categoriaActiva === c ? "border-primary bg-primary text-primary-foreground" : "bg-card text-muted-foreground"
+            }`}
+          >
+            {c}
+          </button>
+        ))}
       </div>
 
-      {/* Resumen de Comanda Actual */}
-      {comanda.length > 0 && (
-        <Card className="mx-3 border-primary/30 shadow-md">
-          <CardHeader className="py-2.5 border-b bg-primary/5">
-            <CardTitle className="text-xs font-bold flex items-center justify-between">
-              <span className="flex items-center gap-1.5">
-                <UtensilsCrossed className="h-4 w-4 text-primary" />
-                Comanda Mesa #{mesaSeleccionada}
+      <div className="grid grid-cols-1 gap-2 px-3">
+        {productos
+          .filter((p) => p.categoriaNombre === categoriaActiva)
+          .map((p) => (
+            <button
+              key={p.id}
+              onClick={() => agregar(p)}
+              className="flex min-h-[56px] items-center justify-between rounded-xl border bg-card p-3.5 text-left active:scale-[0.98]"
+            >
+              <span className="text-sm font-semibold">{p.nombre}</span>
+              <span className="flex items-center gap-2">
+                <Badge variant="outline" className="text-[10px] uppercase">{p.estacion}</Badge>
+                <span className="text-xs font-bold text-primary">{fmt(p.precio)}</span>
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                  <Plus className="h-4 w-4" />
+                </span>
               </span>
-              <Badge variant="secondary" className="text-[10px]">
-                {totalItems} ítems
-              </Badge>
+            </button>
+          ))}
+      </div>
+
+      {pedido.length > 0 && (
+        <Card className="mx-3 border-primary/30 shadow-md">
+          <CardHeader className="border-b bg-primary/5 py-2.5">
+            <CardTitle className="flex items-center justify-between text-xs font-bold">
+              <span className="flex items-center gap-1.5">
+                <UtensilsCrossed className="h-4 w-4 text-primary" /> Mesa {mesa?.numero}
+              </span>
+              <Badge variant="secondary" className="text-[10px]">{totalItems} ítems</Badge>
             </CardTitle>
           </CardHeader>
-          <CardContent className="py-3 space-y-2 max-h-48 overflow-y-auto">
-            {comanda.map((item) => (
-              <div key={item.nombre} className="flex items-center justify-between text-xs">
-                <span className="font-medium truncate max-w-[180px]">{item.nombre}</span>
-                <div className="flex items-center gap-2">
-                  <div className="flex items-center gap-1 bg-muted rounded-lg p-0.5">
-                    <button
-                      onClick={() => modificarCantidad(item.nombre, -1)}
-                      className="h-6 w-6 rounded bg-background flex items-center justify-center font-bold"
-                    >
-                      -
-                    </button>
-                    <span className="w-5 text-center font-semibold text-xs">{item.cantidad}</span>
-                    <button
-                      onClick={() => modificarCantidad(item.nombre, 1)}
-                      className="h-6 w-6 rounded bg-background flex items-center justify-center font-bold"
-                    >
-                      +
-                    </button>
-                  </div>
-                  <span className="font-bold w-16 text-right">
-                    ${(item.precio * item.cantidad).toLocaleString("es-AR")}
-                  </span>
-                </div>
+          <CardContent className="max-h-56 space-y-2 overflow-y-auto py-3">
+            {pedido.map((i) => (
+              <div key={i.productoId} className="flex items-center justify-between text-sm">
+                <span className="max-w-[160px] truncate font-medium">{i.nombre}</span>
+                <span className="flex items-center gap-2">
+                  <button onClick={() => modificar(i.productoId, -1)} aria-label="Quitar uno" className="h-11 w-11 rounded-lg bg-muted text-lg font-bold">-</button>
+                  <span className="w-5 text-center font-semibold">{i.cantidad}</span>
+                  <button onClick={() => modificar(i.productoId, 1)} aria-label="Sumar uno" className="h-11 w-11 rounded-lg bg-muted text-lg font-bold">+</button>
+                  <span className="w-20 text-right font-bold">{fmt(i.precio * i.cantidad)}</span>
+                </span>
               </div>
             ))}
           </CardContent>
         </Card>
       )}
 
-      {/* Barra Inferior Fija para Enviar a Cocina */}
-      <div className="fixed bottom-0 inset-x-0 z-40 bg-background/95 backdrop-blur border-t p-3 max-w-md mx-auto">
-        <Button
-          onClick={enviarACocina}
-          disabled={comanda.length === 0 || enviando}
-          size="lg"
-          className="w-full h-13 rounded-xl font-bold shadow-lg gap-2 text-base"
-        >
+      <div className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-md border-t bg-background/95 p-3 backdrop-blur">
+        <Button onClick={enviar} disabled={!mesa || pedido.length === 0 || enviando} size="lg" className="h-12 w-full gap-2 rounded-xl text-base font-bold">
           <Send className="h-5 w-5" />
-          <span>Enviar a Cocina</span>
-          {totalComanda > 0 && (
-            <span className="ml-auto font-extrabold text-sm opacity-90">
-              ${totalComanda.toLocaleString("es-AR")}
-            </span>
-          )}
+          <span>{enviando ? "Enviando…" : "Enviar a cocina/barra"}</span>
+          {total > 0 && <span className="ml-auto text-sm font-extrabold">{fmt(total)}</span>}
         </Button>
       </div>
     </div>

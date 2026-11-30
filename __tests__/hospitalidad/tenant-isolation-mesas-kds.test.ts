@@ -48,6 +48,25 @@ describe("PATCH /api/hospitalidad/mesas", () => {
   })
 })
 
+describe("PATCH /api/hospitalidad/mesas — body inválido", () => {
+  it("estado fuera del enum → 400 (no 500) y no consulta ni actualiza", async () => {
+    const res = await patchMesa(json("/api/hospitalidad/mesas", { mesaId: 31, estado: "rota" }))
+    expect(res.status).toBe(400)
+    expect(mockPrismaClient.mesa.findFirst).not.toHaveBeenCalled()
+    expect(mockPrismaClient.mesa.update).not.toHaveBeenCalled()
+  })
+
+  it("mesaId faltante o JSON roto → 400", async () => {
+    expect((await patchMesa(json("/api/hospitalidad/mesas", { estado: "libre" }))).status).toBe(400)
+    const roto = new NextRequest("http://test.local/api/hospitalidad/mesas", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: "{no-json",
+    })
+    expect((await patchMesa(roto)).status).toBe(400)
+  })
+})
+
 describe("PATCH /api/hospitalidad/kds", () => {
   it("línea de otra empresa → 404 y no actualiza", async () => {
     mockPrismaClient.lineaComanda.findFirst.mockResolvedValue(null)

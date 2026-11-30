@@ -29,6 +29,7 @@ import {
 import { NICHE_APPS } from "@/lib/niche/niche-apps-catalog"
 import { DASHBOARD_SIDEBAR_MODULOS } from "@/lib/dashboard/sidebar-modules"
 import { canRenderMenuItem, ordenarModulosPorRubro } from "@/lib/dashboard/sidebar-filters"
+import { FEATURE_NAV_OCULTAR_PATHS, isHrefOcultoPorTenant, parsearPathsOcultos } from "@/lib/comercial/nav-tenant-hide"
 import {
   goLiveBadgeForHref,
   shouldHideHrefForGoLive,
@@ -238,6 +239,17 @@ export function useDashboardShell() {
     }
   }, [authHeaders])
 
+  const [pathsOcultosTenant, setPathsOcultosTenant] = useState<string[]>([])
+  const cargarNavOculta = useCallback(async () => {
+    try {
+      const res = await fetch(`/api/config/features?feature=${FEATURE_NAV_OCULTAR_PATHS}`, { headers: authHeaders() })
+      if (!res.ok) return
+      setPathsOcultosTenant(parsearPathsOcultos(await res.json()))
+    } catch {
+      setPathsOcultosTenant([])
+    }
+  }, [authHeaders])
+
   const cargarFeatures = useCallback(async () => {
     try {
       const res = await fetch("/api/config/features", { headers: authHeaders() })
@@ -266,6 +278,7 @@ export function useDashboardShell() {
     cargarRubro()
     cargarCountryContext()
     cargarFeatures()
+    cargarNavOculta()
     cargarProductosSku()
     const handler = () => {
       cargarModulos()
@@ -287,6 +300,7 @@ export function useDashboardShell() {
     cargarRubro,
     cargarCountryContext,
     cargarFeatures,
+    cargarNavOculta,
     cargarProductosSku,
   ])
 
@@ -334,6 +348,10 @@ export function useDashboardShell() {
           if (!item.href || !isMenuHrefVisibleInAllowlist(item.href, sidebarAllowlist)) {
             return false
           }
+          // Override explícito del tenant (p. ej. demo bar: sin Delivery/Cartelera/Retención/hotel)
+          if (isHrefOcultoPorTenant(item.href, pathsOcultosTenant)) {
+            return false
+          }
           // Ocultar verticales no vendibles en menú comercial
           if (shouldHideHrefForGoLive(item.href, { showNoVender: analystForNav })) {
             return false
@@ -361,6 +379,7 @@ export function useDashboardShell() {
       countryFeatures,
       modoLite,
       sidebarAllowlist,
+      pathsOcultosTenant,
       effectiveRubro,
       condicionIva,
     ],

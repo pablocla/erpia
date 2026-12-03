@@ -55,11 +55,22 @@ export async function PATCH(request: NextRequest) {
   const ctx = await getAuthContext(request)
   if (!ctx.ok) return ctx.response
 
-  const body = await request.json()
-  const { mesaId, estado } = z.object({
+  const body = await request.json().catch(() => null)
+  const parsed = z.object({
     mesaId: z.number().int().positive(),
     estado: z.enum(["libre", "ocupada", "reservada", "cuenta_pedida"]),
-  }).parse(body)
+  }).safeParse(body)
+  if (!parsed.success) {
+    return NextResponse.json({ error: "Datos inválidos", detalles: parsed.error.flatten() }, { status: 400 })
+  }
+  const { mesaId, estado } = parsed.data
+
+  // Tenant scope: la mesa tiene que ser de un salón de la empresa de la sesión.
+  const propia = await prisma.mesa.findFirst({
+    where: { id: mesaId, salon: { empresaId: ctx.auth.empresaId } },
+    select: { id: true },
+  })
+  if (!propia) return NextResponse.json({ error: "Mesa no encontrada" }, { status: 404 })
 
   const { hospitalidadService } = await import("@/lib/hospitalidad/hospitalidad-service")
   const mesa = await hospitalidadService.actualizarEstadoMesa(mesaId, estado)

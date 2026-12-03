@@ -19,7 +19,7 @@ import { useKeyboardShortcuts, erpShortcuts } from "@/hooks/use-keyboard-shortcu
 import { PageShell, PageHeader, KpiStrip, StatusBadge } from "@/components/layout"
 import { mesaEstadoVariant, mesaEstadoLabel } from "@/lib/ui/status-map"
 import { cn } from "@/lib/utils"
-import { parseApiList } from "@/lib/api/parse-list-response"
+import Link from "next/link"
 
 type EstadoMesa = "libre" | "ocupada" | "reservada"
 
@@ -61,11 +61,6 @@ interface Salon {
   _count: { mesas: number }
 }
 
-interface Cliente {
-  id: number
-  nombre: string
-}
-
 export default function HospitalidadPage() {
   const [mesas, setMesas] = useState<Mesa[]>([])
   const [salones, setSalones] = useState<Salon[]>([])
@@ -74,11 +69,8 @@ export default function HospitalidadPage() {
   const [mesaSeleccionada, setMesaSeleccionada] = useState<Mesa | null>(null)
   const [vistaComanda, setVistaComanda] = useState(false)
   const [platos, setPlatos] = useState<PlatoProducto[]>([])
-  const [clientes, setClientes] = useState<Cliente[]>([])
-  const [clienteFacturarId, setClienteFacturarId] = useState("")
   const [selectedSalonId, setSelectedSalonId] = useState<number | null>(null)
   const [isSavingComanda, setIsSavingComanda] = useState(false)
-  const [isFacturando, setIsFacturando] = useState(false)
   const [nuevoItem, setNuevoItem] = useState({ productoId: "", nombre: "", precio: "", cantidad: "1" })
   const { toast } = useToast()
 
@@ -108,21 +100,7 @@ export default function HospitalidadPage() {
     } catch { /* silently fail */ }
   }, [authHeaders])
 
-  const cargarClientes = useCallback(async () => {
-    try {
-      const res = await fetch("/api/clientes?soloActivos=true", { headers: authHeaders() })
-      if (!res.ok) return
-      const data = await res.json()
-      const lista = parseApiList<{ id: number; nombre: string }>(data)
-      setClientes(lista)
-      const consumidorFinal = lista.find((cliente) => /consumidor/i.test(cliente.nombre))
-      if (consumidorFinal && !clienteFacturarId) {
-        setClienteFacturarId(String(consumidorFinal.id))
-      }
-    } catch { /* silently fail */ }
-  }, [authHeaders, clienteFacturarId])
-
-  useEffect(() => { cargarDatos(); cargarPlatos(); cargarClientes() }, [cargarDatos, cargarPlatos, cargarClientes])
+  useEffect(() => { cargarDatos(); cargarPlatos() }, [cargarDatos, cargarPlatos])
 
   useKeyboardShortcuts(erpShortcuts({ onRefresh: cargarDatos }))
 
@@ -168,38 +146,6 @@ export default function HospitalidadPage() {
   const comandaActiva = mesaSeleccionada?.comandas?.[0]
   const totalMesa = comandaActiva?.lineas.reduce((s, i) => s + i.cantidad * Number(i.precio), 0) ?? 0
 
-  const facturarComanda = async () => {
-    if (!comandaActiva || !clienteFacturarId) {
-      toast({ title: "Cliente requerido", description: "Seleccioná un cliente para facturar la comanda.", variant: "destructive" })
-      return
-    }
-
-    setIsFacturando(true)
-    try {
-      const res = await fetch("/api/hospitalidad/facturar", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", ...authHeaders() },
-        body: JSON.stringify({
-          comandaId: comandaActiva.id,
-          clienteId: Number(clienteFacturarId),
-        }),
-      })
-      const data = await res.json()
-      if (res.ok) {
-        toast({ title: "Comanda facturada", description: `Factura emitida con ID ${data.facturaId}.`, variant: "default" })
-        setClienteFacturarId("")
-        setVistaComanda(false)
-        await cargarDatos()
-      } else {
-        toast({ title: "Error al facturar", description: data.error ?? "No se pudo facturar la comanda.", variant: "destructive" })
-      }
-    } catch {
-      toast({ title: "Error", description: "No se pudo conectar al servidor.", variant: "destructive" })
-    } finally {
-      setIsFacturando(false)
-    }
-  }
-
   if (loading) return <div className="flex items-center justify-center h-96"><Spinner className="h-8 w-8" /></div>
 
   const kpiItems = [
@@ -236,6 +182,9 @@ export default function HospitalidadPage() {
               </SelectContent>
             </Select>
             <Button variant="outline" size="sm" onClick={cargarDatos} className="h-8">Actualizar</Button>
+            <Button asChild variant="outline" size="sm" className="h-8"><Link href="/dashboard/hospitalidad/mesas-qr">QR mesas</Link></Button>
+            <Button asChild variant="outline" size="sm" className="h-8"><Link href="/dashboard/hospitalidad/mozo">Mozo</Link></Button>
+            <Button asChild variant="outline" size="sm" className="h-8"><Link href="/dashboard/hospitalidad/kds">Cocina / Barra</Link></Button>
           </div>
         }
       />
@@ -259,7 +208,7 @@ export default function HospitalidadPage() {
           {mesas.length === 0 ? (
             <div className="text-center py-12 text-muted-foreground">
               <UtensilsCrossed className="h-8 w-8 mx-auto mb-2 opacity-30" />
-              <p className="text-sm">No hay mesas configuradas. Crea salones y mesas desde la base de datos.</p>
+              <p className="text-sm">Todavía no hay mesas cargadas.</p>
             </div>
           ) : (
             <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3">
@@ -325,21 +274,14 @@ export default function HospitalidadPage() {
                   <span>${totalMesa.toLocaleString("es-AR")}</span>
                 </div>
                 <div className="mt-4 space-y-2">
-                  <Label>Cliente para facturar</Label>
-                  <Select value={clienteFacturarId || "__none__"} onValueChange={(v) => setClienteFacturarId(v === "__none__" ? "" : v)}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Seleccionar cliente" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="__none__">Seleccionar cliente</SelectItem>
-                      {clientes.map((c) => (
-                        <SelectItem key={c.id} value={String(c.id)}>{c.nombre}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <Button onClick={facturarComanda} disabled={!clienteFacturarId || isFacturando} className="w-full">
-                    {isFacturando ? "Facturando..." : "Facturar Comanda"}
+                  {/* Cobro de mesa SIEMPRE por POS modo Mesa (Ticket, caja, medios de pago, Cobrar selección).
+                      El botón de facturación AFIP del salón (IVA encima, sin caja) queda oculto en la UI. */}
+                  <Button asChild className="h-12 w-full text-base">
+                    <Link href="/dashboard/pos">Cobrar en POS (modo Mesa)</Link>
                   </Button>
+                  <p className="text-xs text-muted-foreground">
+                    En el POS elegí modo &quot;Mesa&quot;, seleccioná la mesa {mesaSeleccionada?.numero} y cobrá todo o con &quot;Cobrar selección&quot;.
+                  </p>
                 </div>
               </div>
             ) : (

@@ -1,10 +1,15 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
+import { checkRateLimit } from "@/lib/auth/rate-limiter"
 
+/** Pública (middleware: solo GET /api/menu-publico/{id}). Read-only, filtrada por empresa, rate-limit por IP. */
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   { params }: { params: Promise<{ empresaId: string }> },
 ) {
+  const blocked = checkRateLimit(request, "menu-publico-get", 120, 15 * 60 * 1000)
+  if (blocked) return blocked
+
   const { empresaId: empresaIdRaw } = await params
   const empresaId = Number(empresaIdRaw)
 
@@ -14,15 +19,15 @@ export async function GET(
 
   const empresa = await prisma.empresa.findUnique({
     where: { id: empresaId },
-    select: { id: true, nombre: true, telefono: true },
+    select: { id: true, nombre: true },
   })
 
   if (!empresa) {
-    return NextResponse.json({ error: "Empresa no encontrada" }, { status: 404 })
+    return NextResponse.json({ error: "Carta no encontrada" }, { status: 404 })
   }
 
   const productos = await prisma.producto.findMany({
-    where: { empresaId, esPlato: true, activo: true },
+    where: { empresaId, esPlato: true, activo: true, deletedAt: null },
     select: {
       id: true,
       nombre: true,
@@ -32,6 +37,11 @@ export async function GET(
     },
     orderBy: [{ categoria: { nombre: "asc" } }, { nombre: "asc" }],
   })
+
+  // Sin carta publicada → 404: no expone nombres de empresas por id.
+  if (productos.length === 0) {
+    return NextResponse.json({ error: "Carta no encontrada" }, { status: 404 })
+  }
 
   const categorias = Array.from(
     new Map(

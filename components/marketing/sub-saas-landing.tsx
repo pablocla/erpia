@@ -246,7 +246,13 @@ export function SubSaasLanding({ app, priceLabel, localeCopy }: SubSaasLandingPr
           {app.publicPath && (
             <p className="mt-6 text-sm text-slate-500">
               Vista cliente:{" "}
-              <code className="rounded bg-slate-100 px-2 py-1">{app.publicPath}</code>
+              {app.publicDemoUrl ? (
+                <a href={app.publicDemoUrl} className="font-medium text-slate-900 underline underline-offset-2">
+                  Ver carta demo en vivo
+                </a>
+              ) : (
+                <code className="rounded bg-slate-100 px-2 py-1">{app.publicPath}</code>
+              )}
               {app.publicPathLabel ? ` — ${app.publicPathLabel}` : ""}
             </p>
           )}

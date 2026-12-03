@@ -305,20 +305,20 @@ export default function TomaPedidosPage() {
                 <div className="flex items-center gap-1">
                   <button
                     onClick={() => cambiarCantidad(item.productoId, -1)}
-                    className="h-6 w-6 rounded-md border flex items-center justify-center hover:bg-muted"
+                    className="h-11 w-11 rounded-md border flex items-center justify-center hover:bg-muted"
                   >
                     <Minus className="h-3 w-3" />
                   </button>
                   <span className="w-5 text-center text-sm font-bold">{item.cantidad}</span>
                   <button
                     onClick={() => cambiarCantidad(item.productoId, 1)}
-                    className="h-6 w-6 rounded-md border flex items-center justify-center hover:bg-muted"
+                    className="h-11 w-11 rounded-md border flex items-center justify-center hover:bg-muted"
                   >
                     <Plus className="h-3 w-3" />
                   </button>
                   <button
                     onClick={() => quitarItem(item.productoId)}
-                    className="h-6 w-6 rounded-md flex items-center justify-center hover:bg-destructive/10 text-destructive ml-1"
+                    className="h-11 w-11 rounded-md flex items-center justify-center hover:bg-destructive/10 text-destructive ml-1"
                   >
                     <Trash2 className="h-3 w-3" />
                   </button>

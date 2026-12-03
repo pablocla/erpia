@@ -2,11 +2,13 @@ import { type NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { z } from "zod"
 import { getAuthContext } from "@/lib/auth/empresa-guard"
+import { crearComandaMesa } from "@/lib/hospitalidad/comanda-mesa-service"
 
 const crearComandaSchema = z.object({
   mesaId: z.number().int().positive(),
   comensales: z.number().int().positive().default(1),
   mozo: z.string().optional(),
+  notas: z.string().max(300).optional(),
   lineas: z.array(z.object({
     productoId: z.number().int().optional(),
     nombre: z.string().min(1).optional(),
@@ -78,6 +80,40 @@ export async function POST(request: NextRequest) {
     const body = await request.json()
     const data = crearComandaSchema.parse(body)
 
+    // Aislamiento tenant: la mesa tiene que ser de la empresa de la sesión.
+    const mesa = await prisma.mesa.findFirst({
+      where: { id: data.mesaId, salon: { empresaId: ctx.auth.empresaId } },
+      select: { id: true },
+    })
+    if (!mesa) {
+      return NextResponse.json({ error: "Mesa no encontrada" }, { status: 404 })
+    }
+
+    // Todas las líneas con productoId → servicio común (precio de DB; si la mesa ya tiene
+    // comanda abierta se suman ahí, así el POS modo Mesa cobra todo junto).
+    if (data.lineas.every((l) => l.productoId)) {
+      const r = await crearComandaMesa({
+        empresaId: ctx.auth.empresaId,
+        mesaId: data.mesaId,
+        origen: "mozo",
+        mozo: data.mozo ?? ctx.auth.email,
+        comensales: data.comensales,
+        notas: data.notas,
+        lineas: data.lineas.map((l) => ({ productoId: l.productoId as number, cantidad: l.cantidad, notas: l.notas })),
+      })
+      if (!r.ok) return NextResponse.json({ error: r.error }, { status: r.status })
+      return NextResponse.json(
+        {
+          success: true,
+          comanda: { id: r.data.comandaId },
+          agregadaAComandaAbierta: r.data.agregadaAComandaAbierta,
+          total: r.data.total,
+          totalItems: r.data.totalItems,
+        },
+        { status: 201 },
+      )
+    }
+
     const productoIds = data.lineas
       .map((l) => l.productoId)
       .filter((id): id is number => Boolean(id))
@@ -97,8 +133,11 @@ export async function POST(request: NextRequest) {
       const cmd = await tx.comanda.create({
         data: {
           mesaId: data.mesaId,
+          // Nace visible para el KDS (/api/cocina lista enviada_cocina | en_preparacion).
+          estado: "enviada_cocina",
           comensales: data.comensales,
           mozo: data.mozo,
+          notas: data.notas,
           lineas: {
             create: data.lineas.map((l) => {
               const producto = l.productoId ? productosMap.get(l.productoId) : null

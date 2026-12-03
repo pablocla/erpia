@@ -17,7 +17,19 @@ interface LineaComanda {
   cantidad: number
   notas: string | null
   estado: EstadoLinea
+  estacion?: Estacion
 }
+
+type Estacion = "barra" | "cocina" | "postres" | "parrilla"
+type FiltroEstacion = "todas" | Estacion
+
+const FILTROS_ESTACION: { id: FiltroEstacion; label: string }[] = [
+  { id: "todas", label: "Todas" },
+  { id: "barra", label: "Barra" },
+  { id: "cocina", label: "Cocina" },
+  { id: "postres", label: "Postres" },
+  { id: "parrilla", label: "Parrilla" },
+]
 
 interface Comanda {
   id: number
@@ -73,16 +85,25 @@ export default function KDSPage() {
   const [ultimaActualizacion, setUltimaActualizacion] = useState<Date | null>(null)
   const [tick, setTick] = useState(0)
   const tokenRef = useRef<string | null>(null)
+  const [estacion, setEstacion] = useState<FiltroEstacion>("todas")
 
   useEffect(() => {
     tokenRef.current = localStorage.getItem("token")
+    const guardada = localStorage.getItem("kds_estacion")
+    if (guardada && FILTROS_ESTACION.some((f) => f.id === guardada)) setEstacion(guardada as FiltroEstacion)
   }, [])
+
+  const cambiarEstacion = (e: FiltroEstacion) => {
+    setEstacion(e)
+    localStorage.setItem("kds_estacion", e)
+  }
 
   const fetchComandas = useCallback(async () => {
     const token = tokenRef.current
     if (!token) return
     try {
-      const res = await fetch("/api/cocina", {
+      const qs = estacion === "todas" ? "" : `?estacion=${estacion}`
+      const res = await fetch(`/api/cocina${qs}`, {
         headers: { Authorization: `Bearer ${token}` },
         cache: "no-store",
       })
@@ -98,7 +119,7 @@ export default function KDSPage() {
     } finally {
       setCargando(false)
     }
-  }, [])
+  }, [estacion])
 
   useKeyboardShortcuts(erpShortcuts({
     onRefresh: fetchComandas,
@@ -137,6 +158,21 @@ export default function KDSPage() {
   const patchComanda = async (comandaId: number, estado: "en_preparacion" | "lista") => {
     const token = tokenRef.current
     if (!token) return
+    if (estacion !== "todas") {
+      // Con filtro de estación solo se marcan las líneas visibles (no las de otra estación).
+      const comanda = comandas.find((c) => c.id === comandaId)
+      for (const l of comanda?.lineas ?? []) {
+        if (l.estado === "pendiente" || l.estado === "en_preparacion") {
+          await fetch("/api/cocina", {
+            method: "PATCH",
+            headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+            body: JSON.stringify({ tipo: "linea", lineaId: l.id, estado }),
+          })
+        }
+      }
+      fetchComandas()
+      return
+    }
     await fetch("/api/cocina", {
       method: "PATCH",
       headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
@@ -166,7 +202,7 @@ export default function KDSPage() {
         <div className="flex items-center gap-3">
           <ChefHat className="h-7 w-7 text-orange-400" />
           <div>
-            <h1 className="text-xl font-bold tracking-tight">Pantalla de Cocina</h1>
+            <h1 className="text-xl font-bold tracking-tight">{estacion === "barra" ? "Pantalla de Barra" : "Pantalla de Cocina"}</h1>
             <p className="text-xs text-slate-500">
               {ultimaActualizacion
                 ? `Actualizado: ${ultimaActualizacion.toLocaleTimeString("es-AR")}`
@@ -190,6 +226,24 @@ export default function KDSPage() {
             <RefreshCw className="h-4 w-4" />
           </Button>
         </div>
+      </div>
+
+      {/* Filtro por estación (derivada de la categoría del producto) */}
+      <div className="flex flex-wrap gap-2" role="tablist" aria-label="Estación">
+        {FILTROS_ESTACION.map((f) => (
+          <button
+            key={f.id}
+            role="tab"
+            aria-selected={estacion === f.id}
+            onClick={() => cambiarEstacion(f.id)}
+            className={cn(
+              "min-h-[40px] rounded-lg px-4 text-sm font-semibold",
+              estacion === f.id ? "bg-orange-500 text-white" : "bg-slate-800 text-slate-300 hover:bg-slate-700",
+            )}
+          >
+            {f.label}
+          </button>
+        ))}
       </div>
 
       {/* Nuevas */}
@@ -288,6 +342,9 @@ function ComandaCard({
             <div key={linea.id} className="flex items-start gap-2">
               <span className="text-slate-400 text-sm w-5 shrink-0 text-right pt-0.5">{linea.cantidad}×</span>
               <div className="flex-1 min-w-0">
+                {linea.estacion && linea.estacion !== "cocina" && (
+                  <span className="mr-1 rounded bg-slate-700 px-1 text-[10px] uppercase text-slate-300">{linea.estacion}</span>
+                )}
                 <p className={cn(
                   "text-sm font-semibold leading-snug",
                   (linea.estado === "entregada") && "line-through text-slate-500"
@@ -302,7 +359,7 @@ function ComandaCard({
                 disabled={!siguiente}
                 onClick={() => siguiente && onLinea(linea.id, siguiente)}
                 className={cn(
-                  "text-[10px] px-1.5 py-0.5 rounded font-bold shrink-0 transition-all",
+                  "min-h-[44px] min-w-[88px] px-3 text-xs rounded-lg font-bold shrink-0 transition-all",
                   ESTADO_LINEA_CLASS[linea.estado],
                   siguiente && "hover:opacity-80 active:scale-95 cursor-pointer"
                 )}
@@ -318,7 +375,7 @@ function ComandaCard({
       <Button
         size="sm"
         className={cn(
-          "w-full gap-2 font-bold",
+          "w-full min-h-[48px] gap-2 font-bold",
           todasListas
             ? "bg-emerald-600 hover:bg-emerald-500 text-white"
             : "bg-slate-700 hover:bg-emerald-700 text-slate-300 hover:text-white"

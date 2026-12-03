@@ -18,8 +18,27 @@ export async function POST(request: NextRequest) {
   if (!ctx.ok) return ctx.response
 
   try {
-    const body = await request.json()
+    const body = await request.json().catch(() => null)
     const data = createReservaSchema.parse(body)
+
+    // Tenant scope (P0): habitación y cliente del body tienen que ser de la empresa de la sesión.
+    // Si no, 404 genérico: no se crea la reserva ni se genera/devuelve PIN de cerradura.
+    const [habitacion, cliente] = await Promise.all([
+      prisma.habitacion.findFirst({
+        where: whereEmpresa(ctx.auth.empresaId, { id: data.habitacionId }),
+        select: { id: true },
+      }),
+      prisma.cliente.findFirst({
+        where: whereEmpresa(ctx.auth.empresaId, { id: data.clienteId, deletedAt: null }),
+        select: { id: true },
+      }),
+    ])
+    if (!habitacion) {
+      return NextResponse.json({ error: "Habitación no encontrada" }, { status: 404 })
+    }
+    if (!cliente) {
+      return NextResponse.json({ error: "Cliente no encontrado" }, { status: 404 })
+    }
 
     // Validar disponibilidad
     const superposicion = await prisma.reservaHotel.findFirst({
@@ -59,8 +78,9 @@ export async function POST(request: NextRequest) {
     })
 
     // Chequear si la habitación tiene cerradura IoT
-    const cerradura = await prisma.cerraduraIoT.findUnique({
-      where: { habitacionId: reserva.habitacionId }
+    // Solo cerraduras de la misma empresa (nunca el PIN de otro tenant).
+    const cerradura = await prisma.cerraduraIoT.findFirst({
+      where: whereEmpresa(ctx.auth.empresaId, { habitacionId: reserva.habitacionId }),
     })
 
     let pinTemporal = null

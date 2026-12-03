@@ -162,8 +162,8 @@ export default function CuadrillaPage() {
           </Link>
           <div>
             <div className="flex items-center gap-2">
-              <Users className="h-5 w-5 text-emerald-600" />
-              <h1 className="text-2xl font-bold tracking-tight">Gestión de Cuadrilla</h1>
+              <Users className="h-5 w-5 text-[var(--status-success)]" />
+              <h1 className="text-lg sm:text-xl font-semibold tracking-tight">Gestión de Cuadrilla</h1>
             </div>
             <p className="text-xs text-muted-foreground mt-0.5">
               Jornales, despacho de hoja de ruta por WhatsApp y liquidación semanal sin peleas.
@@ -173,7 +173,7 @@ export default function CuadrillaPage() {
 
         <Dialog open={modalAltaOpen} onOpenChange={setModalAltaOpen}>
           <DialogTrigger asChild>
-            <Button className="bg-emerald-600 hover:bg-emerald-700 text-white gap-2">
+            <Button className="bg-primary hover:bg-primary/90 text-white gap-2">
               <Plus className="h-4 w-4" />
               Agregar Operario
             </Button>
@@ -229,7 +229,7 @@ export default function CuadrillaPage() {
                 <Button variant="outline" onClick={() => setModalAltaOpen(false)}>
                   Cancelar
                 </Button>
-                <Button onClick={crearOperario} disabled={guardando} className="bg-emerald-600 text-white">
+                <Button onClick={crearOperario} disabled={guardando} className="bg-[var(--status-success)] text-white">
                   {guardando ? "Guardando..." : "Guardar Operario"}
                 </Button>
               </div>
@@ -243,7 +243,7 @@ export default function CuadrillaPage() {
         <div className="p-12 text-center text-muted-foreground">Cargando cuadrilla...</div>
       ) : operarios.length === 0 ? (
         <Card className="border-dashed p-12 text-center space-y-4">
-          <div className="w-12 h-12 rounded-full bg-emerald-500/10 text-emerald-600 flex items-center justify-center mx-auto">
+          <div className="w-12 h-12 rounded-full bg-[var(--status-success-muted)] text-[var(--status-success)] flex items-center justify-center mx-auto">
             <UserCheck className="h-6 w-6" />
           </div>
           <div>
@@ -252,7 +252,7 @@ export default function CuadrillaPage() {
               Agregá a tus oficiales y ayudantes para enviarles la hoja de ruta del día por WhatsApp y liquidar jornales.
             </p>
           </div>
-          <Button onClick={() => setModalAltaOpen(true)} className="bg-emerald-600 text-white">
+          <Button onClick={() => setModalAltaOpen(true)} className="bg-[var(--status-success)] text-white">
             <Plus className="h-4 w-4 mr-2" />
             Agregar Primer Operario
           </Button>
@@ -260,13 +260,13 @@ export default function CuadrillaPage() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {operarios.map((op) => (
-            <Card key={op.id} className="hover:border-emerald-500/40 transition-all flex flex-col justify-between">
+            <Card key={op.id} className="hover:border-border transition-all flex flex-col justify-between">
               <CardHeader className="p-4 pb-2">
                 <div className="flex items-center justify-between">
-                  <Badge variant="outline" className="text-[10px] uppercase font-semibold">
+                  <Badge variant="outline" className="text-[10px] font-semibold">
                     {op.rol}
                   </Badge>
-                  <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 font-mono">
+                  <span className="text-xs font-bold text-[var(--status-success)] font-mono">
                     {fmt(Number(op.valorJornal || 0))}/día
                   </span>
                 </div>
@@ -285,7 +285,7 @@ export default function CuadrillaPage() {
                     <ul className="space-y-1">
                       {op.asignaciones?.map((as) => (
                         <li key={as.id} className="flex items-center gap-1 text-foreground font-medium">
-                          <CheckCircle2 className="h-3 w-3 text-emerald-500 shrink-0" />
+                          <CheckCircle2 className="h-3 w-3 text-[var(--status-success)] shrink-0" />
                           <span className="line-clamp-1">{as.trabajo.titulo}</span>
                         </li>
                       ))}
@@ -298,7 +298,7 @@ export default function CuadrillaPage() {
                     variant="outline"
                     size="sm"
                     onClick={() => enviarWhatsAppAgenda(op)}
-                    className="flex-1 text-xs gap-1.5 text-emerald-600 hover:text-emerald-700"
+                    className="flex-1 text-xs gap-1.5 text-[var(--status-success)] hover:text-foreground"
                   >
                     <Send className="h-3.5 w-3.5" />
                     Enviar Agenda WA
@@ -308,7 +308,7 @@ export default function CuadrillaPage() {
                     variant="default"
                     size="sm"
                     onClick={() => liquidarViernes(op)}
-                    className="text-xs bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900"
+                    className="text-xs bg-foreground text-background"
                   >
                     <Calculator className="h-3.5 w-3.5 mr-1" />
                     Liquidar
@@ -326,7 +326,7 @@ export default function CuadrillaPage() {
           <DialogContent className="sm:max-w-md">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
-                <DollarSign className="h-5 w-5 text-emerald-600" />
+                <DollarSign className="h-5 w-5 text-[var(--status-success)]" />
                 Liquidación de Jornales: {liquidacionModal.operario.nombre}
               </DialogTitle>
             </DialogHeader>
@@ -340,7 +340,7 @@ export default function CuadrillaPage() {
                   <span className="text-muted-foreground">Valor por jornada:</span>
                   <span className="font-mono">{fmt(liquidacionModal.operario.valorJornal)}</span>
                 </div>
-                <div className="flex justify-between border-t pt-1.5 font-bold text-sm text-emerald-600 dark:text-emerald-400">
+                <div className="flex justify-between border-t pt-1.5 font-bold text-sm text-[var(--status-success)]">
                   <span>Neto a Pagar:</span>
                   <span className="font-mono">{fmt(liquidacionModal.netoAPagar)}</span>
                 </div>
@@ -362,7 +362,7 @@ export default function CuadrillaPage() {
                       "_blank"
                     )
                   }}
-                  className="bg-emerald-600 text-white"
+                  className="bg-[var(--status-success)] text-white"
                 >
                   Enviar Comprobante por WA
                 </Button>

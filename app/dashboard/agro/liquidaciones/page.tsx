@@ -54,7 +54,7 @@ export default function LiquidacionesPage() {
     <div className="space-y-6 p-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-semibold">Liquidaciones</h1>
+          <h1 className="text-lg sm:text-xl font-semibold tracking-tight">Liquidaciones</h1>
           <p className="text-sm text-muted-foreground">Liquidaciones a productores con retenciones AFIP</p>
         </div>
         <Button asChild>

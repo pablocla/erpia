@@ -98,13 +98,13 @@ export default function RetencionClientesPage() {
       {/* Cabecera */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-border pb-5">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Retención de Clientes y LTV</h1>
+          <h1 className="text-lg sm:text-xl font-semibold tracking-tight">Retención de Clientes y LTV</h1>
           <p className="text-muted-foreground mt-1">
             Enfoque en la relación a largo plazo y rentabilidad por cliente en vez de ganancia individual por producto.
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Badge variant="outline" className="text-emerald-500 border-emerald-500 bg-emerald-500/10 px-3 py-1 font-semibold">
+          <Badge variant="outline" className="text-[var(--status-success)] border-[var(--status-success-border)] bg-[var(--status-success-muted)] px-3 py-1 font-semibold">
             <Sparkles className="w-3.5 h-3.5 mr-1" />
             Claver AutoPool Activo
           </Badge>
@@ -113,18 +113,18 @@ export default function RetencionClientesPage() {
 
       {/* Grid de Tarjetas KPI */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <Card className="shadow-sm">
+        <Card className="">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">LTV Unitario Promedio</CardTitle>
-            <DollarSign className="h-4 w-4 text-emerald-500" />
+            <DollarSign className="h-4 w-4 text-[var(--status-success)]" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-emerald-500">{fmt(ltvUnitario)}</div>
+            <div className="text-2xl font-bold text-[var(--status-success)]">{fmt(ltvUnitario)}</div>
             <p className="text-xs text-muted-foreground mt-1">Valor proyectado por cliente activo</p>
           </CardContent>
         </Card>
 
-        <Card className="shadow-sm">
+        <Card className="">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">Tasa de Retención (CRR)</CardTitle>
             <Percent className="h-4 w-4 text-blue-500" />
@@ -135,7 +135,7 @@ export default function RetencionClientesPage() {
           </CardContent>
         </Card>
 
-        <Card className="shadow-sm">
+        <Card className="">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">Clientes en Riesgo</CardTitle>
             <AlertTriangle className="h-4 w-4 text-amber-500" />
@@ -146,7 +146,7 @@ export default function RetencionClientesPage() {
           </CardContent>
         </Card>
 
-        <Card className="shadow-sm">
+        <Card className="">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">Frecuencia de Compra</CardTitle>
             <Calendar className="h-4 w-4 text-violet-500" />
@@ -159,10 +159,10 @@ export default function RetencionClientesPage() {
       </div>
 
       {/* Simulador Interactivo LTV y ROI */}
-      <Card className="border border-border/80 shadow-md">
+      <Card className="border border-border/80">
         <CardHeader className="bg-muted/30 pb-4">
           <div className="flex items-center gap-2">
-            <div className="p-2 bg-emerald-500/10 rounded-lg text-emerald-500">
+            <div className="p-2 bg-[var(--status-success-muted)] rounded-lg text-[var(--status-success)]">
               <Calculator className="w-5 h-5" />
             </div>
             <div>
@@ -179,7 +179,7 @@ export default function RetencionClientesPage() {
             <div className="space-y-2">
               <div className="flex justify-between text-sm font-medium">
                 <Label htmlFor="ticket">Ticket Promedio</Label>
-                <span className="text-emerald-500 font-bold">{fmt(ticketPromedio)}</span>
+                <span className="text-[var(--status-success)] font-bold">{fmt(ticketPromedio)}</span>
               </div>
               <input
                 id="ticket"
@@ -196,7 +196,7 @@ export default function RetencionClientesPage() {
             <div className="space-y-2">
               <div className="flex justify-between text-sm font-medium">
                 <Label htmlFor="frecuencia">Frecuencia de Visita Mensual</Label>
-                <span className="text-emerald-500 font-bold">{frecuenciaMensual} veces</span>
+                <span className="text-[var(--status-success)] font-bold">{frecuenciaMensual} veces</span>
               </div>
               <input
                 id="frecuencia"
@@ -213,7 +213,7 @@ export default function RetencionClientesPage() {
             <div className="space-y-2">
               <div className="flex justify-between text-sm font-medium">
                 <Label htmlFor="vidaMedia">Vida Media del Cliente</Label>
-                <span className="text-emerald-500 font-bold">{vidaMediaMeses} meses</span>
+                <span className="text-[var(--status-success)] font-bold">{vidaMediaMeses} meses</span>
               </div>
               <input
                 id="vidaMedia"
@@ -230,7 +230,7 @@ export default function RetencionClientesPage() {
             <div className="space-y-2">
               <div className="flex justify-between text-sm font-medium">
                 <Label htmlFor="recuperacion">Objetivo de Recuperación</Label>
-                <span className="text-emerald-500 font-bold">{recuperacionObjetivo}% de clientes dormidos</span>
+                <span className="text-[var(--status-success)] font-bold">{recuperacionObjetivo}% de clientes dormidos</span>
               </div>
               <input
                 id="recuperacion"
@@ -246,9 +246,9 @@ export default function RetencionClientesPage() {
           </div>
 
           {/* Resultados de la Simulación */}
-          <div className="bg-muted/40 rounded-xl p-6 flex flex-col justify-between border border-border/50">
+          <div className="bg-muted/40 rounded-lg p-6 flex flex-col justify-between border border-border/50">
             <div className="space-y-4">
-              <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">Impacto en el Negocio</h3>
+              <h3 className="text-sm font-semibold text-muted-foreground">Impacto en el Negocio</h3>
               
               <div className="space-y-1">
                 <span className="text-xs text-muted-foreground block">Oportunidad de Facturación Mensual Inmediata:</span>
@@ -258,15 +258,15 @@ export default function RetencionClientesPage() {
               <div className="space-y-1 border-t border-border pt-3">
                 <div className="flex items-center gap-1.5">
                   <span className="text-xs text-muted-foreground block">Impacto en LTV a Largo Plazo ({vidaMediaMeses} meses):</span>
-                  <Badge variant="outline" className="text-[10px] text-emerald-500 border-emerald-500/20 bg-emerald-500/5">Proyección Relación</Badge>
+                  <Badge variant="outline" className="text-[10px] text-[var(--status-success)] border-[var(--status-success-border)] bg-[var(--status-success-muted)]">Proyección Relación</Badge>
                 </div>
-                <span className="text-3xl font-extrabold text-emerald-500">{fmt(oportunidadLtvLargoPlazo)}</span>
+                <span className="text-3xl font-extrabold text-[var(--status-success)]">{fmt(oportunidadLtvLargoPlazo)}</span>
               </div>
             </div>
 
-            <div className="mt-6 p-3 bg-emerald-500/5 rounded-lg border border-emerald-500/10 flex items-start gap-2.5">
-              <TrendingUp className="w-5 h-5 text-emerald-500 shrink-0 mt-0.5" />
-              <p className="text-xs text-emerald-500/90 leading-normal">
+            <div className="mt-6 p-3 bg-[var(--status-success-muted)] rounded-lg border border-[var(--status-success-border)] flex items-start gap-2.5">
+              <TrendingUp className="w-5 h-5 text-[var(--status-success)] shrink-0 mt-0.5" />
+              <p className="text-xs text-[var(--status-success)] leading-normal">
                 Recuperando <b>{clientesARecuperar} clientes dormidos</b> en Rosario, cada uno aportará un valor de <b>{fmt(ltvUnitario)}</b> a lo largo del tiempo de su relación con tu almacén.
               </p>
             </div>
@@ -277,7 +277,7 @@ export default function RetencionClientesPage() {
       {/* Grid Central: Clientes en riesgo & Leaderboard */}
       <div className="grid gap-6 lg:grid-cols-3">
         {/* Clientes en Riesgo */}
-        <Card className="lg:col-span-2 shadow-sm">
+        <Card className="lg:col-span-2">
           <CardHeader className="pb-3">
             <div className="flex justify-between items-start">
               <div>
@@ -292,7 +292,7 @@ export default function RetencionClientesPage() {
           <CardContent className="p-0">
             <div className="overflow-x-auto">
               <table className="w-full text-sm text-left border-collapse">
-                <thead className="bg-muted/40 text-xs font-semibold uppercase text-muted-foreground border-y border-border">
+                <thead className="bg-muted/40 text-xs font-semibold text-muted-foreground border-y border-border">
                   <tr>
                     <th className="px-4 py-3">Cliente</th>
                     <th className="px-4 py-3">Frecuencia Habitual</th>
@@ -317,7 +317,7 @@ export default function RetencionClientesPage() {
                       <td className="px-4 py-3.5 font-medium">{fmt(c.ltvAcumulado)}</td>
                       <td className="px-4 py-3.5 text-right">
                         {c.estadoReactivacion === "enviado" ? (
-                          <Badge className="bg-emerald-500/10 text-emerald-500 border-emerald-500/20 px-2 py-1 font-semibold flex items-center justify-end w-fit ml-auto gap-1">
+                          <Badge className="bg-[var(--status-success-muted)] text-[var(--status-success)] border-[var(--status-success-border)] px-2 py-1 font-semibold flex items-center justify-end w-fit ml-auto gap-1">
                             <CheckCircle2 className="w-3.5 h-3.5" />
                             Enviado
                           </Badge>
@@ -343,7 +343,7 @@ export default function RetencionClientesPage() {
         </Card>
 
         {/* Leaderboard de Relación a Largo Plazo */}
-        <Card className="shadow-sm">
+        <Card className="">
           <CardHeader className="pb-3">
             <div className="flex items-center gap-1.5">
               <Award className="w-5 h-5 text-amber-500" />
@@ -364,7 +364,7 @@ export default function RetencionClientesPage() {
                   </div>
                 </div>
                 <div className="text-right">
-                  <div className="text-sm font-bold text-emerald-500">{fmt(c.ltv)}</div>
+                  <div className="text-sm font-bold text-[var(--status-success)]">{fmt(c.ltv)}</div>
                   <Badge variant="outline" className={
                     c.fidelidad === "Platino"
                       ? "text-purple-500 border-purple-500/20 bg-purple-500/5 text-[10px]"

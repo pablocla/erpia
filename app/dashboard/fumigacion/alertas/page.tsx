@@ -39,7 +39,7 @@ export default function AlertasFumigacionPage() {
 
       {!isLoading && alertas.length === 0 && !error && (
         <div className="py-20 text-center">
-          <div className="bg-emerald-100 text-emerald-600 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+          <div className="bg-[var(--status-success-muted)] text-[var(--status-success)] w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
             <Search className="h-8 w-8" />
           </div>
           <h3 className="text-lg font-medium text-foreground">Todo en orden</h3>
@@ -52,7 +52,7 @@ export default function AlertasFumigacionPage() {
       {!isLoading && alertas.length > 0 && (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 mt-6">
           {alertas.map((alerta: any) => (
-            <Card key={alerta.clienteId} className="border-red-100 shadow-sm">
+            <Card key={alerta.clienteId} className="border-red-100">
               <CardHeader className="pb-3 bg-red-50/30">
                 <CardTitle className="text-lg font-bold flex justify-between items-start">
                   <span className="truncate pr-2">{alerta.clienteNombre}</span>

@@ -248,7 +248,7 @@ export default function DashboardPage({ params }: { params: Promise<{ id: string
             </p>
             <div className="flex gap-2 items-center">
               <input 
-                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background"
+                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                 value={shareUrl}
                 readOnly
               />

@@ -66,8 +66,8 @@ export default function CalidadPage() {
     <div className="flex flex-col gap-6 p-4 md:p-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2">
-            <ClipboardCheck className="h-7 w-7 text-primary" />
+          <h1 className="text-lg sm:text-xl font-semibold tracking-tight flex items-center gap-2">
+            <ClipboardCheck className="h-7 w-7 text-muted-foreground" />
             Control de Calidad
           </h1>
           <p className="text-sm text-muted-foreground">Inspecciones y métricas de calidad</p>
@@ -84,15 +84,15 @@ export default function CalidadPage() {
             <p className="text-xs text-muted-foreground">Total</p>
             <p className="text-2xl font-bold">{metricas.total}</p>
           </Card>
-          <Card className="p-4 border-l-4 border-l-green-500">
+          <Card className="p-4">
             <p className="text-xs text-muted-foreground">Aprobadas</p>
             <p className="text-2xl font-bold text-green-600">{metricas.aprobadas}</p>
           </Card>
-          <Card className="p-4 border-l-4 border-l-red-500">
+          <Card className="p-4">
             <p className="text-xs text-muted-foreground">Rechazadas</p>
             <p className="text-2xl font-bold text-red-600">{metricas.rechazadas}</p>
           </Card>
-          <Card className="p-4 border-l-4 border-l-amber-500">
+          <Card className="p-4">
             <p className="text-xs text-muted-foreground">Con desvío</p>
             <p className="text-2xl font-bold text-amber-600">{metricas.conDesvio}</p>
           </Card>

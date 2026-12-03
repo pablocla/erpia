@@ -50,13 +50,13 @@ function FlowNode({
     start: "bg-purple-500/10 border-purple-300 text-purple-700 dark:text-purple-300",
     step: "bg-card border-border text-foreground",
     decision: "bg-amber-500/10 border-amber-300 text-amber-700 dark:text-amber-300 rotate-0",
-    end: "bg-emerald-500/10 border-emerald-300 text-emerald-700 dark:text-emerald-300",
+    end: "bg-[var(--status-success-muted)] border-[var(--status-success-border)] text-[var(--status-success)]",
     highlight: "bg-primary/10 border-primary text-primary",
   }
   return (
     <div
       className={cn(
-        "inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border-2 text-sm font-medium shadow-sm",
+        "inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border-2 text-sm font-medium",
         styles[variant],
         className,
       )}
@@ -89,9 +89,9 @@ function FlowDiagram({ children, title }: { children: React.ReactNode; title?: s
   return (
     <div className="relative">
       {title && (
-        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">{title}</p>
+        <p className="text-xs font-semibold text-muted-foreground mb-3">{title}</p>
       )}
-      <div className="flex flex-col items-center gap-0 p-6 rounded-xl bg-muted/30 border border-border/50 overflow-x-auto">
+      <div className="flex flex-col items-center gap-0 p-6 rounded-lg bg-muted/30 border border-border/50 overflow-x-auto">
         {children}
       </div>
     </div>
@@ -194,8 +194,8 @@ function SeccionArquitectura() {
             titulo: "FeatureEmpresa",
             desc: "Override individual por empresa. La empresa PERSONALIZA sus features.",
             icon: Building2,
-            color: "text-emerald-500",
-            bgColor: "bg-emerald-500/10",
+            color: "text-[var(--status-success)]",
+            bgColor: "bg-[var(--status-success-muted)]",
             ejemplo: "Empresa #42 desactiva KDS, activa Portal B2B",
           },
         ].map((capa) => (
@@ -292,7 +292,7 @@ function SeccionFeatures() {
       <Card>
         <CardHeader className="pb-2">
           <CardTitle className="text-sm flex items-center gap-2">
-            <Layers className="h-4 w-4 text-primary" />
+            <Layers className="h-4 w-4 text-muted-foreground" />
             Matriz de Features por Rubro
           </CardTitle>
           <CardDescription className="text-xs">
@@ -335,7 +335,7 @@ function SeccionFeatures() {
                     {[f.alim, f.com, f.salud, f.ind, f.serv].map((val, i) => (
                       <td key={i} className="text-center py-1.5 px-2">
                         {val ? (
-                          <CheckCircle2 className="h-4 w-4 text-emerald-500 mx-auto" />
+                          <CheckCircle2 className="h-4 w-4 text-[var(--status-success)] mx-auto" />
                         ) : (
                           <XCircle className="h-4 w-4 text-muted-foreground/30 mx-auto" />
                         )}
@@ -350,7 +350,7 @@ function SeccionFeatures() {
       </Card>
 
       {/* Código ejemplo */}
-      <Card className="bg-slate-950 text-slate-100 border-slate-800">
+      <Card className="bg-background text-slate-100 border-slate-800">
         <CardHeader className="pb-2">
           <CardTitle className="text-xs text-slate-400 font-mono">
             Ejemplo: Verificar feature en un servicio
@@ -554,7 +554,7 @@ function SeccionWorkflows() {
       </FlowDiagram>
 
       {/* Código ejemplo */}
-      <Card className="bg-slate-950 text-slate-100 border-slate-800">
+      <Card className="bg-background text-slate-100 border-slate-800">
         <CardHeader className="pb-2">
           <CardTitle className="text-xs text-slate-400 font-mono">
             Ejemplo: Ejecutar un workflow desde una API route
@@ -651,7 +651,7 @@ function SeccionMigracion() {
       <Card>
         <CardHeader className="pb-2">
           <CardTitle className="text-sm flex items-center gap-2">
-            <FileText className="h-4 w-4 text-primary" />
+            <FileText className="h-4 w-4 text-muted-foreground" />
             APIs de Configuración
           </CardTitle>
         </CardHeader>
@@ -710,11 +710,11 @@ export default function ParametrizacionPage() {
         </Button>
 
         <div className="flex items-center gap-3 mb-2">
-          <div className="h-10 w-10 rounded-xl bg-violet-500/10 flex items-center justify-center">
+          <div className="h-10 w-10 rounded-lg bg-violet-500/10 flex items-center justify-center">
             <Settings className="h-5 w-5 text-violet-500" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold tracking-tight">Parametrización del Sistema</h1>
+            <h1 className="text-lg sm:text-xl font-semibold tracking-tight">Parametrización del Sistema</h1>
             <p className="text-sm text-muted-foreground">
               Railroad Switch Engine — Configuración dinámica por rubro, features y workflows
             </p>

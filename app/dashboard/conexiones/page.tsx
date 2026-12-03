@@ -15,7 +15,7 @@ export default function ConexionesPage() {
       <div className="flex items-center gap-3">
         <Plug className="h-8 w-8 text-teal-500" />
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Centro de Conexiones</h1>
+          <h1 className="text-lg sm:text-xl font-semibold tracking-tight">Centro de Conexiones</h1>
           <p className="text-sm text-muted-foreground">
             Conectá tu ERP con tiendas, pagos, CRM, logística y más — sin middlewares
           </p>

@@ -103,7 +103,7 @@ export default function AuditoriaPage() {
         description="Registro completo de acciones realizadas en el sistema para control de cambios y trazabilidad de operaciones."
         badge={
           <span className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-xs font-medium text-primary">
-            <Sparkles className="h-3.5 w-3.5 text-primary/80" />
+            <Sparkles className="h-3.5 w-3.5 text-muted-foreground/80" />
             Trazabilidad corporativa
           </span>
         }

@@ -143,7 +143,7 @@ export default function EmpleadosDigitalesPage() {
         </Alert>
       )}
       {msg && (
-        <Alert className="mb-4 border-emerald-500/40">
+        <Alert className="mb-4 border-[var(--status-success-border)]">
           <AlertDescription>{msg}</AlertDescription>
         </Alert>
       )}
@@ -151,17 +151,17 @@ export default function EmpleadosDigitalesPage() {
       {/* Canales */}
       {channels && (
         <div className="mb-6 grid gap-3 md:grid-cols-2">
-          <Card className="border-emerald-500/30">
+          <Card className="border-[var(--status-success-border)]">
             <CardHeader className="pb-2">
               <CardTitle className="flex items-center gap-2 text-base">
-                <MessageCircle className="h-4 w-4 text-emerald-600" />
+                <MessageCircle className="h-4 w-4 text-[var(--status-success)]" />
                 WhatsApp (→ clientes)
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-2 text-sm">
               <div className="flex items-center gap-2">
                 {channels.whatsapp.configured ? (
-                  <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                  <CheckCircle2 className="h-4 w-4 text-[var(--status-success)]" />
                 ) : (
                   <XCircle className="h-4 w-4 text-amber-600" />
                 )}
@@ -188,7 +188,7 @@ export default function EmpleadosDigitalesPage() {
             <CardContent className="space-y-2 text-sm">
               <div className="flex items-center gap-2">
                 {channels.telegram.configured ? (
-                  <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                  <CheckCircle2 className="h-4 w-4 text-[var(--status-success)]" />
                 ) : (
                   <XCircle className="h-4 w-4 text-amber-600" />
                 )}
@@ -245,12 +245,12 @@ export default function EmpleadosDigitalesPage() {
           {catalogo.map((t) => {
             const inst = byCode.get(t.code)
             return (
-              <Card key={t.code} className="border-emerald-500/20">
+              <Card key={t.code} className="border-[var(--status-success-border)]">
                 <CardHeader>
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-500/10">
-                        <Bot className="h-5 w-5 text-emerald-600" />
+                      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--status-success-muted)]">
+                        <Bot className="h-5 w-5 text-[var(--status-success)]" />
                       </div>
                       <div>
                         <CardTitle className="text-lg">{t.nombre}</CardTitle>
@@ -296,7 +296,7 @@ export default function EmpleadosDigitalesPage() {
                   <div className="flex flex-wrap gap-2">
                     {inst ? (
                       <>
-                        <Button asChild className="bg-emerald-600 hover:bg-emerald-500">
+                        <Button asChild className="bg-primary hover:bg-primary/90">
                           <Link href={`${inst.dashboardPath}?onboarding=1`}>
                             <Play className="mr-2 h-4 w-4" />
                             Probar ahora
@@ -310,7 +310,7 @@ export default function EmpleadosDigitalesPage() {
                       <Button
                         onClick={() => void activar(t.code)}
                         disabled={activating === t.code}
-                        className="bg-emerald-600 hover:bg-emerald-500"
+                        className="bg-primary hover:bg-primary/90"
                       >
                         {activating === t.code ? (
                           <>

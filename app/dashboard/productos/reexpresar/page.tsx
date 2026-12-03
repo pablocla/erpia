@@ -148,7 +148,7 @@ export default function ReexpresarPreciosPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
-              <Calculator className="h-5 w-5 text-primary" />
+              <Calculator className="h-5 w-5 text-muted-foreground" />
               Parámetros de ajuste
             </CardTitle>
             <CardDescription>
@@ -306,7 +306,7 @@ export default function ReexpresarPreciosPage() {
                         <TableCell className="text-right tabular-nums">
                           {formatARS(p.precioVentaAnterior)}
                         </TableCell>
-                        <TableCell className="text-right font-medium tabular-nums text-emerald-600">
+                        <TableCell className="text-right font-medium tabular-nums text-[var(--status-success)]">
                           {formatARS(p.precioVentaNuevo)}
                         </TableCell>
                       </TableRow>

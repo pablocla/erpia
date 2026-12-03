@@ -91,7 +91,7 @@ export default function NuevoContratoPage() {
             <ChevronLeft className="h-4 w-4 mr-1" /> Contratos
           </Link>
         </Button>
-        <h1 className="text-2xl font-semibold">Nuevo contrato</h1>
+        <h1 className="text-lg sm:text-xl font-semibold tracking-tight">Nuevo contrato</h1>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">

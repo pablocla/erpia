@@ -70,11 +70,11 @@ export default function SicorePage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-red-500/10">
-            <Shield className="h-5 w-5 text-red-600" />
+          <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-red-500/10">
+            <Shield className="h-5 w-5 text-muted-foreground" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold tracking-tight">SICORE — Retenciones AFIP</h1>
+            <h1 className="text-lg sm:text-xl font-semibold tracking-tight">SICORE — Retenciones AFIP</h1>
             <p className="text-sm text-muted-foreground">
               IVA y Ganancias · exportación SIAP para presentación
             </p>
@@ -92,7 +92,7 @@ export default function SicorePage() {
         </div>
       </div>
 
-      <Card className="dashboard-surface">
+      <Card>
         <CardHeader className="pb-3">
           <CardTitle className="text-base">Período</CardTitle>
         </CardHeader>
@@ -170,7 +170,7 @@ export default function SicorePage() {
           {
             key: "tipo",
             header: "Tipo",
-            cell: (r) => <Badge variant="outline" className="text-[10px] uppercase">{r.tipo}</Badge>,
+            cell: (r) => <Badge variant="outline" className="text-[10px] ">{r.tipo}</Badge>,
           },
           {
             key: "base",

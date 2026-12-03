@@ -148,7 +148,7 @@ export default function PadronIIBBPage() {
     <div className="space-y-6 p-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Padrón de Percepciones IIBB</h1>
+          <h1 className="text-lg sm:text-xl font-semibold tracking-tight">Padrón de Percepciones IIBB</h1>
           <p className="text-sm text-muted-foreground">
             Gestión de padrones ARBA / ARCIBA / DGR para percepciones y retenciones de Ingresos Brutos
           </p>
@@ -206,9 +206,9 @@ export default function PadronIIBBPage() {
                   <CardContent className="p-4 space-y-2">
                     <div className="flex items-center gap-2">
                       {importResult.errores === 0 ? (
-                        <CheckCircle2 className="h-5 w-5 text-green-600" />
+                        <CheckCircle2 className="h-5 w-5 text-muted-foreground" />
                       ) : (
-                        <AlertTriangle className="h-5 w-5 text-amber-600" />
+                        <AlertTriangle className="h-5 w-5 text-muted-foreground" />
                       )}
                       <span className="font-medium">
                         Resultado: {importResult.insertados} insertados, {importResult.actualizados} actualizados
@@ -247,7 +247,7 @@ export default function PadronIIBBPage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
             <CardTitle className="text-sm font-medium">Vigentes</CardTitle>
-            <CheckCircle2 className="h-4 w-4 text-green-500" />
+            <CheckCircle2 className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-green-600">{stats?.vigentes ?? 0}</div>
@@ -256,7 +256,7 @@ export default function PadronIIBBPage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
             <CardTitle className="text-sm font-medium">Vencidos</CardTitle>
-            <XCircle className="h-4 w-4 text-red-500" />
+            <XCircle className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-red-600">{stats?.vencidos ?? 0}</div>

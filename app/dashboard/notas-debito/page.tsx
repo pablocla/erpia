@@ -90,8 +90,6 @@ export default function NotasDebitoPage() {
       </Card>
 
       {/* Table */}
-      <Card>
-        <CardContent className="pt-4">
           <DataTable<NotaDebito>
             data={items}
             columns={[
@@ -115,8 +113,6 @@ export default function NotasDebitoPage() {
             defaultPageSize={25}
             compact
           />
-        </CardContent>
-      </Card>
     </PageShell>
   )
 }

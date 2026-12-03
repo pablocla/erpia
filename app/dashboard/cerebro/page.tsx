@@ -40,7 +40,7 @@ const CATEGORY_LABELS: Record<NodeCategory | "all", { label: string; icon: any; 
   all: { label: "Todos", icon: Network, color: "bg-primary/10 text-primary border-primary/20", strokeColor: "hsl(var(--primary))" },
   app: { label: "Apps Claver", icon: Sparkles, color: "bg-purple-500/10 text-purple-400 border-purple-500/30", strokeColor: "#a855f7" },
   cliente: { label: "Clientes", icon: Users, color: "bg-blue-500/10 text-blue-400 border-blue-500/30", strokeColor: "#3b82f6" },
-  venta: { label: "Ventas", icon: ShoppingCart, color: "bg-emerald-500/10 text-emerald-400 border-emerald-500/30", strokeColor: "#10b981" },
+  venta: { label: "Ventas", icon: ShoppingCart, color: "bg-[var(--status-success-muted)] text-[var(--status-success)] border-[var(--status-success-border)]", strokeColor: "#10b981" },
   factura: { label: "Facturas AFIP", icon: FileText, color: "bg-purple-500/10 text-purple-400 border-purple-500/30", strokeColor: "#8b5cf6" },
   producto: { label: "Productos", icon: Package, color: "bg-amber-500/10 text-amber-400 border-amber-500/30", strokeColor: "#f59e0b" },
   proveedor: { label: "Proveedores", icon: Truck, color: "bg-indigo-500/10 text-indigo-400 border-indigo-500/30", strokeColor: "#6366f1" },
@@ -146,11 +146,11 @@ export default function CerebroPage() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b pb-5">
         <div>
           <div className="flex items-center gap-2">
-            <div className="p-2 rounded-xl bg-purple-500/10 text-purple-400 border border-purple-500/20">
+            <div className="p-2 rounded-lg bg-purple-500/10 text-purple-400 border border-purple-500/20">
               <Brain className="h-6 w-6 animate-pulse" />
             </div>
             <div>
-              <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight font-serif flex items-center gap-2">
+              <h1 className="text-lg sm:text-xl font-semibold tracking-tight font-serif flex items-center gap-2">
                 Cerebro Visual & Graphify
               </h1>
               <p className="text-sm text-muted-foreground mt-0.5">
@@ -190,10 +190,10 @@ export default function CerebroPage() {
         <Card className="bg-card/50 backdrop-blur border-border/60">
           <CardContent className="p-4 flex items-center justify-between">
             <div>
-              <p className="text-xs text-muted-foreground uppercase font-medium">Nodos Interconectados</p>
+              <p className="text-xs text-muted-foreground font-medium">Nodos Interconectados</p>
               <p className="text-2xl font-bold mt-1">{graph?.summary.totalNodes ?? 0}</p>
             </div>
-            <div className="p-3 rounded-xl bg-primary/10 text-primary">
+            <div className="p-3 rounded-lg bg-primary/10 text-primary">
               <Network className="h-5 w-5" />
             </div>
           </CardContent>
@@ -202,10 +202,10 @@ export default function CerebroPage() {
         <Card className="bg-card/50 backdrop-blur border-border/60">
           <CardContent className="p-4 flex items-center justify-between">
             <div>
-              <p className="text-xs text-muted-foreground uppercase font-medium">Conexiones de Red</p>
+              <p className="text-xs text-muted-foreground font-medium">Conexiones de Red</p>
               <p className="text-2xl font-bold mt-1">{graph?.summary.totalEdges ?? 0}</p>
             </div>
-            <div className="p-3 rounded-xl bg-purple-500/10 text-purple-400">
+            <div className="p-3 rounded-lg bg-purple-500/10 text-purple-400">
               <Zap className="h-5 w-5" />
             </div>
           </CardContent>
@@ -214,10 +214,10 @@ export default function CerebroPage() {
         <Card className="bg-card/50 backdrop-blur border-border/60">
           <CardContent className="p-4 flex items-center justify-between">
             <div>
-              <p className="text-xs text-muted-foreground uppercase font-medium">Alertas en Red</p>
+              <p className="text-xs text-muted-foreground font-medium">Alertas en Red</p>
               <p className="text-2xl font-bold mt-1 text-rose-400">{graph?.summary.riesgoCount ?? 0}</p>
             </div>
-            <div className="p-3 rounded-xl bg-rose-500/10 text-rose-400">
+            <div className="p-3 rounded-lg bg-rose-500/10 text-rose-400">
               <AlertTriangle className="h-5 w-5" />
             </div>
           </CardContent>
@@ -226,12 +226,12 @@ export default function CerebroPage() {
         <Card className="bg-card/50 backdrop-blur border-border/60">
           <CardContent className="p-4 flex items-center justify-between">
             <div>
-              <p className="text-xs text-muted-foreground uppercase font-medium">Apps Claver Activas</p>
-              <p className="text-2xl font-bold mt-1 text-emerald-400">
+              <p className="text-xs text-muted-foreground font-medium">Apps Claver Activas</p>
+              <p className="text-2xl font-bold mt-1 text-[var(--status-success)]">
                 {graph?.summary.appsActivasCount ?? 12}
               </p>
             </div>
-            <div className="p-3 rounded-xl bg-emerald-500/10 text-emerald-400">
+            <div className="p-3 rounded-lg bg-[var(--status-success-muted)] text-[var(--status-success)]">
               <Sparkles className="h-5 w-5" />
             </div>
           </CardContent>
@@ -242,9 +242,9 @@ export default function CerebroPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Canvas Visualizador Neuronal (2 Cols) */}
         <div className="lg:col-span-2 space-y-4">
-          <Card className="border-border/60 shadow-sm overflow-hidden flex flex-col h-[700px] relative bg-slate-950/90 text-slate-100">
+          <Card className="border-border/60 overflow-hidden flex flex-col h-[700px] relative bg-background/90 text-slate-100">
             {/* Header Controls */}
-            <CardHeader className="p-4 border-b border-slate-800 bg-slate-900/50 flex flex-col md:flex-row md:items-center justify-between gap-3 z-10">
+            <CardHeader className="p-4 border-b border-slate-800 bg-card/50 flex flex-col md:flex-row md:items-center justify-between gap-3 z-10">
               <div className="flex items-center gap-2">
                 <Brain className="h-4 w-4 text-purple-400" />
                 <CardTitle className="text-base font-semibold">Mapa Visual de Interconexiones</CardTitle>
@@ -256,7 +256,7 @@ export default function CerebroPage() {
                   <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-400" />
                   <Input
                     placeholder="Buscar nodo..."
-                    className="pl-8 h-8 text-xs bg-slate-900 border-slate-700 text-slate-200"
+                    className="pl-8 h-8 text-xs bg-card border-slate-700 text-slate-200"
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                   />
@@ -265,7 +265,7 @@ export default function CerebroPage() {
             </CardHeader>
 
             {/* Category Filter Pills */}
-            <div className="px-4 py-2 bg-slate-900/40 border-b border-slate-800 flex items-center gap-1.5 overflow-x-auto text-xs z-10">
+            <div className="px-4 py-2 bg-card/40 border-b border-slate-800 flex items-center gap-1.5 overflow-x-auto text-xs z-10">
               {(Object.keys(CATEGORY_LABELS) as Array<NodeCategory | "all">).map((cat) => {
                 const config = CATEGORY_LABELS[cat]
                 const IconComponent = config.icon
@@ -276,8 +276,8 @@ export default function CerebroPage() {
                     onClick={() => setSelectedCategory(cat)}
                     className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full border transition-all whitespace-nowrap ${
                       isSelected
-                        ? "bg-purple-600 text-white border-purple-400 font-medium shadow-sm shadow-purple-500/30"
-                        : "hover:bg-slate-800 text-slate-400 border-slate-800"
+                        ? "bg-purple-600 text-white border-purple-400 font-medium"
+                        : "hover:bg-accent text-slate-400 border-slate-800"
                     }`}
                   >
                     <IconComponent className="h-3 w-3" />
@@ -335,7 +335,7 @@ export default function CerebroPage() {
                               fontSize="10"
                               fontWeight="bold"
                               textAnchor="middle"
-                              className="bg-slate-900 px-1"
+                              className="bg-card px-1"
                             >
                               {edge.label}
                             </text>
@@ -369,7 +369,7 @@ export default function CerebroPage() {
                   <motion.div
                     initial={{ scale: 0 }}
                     animate={{ scale: 1 }}
-                    className="absolute z-20 p-4 rounded-full bg-purple-600/30 border-2 border-purple-400 text-white flex flex-col items-center justify-center shadow-xl shadow-purple-500/20 backdrop-blur"
+                    className="absolute z-20 p-4 rounded-full bg-purple-600/30 border-2 border-purple-400 text-white flex flex-col items-center justify-center backdrop-blur"
                     style={{ left: 500 - 45, top: 325 - 45, width: 90, height: 90 }}
                   >
                     <Brain className="h-8 w-8 text-purple-300 animate-pulse" />
@@ -391,10 +391,10 @@ export default function CerebroPage() {
                         initial={{ opacity: 0, scale: 0.5 }}
                         animate={{ opacity: 1, scale: 1 }}
                         onClick={() => setSelectedNode(node)}
-                        className={`absolute z-10 p-2.5 rounded-xl border cursor-pointer backdrop-blur transition-all flex items-center gap-2 max-w-[170px] ${
+                        className={`absolute z-10 p-2.5 rounded-lg border cursor-pointer backdrop-blur transition-all flex items-center gap-2 max-w-[170px] ${
                           isHighlighted
-                            ? "bg-purple-950/90 border-purple-400 ring-2 ring-purple-500 shadow-xl shadow-purple-500/30 scale-105"
-                            : "bg-slate-900/90 border-slate-800 hover:border-purple-500/50 hover:bg-slate-800/90"
+                            ? "bg-purple-950/90 border-purple-400 ring-2 ring-purple-500 scale-105"
+                            : "bg-card/90 border-slate-800 hover:border-purple-500/50 hover:bg-accent"
                         }`}
                         style={{
                           left: pos.x - 70,
@@ -431,10 +431,10 @@ export default function CerebroPage() {
                       <div
                         key={node.id}
                         onClick={() => setSelectedNode(node)}
-                        className={`p-3 rounded-xl border cursor-pointer transition-all ${
+                        className={`p-3 rounded-lg border cursor-pointer transition-all ${
                           isHighlighted
                             ? "bg-purple-950/80 border-purple-400 ring-2 ring-purple-500"
-                            : "bg-slate-900/80 border-slate-800 hover:border-purple-500/50"
+                            : "bg-card/80 border-slate-800 hover:border-purple-500/50"
                         }`}
                       >
                         <div className="flex items-center gap-2">
@@ -457,7 +457,7 @@ export default function CerebroPage() {
 
         {/* GraphRAG Assistant Side Panel (1 Col) */}
         <div className="space-y-4">
-          <Card className="border-border/60 shadow-sm flex flex-col h-[700px]">
+          <Card className="border-border/60 flex flex-col h-[700px]">
             <CardHeader className="p-4 border-b bg-muted/30">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
@@ -476,7 +476,7 @@ export default function CerebroPage() {
             <CardContent className="p-4 flex-1 flex flex-col justify-between space-y-4 overflow-y-auto">
               {/* Presets */}
               <div className="space-y-2">
-                <p className="text-xs font-medium text-muted-foreground uppercase">Consultas Frecuentes:</p>
+                <p className="text-xs font-medium text-muted-foreground ">Consultas Frecuentes:</p>
                 <div className="flex flex-col gap-1.5">
                   {PRESET_PROMPTS.map((promptText, idx) => (
                     <button
@@ -499,7 +499,7 @@ export default function CerebroPage() {
                 <motion.div
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="p-3.5 rounded-xl border bg-purple-500/5 border-purple-500/20 space-y-3"
+                  className="p-3.5 rounded-lg border bg-purple-500/5 border-purple-500/20 space-y-3"
                 >
                   <div className="flex items-center gap-2 text-xs font-semibold text-purple-400">
                     <CheckCircle2 className="h-4 w-4" />
@@ -561,8 +561,8 @@ export default function CerebroPage() {
               </SheetHeader>
 
               <div className="space-y-4">
-                <div className="p-4 rounded-xl border bg-muted/20 space-y-3">
-                  <h4 className="text-xs font-semibold uppercase text-muted-foreground">Métricas de la Entidad</h4>
+                <div className="p-4 rounded-lg border bg-muted/20 space-y-3">
+                  <h4 className="text-xs font-semibold text-muted-foreground">Métricas de la Entidad</h4>
                   <div className="grid grid-cols-2 gap-3 text-sm">
                     {selectedNode.metrics?.monto != null && (
                       <div>

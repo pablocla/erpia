@@ -337,7 +337,7 @@ export default function FacturacionRecurrentePage() {
                     <div className="flex items-center gap-2">
                       <p className="font-semibold">{fr.concepto}</p>
                       {fr.activo ? (
-                        <Badge className="bg-emerald-500/10 text-emerald-700 border-emerald-500/20 text-[10px]">
+                        <Badge className="bg-[var(--status-success-muted)] text-[var(--status-success)] border-[var(--status-success-border)] text-[10px]">
                           <CheckCircle2 className="h-3 w-3 mr-1" />
                           Activa
                         </Badge>
@@ -365,7 +365,7 @@ export default function FacturacionRecurrentePage() {
                       </p>
                     </div>
                     <Button variant="ghost" size="icon" onClick={() => handleToggle(fr.id, fr.activo)}>
-                      {fr.activo ? <ToggleRight className="h-5 w-5 text-emerald-500" /> : <ToggleLeft className="h-5 w-5" />}
+                      {fr.activo ? <ToggleRight className="h-5 w-5 text-[var(--status-success)]" /> : <ToggleLeft className="h-5 w-5" />}
                     </Button>
                   </div>
                 </div>

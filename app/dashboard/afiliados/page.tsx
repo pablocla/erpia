@@ -110,10 +110,10 @@ export default function AfiliadosDashboardPage() {
       {/* Header */}
       <div>
         <div className="flex items-center gap-2">
-          <span className="p-2 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+          <span className="p-2 rounded-lg bg-[var(--status-success-muted)] text-[var(--status-success)]">
             <Gift className="h-6 w-6" />
           </span>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Mi Red & Comisiones Recurrentes</h1>
+          <h1 className="text-lg sm:text-xl font-semibold tracking-tight">Mi Red & Comisiones Recurrentes</h1>
         </div>
         <p className="text-sm text-muted-foreground mt-1">
           Invitá a 3 colegas y tu suscripción a Claver es <strong>gratis de por vida</strong>. A partir del 4to, ganás el 25% mensual.
@@ -121,12 +121,12 @@ export default function AfiliadosDashboardPage() {
       </div>
 
       {/* Banner Viral Loop */}
-      <Card className="border-2 border-emerald-500/40 bg-gradient-to-r from-emerald-500/10 via-emerald-500/5 to-transparent">
+      <Card className="border-2 border-[var(--status-success-border)] to-transparent">
         <CardContent className="p-6">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <Sparkles className="h-5 w-5 text-emerald-600" />
+                <Sparkles className="h-5 w-5 text-[var(--status-success)]" />
                 <h3 className="text-lg font-extrabold text-foreground">
                   {viralLoop?.esGratisDePorVida
                     ? "🎉 ¡Tu plan es GRATIS de por vida!"
@@ -145,7 +145,7 @@ export default function AfiliadosDashboardPage() {
                 <Copy className="h-4 w-4" />
                 Copiar Enlace
               </Button>
-              <Button onClick={compartirWhatsApp} className="bg-emerald-600 hover:bg-emerald-700 text-white gap-2 text-xs flex-1 sm:flex-none">
+              <Button onClick={compartirWhatsApp} className="bg-primary hover:bg-primary/90 text-white gap-2 text-xs flex-1 sm:flex-none">
                 <Share2 className="h-4 w-4" />
                 Invitar por WA
               </Button>
@@ -158,9 +158,9 @@ export default function AfiliadosDashboardPage() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <Card>
           <CardHeader className="p-4 pb-2">
-            <CardTitle className="text-xs font-medium text-muted-foreground uppercase flex items-center justify-between">
+            <CardTitle className="text-xs font-medium text-muted-foreground flex items-center justify-between">
               Colegas Referidos
-              <Users className="h-4 w-4 text-emerald-500" />
+              <Users className="h-4 w-4 text-[var(--status-success)]" />
             </CardTitle>
           </CardHeader>
           <CardContent className="p-4 pt-0">
@@ -171,13 +171,13 @@ export default function AfiliadosDashboardPage() {
 
         <Card>
           <CardHeader className="p-4 pb-2">
-            <CardTitle className="text-xs font-medium text-muted-foreground uppercase flex items-center justify-between">
+            <CardTitle className="text-xs font-medium text-muted-foreground flex items-center justify-between">
               Saldo Disponible para Retiro
-              <DollarSign className="h-4 w-4 text-emerald-500" />
+              <DollarSign className="h-4 w-4 text-[var(--status-success)]" />
             </CardTitle>
           </CardHeader>
           <CardContent className="p-4 pt-0">
-            <div className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">
+            <div className="text-2xl font-bold text-[var(--status-success)]">
               {fmt(Number(afiliado?.saldoAcumulado || 0))}
             </div>
             <p className="text-xs text-muted-foreground mt-1">Retiro directo a Mercado Pago</p>
@@ -186,7 +186,7 @@ export default function AfiliadosDashboardPage() {
 
         <Card>
           <CardHeader className="p-4 pb-2">
-            <CardTitle className="text-xs font-medium text-muted-foreground uppercase flex items-center justify-between">
+            <CardTitle className="text-xs font-medium text-muted-foreground flex items-center justify-between">
               Total Cobrado Histórico
               <TrendingUp className="h-4 w-4 text-blue-500" />
             </CardTitle>
@@ -223,7 +223,7 @@ export default function AfiliadosDashboardPage() {
                         <span className="text-muted-foreground font-mono text-[10px]">CUIT: {r.cuit}</span>
                       </div>
                       <div className="text-right">
-                        <Badge variant="outline" className="bg-emerald-500/10 text-emerald-600 border-emerald-500/20 text-[10px]">
+                        <Badge variant="outline" className="bg-[var(--status-success-muted)] text-[var(--status-success)] border-[var(--status-success-border)] text-[10px]">
                           + {fmt(r.comisionEstimada)}/mes
                         </Badge>
                       </div>
@@ -258,7 +258,7 @@ export default function AfiliadosDashboardPage() {
               <Button
                 onClick={solicitarRetiro}
                 disabled={retirando || Number(afiliado?.saldoAcumulado || 0) <= 0}
-                className="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs"
+                className="w-full bg-primary hover:bg-primary/90 text-white text-xs"
               >
                 {retirando ? "Procesando..." : "Retirar Saldo Acumulado"}
               </Button>

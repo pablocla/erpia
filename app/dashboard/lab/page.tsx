@@ -86,11 +86,11 @@ const ESTADOS = [
 ] as const
 
 const ESTADO_STYLE: Record<string, string> = {
-  frio: "bg-slate-500/15 text-slate-600 dark:text-slate-300 border-slate-500/30",
+  frio: "bg-muted/15 text-slate-600 dark:text-slate-300 border-slate-500/30",
   contactado: "bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/30",
   demo_agendada: "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30",
   trial_activo: "bg-violet-500/15 text-violet-700 dark:text-violet-300 border-violet-500/30",
-  cliente: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30",
+  cliente: "bg-[var(--status-success-muted)] text-[var(--status-success)] border-[var(--status-success-border)]",
   perdido: "bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30",
 }
 
@@ -367,12 +367,12 @@ export default function ClaverLabPage() {
   const AddLeadDialog = (
     <Dialog open={dialogAddLeadOpen} onOpenChange={setDialogAddLeadOpen}>
       <DialogTrigger asChild>
-        <Button size="sm" className="rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white gap-1.5">
+        <Button size="sm" className="rounded-lg bg-primary hover:bg-primary/90 text-white gap-1.5">
           <Plus className="h-4 w-4" />
           Nuevo prospecto
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[440px] rounded-2xl">
+      <DialogContent className="sm:max-w-[440px] rounded-lg">
         <DialogHeader>
           <DialogTitle>Sumar comercio al mapa</DialogTitle>
         </DialogHeader>
@@ -381,7 +381,7 @@ export default function ClaverLabPage() {
             <Label htmlFor="lead-nombre">Nombre del comercio *</Label>
             <Input
               id="lead-nombre"
-              className="rounded-xl"
+              className="rounded-lg"
               placeholder="Ej: Kiosco La Esquina"
               value={newLeadForm.nombre}
               onChange={(e) => setNewLeadForm({ ...newLeadForm, nombre: e.target.value })}
@@ -391,7 +391,7 @@ export default function ClaverLabPage() {
             <Label htmlFor="lead-direccion">Dirección</Label>
             <Input
               id="lead-direccion"
-              className="rounded-xl"
+              className="rounded-lg"
               placeholder="Ej: Bv. Oroño 1240"
               value={newLeadForm.direccion}
               onChange={(e) => setNewLeadForm({ ...newLeadForm, direccion: e.target.value })}
@@ -404,7 +404,7 @@ export default function ClaverLabPage() {
                 value={newLeadForm.zona}
                 onValueChange={(val) => setNewLeadForm({ ...newLeadForm, zona: val })}
               >
-                <SelectTrigger className="rounded-xl">
+                <SelectTrigger className="rounded-lg">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -422,7 +422,7 @@ export default function ClaverLabPage() {
                 value={newLeadForm.rubro}
                 onValueChange={(val) => setNewLeadForm({ ...newLeadForm, rubro: val })}
               >
-                <SelectTrigger className="rounded-xl">
+                <SelectTrigger className="rounded-lg">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -443,7 +443,7 @@ export default function ClaverLabPage() {
               value={newLeadForm.productoTarget}
               onValueChange={(val) => setNewLeadForm({ ...newLeadForm, productoTarget: val })}
             >
-              <SelectTrigger className="rounded-xl">
+              <SelectTrigger className="rounded-lg">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -468,7 +468,7 @@ export default function ClaverLabPage() {
               <Input
                 id="lead-mrr"
                 type="number"
-                className="rounded-xl"
+                className="rounded-lg"
                 value={newLeadForm.mrrEstimado}
                 onChange={(e) => setNewLeadForm({ ...newLeadForm, mrrEstimado: e.target.value })}
               />
@@ -477,7 +477,7 @@ export default function ClaverLabPage() {
               <Label htmlFor="lead-tel">Tel / WhatsApp</Label>
               <Input
                 id="lead-tel"
-                className="rounded-xl"
+                className="rounded-lg"
                 placeholder="341..."
                 value={newLeadForm.telefono}
                 onChange={(e) => setNewLeadForm({ ...newLeadForm, telefono: e.target.value })}
@@ -485,7 +485,7 @@ export default function ClaverLabPage() {
             </div>
           </div>
         </div>
-        <Button onClick={handleAddLead} className="w-full rounded-xl bg-emerald-600 hover:bg-emerald-500">
+        <Button onClick={handleAddLead} className="w-full rounded-lg bg-primary hover:bg-primary/90">
           Guardar en el mapa
         </Button>
       </DialogContent>
@@ -509,7 +509,7 @@ export default function ClaverLabPage() {
             <Button
               variant="outline"
               size="sm"
-              className="rounded-xl gap-1.5"
+              className="rounded-lg gap-1.5"
               onClick={handleConsultarGemini}
               disabled={loadingAi}
             >
@@ -533,11 +533,11 @@ export default function ClaverLabPage() {
             <Link
               key={link.href}
               href={link.href}
-              className="group rounded-2xl border bg-card/80 px-3 py-2.5 hover:border-primary/40 hover:bg-primary/5 transition-colors"
+              className="group rounded-lg border bg-card/80 px-3 py-2.5 hover:border-primary/40 hover:bg-primary/5 transition-colors"
             >
               <div className="flex items-center gap-2">
-                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-muted group-hover:bg-primary/15">
-                  <Icon className="h-4 w-4 text-primary" />
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-muted group-hover:bg-primary/15">
+                  <Icon className="h-4 w-4 text-muted-foreground" />
                 </span>
                 <div className="min-w-0">
                   <p className="text-sm font-semibold truncate">{link.label}</p>
@@ -550,14 +550,14 @@ export default function ClaverLabPage() {
       </div>
 
       {isLoading && (
-        <div className="rounded-2xl border bg-muted/30 p-8 flex items-center justify-center gap-2 text-sm text-muted-foreground">
+        <div className="rounded-lg border bg-muted/30 p-8 flex items-center justify-center gap-2 text-sm text-muted-foreground">
           <Loader2 className="h-4 w-4 animate-spin" />
           Cargando Lab…
         </div>
       )}
 
       {error && !isLoading && (
-        <div className="rounded-2xl border border-rose-500/30 bg-rose-500/5 p-4 text-sm text-rose-600 dark:text-rose-300">
+        <div className="rounded-lg border border-rose-500/30 bg-rose-500/5 p-4 text-sm text-rose-600 dark:text-rose-300">
           No se pudo cargar el Lab. Revisá la sesión e intentá recargar.
         </div>
       )}
@@ -576,12 +576,12 @@ export default function ClaverLabPage() {
       />
 
       {/* Meta del mes */}
-      <Card className="rounded-2xl border-primary/15 overflow-hidden">
+      <Card className="rounded-lg border-primary/15 overflow-hidden">
         <CardContent className="p-4 md:p-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
             <div>
               <p className="text-sm font-semibold flex items-center gap-2">
-                <Rocket className="h-4 w-4 text-primary" />
+                <Rocket className="h-4 w-4 text-muted-foreground" />
                 Meta MRR del mes
               </p>
               <p className="text-xs text-muted-foreground mt-0.5">
@@ -597,13 +597,13 @@ export default function ClaverLabPage() {
       </Card>
 
       {/* Próxima acción */}
-      <Card className="rounded-2xl border-emerald-500/25 bg-gradient-to-r from-emerald-500/10 via-card to-card">
+      <Card className="rounded-lg border-[var(--status-success-border)] via-card to-card">
         <CardContent className="p-4 md:p-5 flex flex-col sm:flex-row sm:items-center gap-4">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[var(--status-success-muted)] text-[var(--status-success)]">
             <Flame className="h-5 w-5" />
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+            <p className="text-[11px] font-bold text-[var(--status-success)]">
               Hacé esto ahora
             </p>
             <p className="font-semibold text-foreground mt-0.5">{nextAction.title}</p>
@@ -613,7 +613,7 @@ export default function ClaverLabPage() {
             {nextAction.lead?.telefono && (
               <>
                 <Select value={waVariant} onValueChange={(v) => setWaVariant(v as "A" | "B")}>
-                  <SelectTrigger className="w-[100px] h-9 rounded-xl text-xs">
+                  <SelectTrigger className="w-[100px] h-9 rounded-lg text-xs">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -623,7 +623,7 @@ export default function ClaverLabPage() {
                 </Select>
                 <Button
                   size="sm"
-                  className="rounded-xl gap-1.5 bg-emerald-600 hover:bg-emerald-500"
+                  className="rounded-lg gap-1.5 bg-primary hover:bg-primary/90"
                   onClick={() => nextAction.lead && openWhatsApp(nextAction.lead, waVariant)}
                 >
                   <Phone className="h-4 w-4" />
@@ -632,7 +632,7 @@ export default function ClaverLabPage() {
               </>
             )}
             {serverNext?.kind === "product" && (
-              <Button asChild size="sm" variant="outline" className="rounded-xl">
+              <Button asChild size="sm" variant="outline" className="rounded-lg">
                 <Link href="/dashboard/empleados-digitales">Ir a Leo</Link>
               </Button>
             )}
@@ -643,28 +643,28 @@ export default function ClaverLabPage() {
       {/* Señales del producto (vivo, sin cron) */}
       {productSignals && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-          <div className="rounded-2xl border bg-card p-3">
+          <div className="rounded-lg border bg-card p-3">
             <p className="text-[11px] text-muted-foreground">Deudores fiado (tenant)</p>
             <p className="text-xl font-bold">{productSignals.deudoresFiado}</p>
             <p className="text-[10px] text-muted-foreground">
               {formatARS(productSignals.deudaTotalAbs)} en cartera
             </p>
           </div>
-          <div className="rounded-2xl border bg-card p-3">
+          <div className="rounded-lg border bg-card p-3">
             <p className="text-[11px] text-muted-foreground">Leo</p>
             <p className="text-xl font-bold">{productSignals.leoActivo ? "ON" : "OFF"}</p>
             <p className="text-[10px] text-muted-foreground">
               {productSignals.empleadosDigitales} empleado(s) dig.
             </p>
           </div>
-          <div className="rounded-2xl border bg-card p-3">
+          <div className="rounded-lg border bg-card p-3">
             <p className="text-[11px] text-muted-foreground">SKUs activos</p>
             <p className="text-xl font-bold">{productSignals.suscripcionesActivas}</p>
             <p className="text-[10px] text-muted-foreground truncate">
               {productSignals.skusActivos.slice(0, 2).join(", ") || "—"}
             </p>
           </div>
-          <div className="rounded-2xl border bg-card p-3">
+          <div className="rounded-lg border bg-card p-3">
             <p className="text-[11px] text-muted-foreground">Score prom. leads</p>
             <p className="text-xl font-bold">{metricas.scorePromedio ?? "—"}</p>
             <p className="text-[10px] text-muted-foreground">
@@ -681,7 +681,7 @@ export default function ClaverLabPage() {
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
-            className="rounded-2xl border border-violet-500/30 bg-gradient-to-r from-violet-500/10 via-purple-500/10 to-transparent p-4"
+            className="rounded-lg border border-violet-500/30 p-4"
           >
             <div className="flex items-start gap-3">
               <Bot className="h-5 w-5 text-violet-400 mt-0.5 shrink-0" />
@@ -700,7 +700,7 @@ export default function ClaverLabPage() {
       </AnimatePresence>
 
       <Tabs defaultValue="hoy" className="space-y-4">
-        <TabsList className="grid grid-cols-2 sm:grid-cols-5 gap-1.5 p-1 bg-muted/60 rounded-xl w-full h-auto">
+        <TabsList className="grid grid-cols-2 sm:grid-cols-5 gap-1.5 p-1 bg-muted/60 rounded-lg w-full h-auto">
           <TabsTrigger value="hoy" className="rounded-lg text-xs sm:text-sm font-medium py-2">
             Hoy
           </TabsTrigger>
@@ -722,11 +722,11 @@ export default function ClaverLabPage() {
         {/* ——— HOY ——— */}
         <TabsContent value="hoy" className="space-y-4 mt-0">
           <div className="grid gap-4 lg:grid-cols-5">
-            <Card className="lg:col-span-2 rounded-2xl border-emerald-500/20">
+            <Card className="lg:col-span-2 rounded-lg border-[var(--status-success-border)]">
               <CardHeader className="pb-2">
                 <div className="flex items-center justify-between gap-2">
                   <CardTitle className="text-base flex items-center gap-2">
-                    <Target className="h-4 w-4 text-emerald-500" />
+                    <Target className="h-4 w-4 text-[var(--status-success)]" />
                     Misiones del día
                   </CardTitle>
                   <Badge variant="outline" className="rounded-lg text-[10px]">
@@ -747,16 +747,16 @@ export default function ClaverLabPage() {
                     onClick={() => handleToggleMision(mision.id)}
                     disabled={busyMission === mision.id}
                     className={cn(
-                      "w-full text-left flex items-start gap-3 rounded-xl border p-3 transition-all",
+                      "w-full text-left flex items-start gap-3 rounded-lg border p-3 transition-all",
                       mision.completada
                         ? "bg-muted/40 opacity-75"
-                        : "bg-background hover:border-emerald-500/40 hover:shadow-sm",
+                        : "bg-background hover:border-border",
                     )}
                   >
                     {busyMission === mision.id ? (
                       <Loader2 className="h-5 w-5 animate-spin text-muted-foreground shrink-0 mt-0.5" />
                     ) : mision.completada ? (
-                      <CheckCircle2 className="h-5 w-5 text-emerald-500 shrink-0 mt-0.5" />
+                      <CheckCircle2 className="h-5 w-5 text-[var(--status-success)] shrink-0 mt-0.5" />
                     ) : (
                       <Circle className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
                     )}
@@ -786,7 +786,7 @@ export default function ClaverLabPage() {
               </CardContent>
             </Card>
 
-            <Card className="lg:col-span-3 rounded-2xl border-sky-500/20">
+            <Card className="lg:col-span-3 rounded-lg border-sky-500/20">
               <CardHeader className="pb-2">
                 <CardTitle className="text-base flex items-center gap-2">
                   <Layers className="h-4 w-4 text-sky-500" />
@@ -806,11 +806,11 @@ export default function ClaverLabPage() {
                         setSelectedEstado(step.estado)
                       }}
                       className={cn(
-                        "rounded-xl border p-3 text-left hover:shadow-sm transition-all",
+                        "rounded-lg border p-3 text-left transition-all",
                         ESTADO_STYLE[step.estado],
                       )}
                     >
-                      <p className="text-[11px] font-semibold uppercase tracking-wide opacity-80">
+                      <p className="text-[11px] font-semibold opacity-80">
                         {step.label}
                       </p>
                       <p className="text-2xl font-extrabold mt-1">{step.count}</p>
@@ -826,7 +826,7 @@ export default function ClaverLabPage() {
             </Card>
           </div>
 
-          <Card className="rounded-2xl border-indigo-500/20">
+          <Card className="rounded-lg border-indigo-500/20">
             <CardHeader className="pb-2">
               <CardTitle className="text-base flex items-center gap-2">
                 <Newspaper className="h-4 w-4 text-indigo-500" />
@@ -834,21 +834,21 @@ export default function ClaverLabPage() {
               </CardTitle>
             </CardHeader>
             <CardContent className="grid gap-3 sm:grid-cols-3 text-sm">
-              <div className="rounded-xl border bg-background p-3">
+              <div className="rounded-lg border bg-background p-3">
                 <p className="text-[11px] text-muted-foreground">IPC / precios</p>
                 <p className="text-lg font-bold text-indigo-500">+ inflación</p>
                 <p className="text-xs text-muted-foreground mt-1">
                   Pitch: reexpresión de precios en un click.
                 </p>
               </div>
-              <div className="rounded-xl border bg-background p-3">
+              <div className="rounded-lg border bg-background p-3">
                 <p className="text-[11px] text-muted-foreground">Calle caliente</p>
                 <p className="text-lg font-bold">Echesortu · Pellegrini</p>
                 <p className="text-xs text-muted-foreground mt-1">
                   Más almacenes sin software → fiado + Leo.
                 </p>
               </div>
-              <div className="rounded-xl border bg-background p-3">
+              <div className="rounded-lg border bg-background p-3">
                 <p className="text-[11px] text-muted-foreground">Canal</p>
                 <p className="text-lg font-bold">Contadores</p>
                 <p className="text-xs text-muted-foreground mt-1">
@@ -867,7 +867,7 @@ export default function ClaverLabPage() {
 
         {/* ——— PIPELINE ——— */}
         <TabsContent value="pipeline" className="space-y-4 mt-0">
-          <Card className="rounded-2xl border-sky-500/20">
+          <Card className="rounded-lg border-sky-500/20">
             <CardHeader className="pb-3">
               <div className="flex flex-col gap-3">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -889,11 +889,11 @@ export default function ClaverLabPage() {
                       value={searchLead}
                       onChange={(e) => setSearchLead(e.target.value)}
                       placeholder="Buscar nombre, zona, producto…"
-                      className="pl-9 rounded-xl h-9"
+                      className="pl-9 rounded-lg h-9"
                     />
                   </div>
                   <Select value={selectedZona} onValueChange={setSelectedZona}>
-                    <SelectTrigger className="w-full sm:w-[160px] h-9 rounded-xl text-xs">
+                    <SelectTrigger className="w-full sm:w-[160px] h-9 rounded-lg text-xs">
                       <SelectValue placeholder="Zona" />
                     </SelectTrigger>
                     <SelectContent>
@@ -905,7 +905,7 @@ export default function ClaverLabPage() {
                     </SelectContent>
                   </Select>
                   <Select value={selectedEstado} onValueChange={setSelectedEstado}>
-                    <SelectTrigger className="w-full sm:w-[140px] h-9 rounded-xl text-xs">
+                    <SelectTrigger className="w-full sm:w-[140px] h-9 rounded-lg text-xs">
                       <SelectValue placeholder="Estado" />
                     </SelectTrigger>
                     <SelectContent>
@@ -928,7 +928,7 @@ export default function ClaverLabPage() {
                   <Button
                     variant="outline"
                     size="sm"
-                    className="rounded-xl mt-2"
+                    className="rounded-lg mt-2"
                     onClick={() => {
                       setSearchLead("")
                       setSelectedZona("todas")
@@ -943,7 +943,7 @@ export default function ClaverLabPage() {
                   {leadsFiltrados.map((lead) => (
                     <div
                       key={lead.id}
-                      className="rounded-2xl border bg-background p-3.5 flex flex-col gap-2.5 hover:shadow-sm transition-shadow"
+                      className="rounded-lg border bg-background p-3.5 flex flex-col gap-2.5 transition-shadow"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
@@ -980,7 +980,7 @@ export default function ClaverLabPage() {
                         <span className="font-medium text-sky-600 dark:text-sky-400 truncate max-w-[55%]">
                           {lead.productoTarget}
                         </span>
-                        <span className="font-bold text-emerald-600 dark:text-emerald-400">
+                        <span className="font-bold text-[var(--status-success)]">
                           {formatARS(lead.mrrEstimado)}
                           <span className="font-normal text-muted-foreground">/mes</span>
                         </span>
@@ -1008,7 +1008,7 @@ export default function ClaverLabPage() {
                             <Button
                               size="sm"
                               variant="outline"
-                              className="h-8 text-[11px] rounded-lg border-emerald-500/40 text-emerald-600 dark:text-emerald-400"
+                              className="h-8 text-[11px] rounded-lg border-[var(--status-success-border)] text-[var(--status-success)]"
                               onClick={() => openWhatsApp(lead, "A")}
                             >
                               <Phone className="h-3 w-3 mr-1" />
@@ -1037,7 +1037,7 @@ export default function ClaverLabPage() {
 
         {/* ——— ARGUMENTOS ——— */}
         <TabsContent value="argumentos" className="space-y-4 mt-0">
-          <Card className="rounded-2xl border-amber-500/20">
+          <Card className="rounded-lg border-amber-500/20">
             <CardHeader>
               <CardTitle className="text-base flex items-center gap-2">
                 <Scale className="h-4 w-4 text-amber-500" />
@@ -1051,15 +1051,15 @@ export default function ClaverLabPage() {
               {pitchPacks.map((pack) => (
                 <div
                   key={pack.id}
-                  className="rounded-2xl border bg-background p-4 space-y-3 flex flex-col"
+                  className="rounded-lg border bg-background p-4 space-y-3 flex flex-col"
                 >
                   <div>
                     <h4 className="font-semibold text-sm leading-snug">{pack.titulo}</h4>
                     <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">{pack.contexto}</p>
                   </div>
-                  <div className="rounded-xl bg-emerald-500/5 border border-emerald-500/20 p-3 space-y-2">
+                  <div className="rounded-lg bg-[var(--status-success-muted)] border border-[var(--status-success-border)] p-3 space-y-2">
                     <div className="flex items-center justify-between">
-                      <p className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                      <p className="text-[11px] font-semibold text-[var(--status-success)]">
                         Variante A
                       </p>
                       <span className="text-[10px] text-muted-foreground">
@@ -1075,7 +1075,7 @@ export default function ClaverLabPage() {
                     >
                       {copiadoId === `${pack.id}:A` ? (
                         <>
-                          <Check className="h-3.5 w-3.5 mr-1.5 text-emerald-500" /> Copiado A
+                          <Check className="h-3.5 w-3.5 mr-1.5 text-[var(--status-success)]" /> Copiado A
                         </>
                       ) : (
                         <>
@@ -1084,7 +1084,7 @@ export default function ClaverLabPage() {
                       )}
                     </Button>
                   </div>
-                  <div className="rounded-xl bg-sky-500/5 border border-sky-500/20 p-3 space-y-2 mt-auto">
+                  <div className="rounded-lg bg-sky-500/5 border border-sky-500/20 p-3 space-y-2 mt-auto">
                     <div className="flex items-center justify-between">
                       <p className="text-[11px] font-semibold text-sky-600 dark:text-sky-400">
                         Variante B
@@ -1102,7 +1102,7 @@ export default function ClaverLabPage() {
                     >
                       {copiadoId === `${pack.id}:B` ? (
                         <>
-                          <Check className="h-3.5 w-3.5 mr-1.5 text-emerald-500" /> Copiado B
+                          <Check className="h-3.5 w-3.5 mr-1.5 text-[var(--status-success)]" /> Copiado B
                         </>
                       ) : (
                         <>
@@ -1118,7 +1118,7 @@ export default function ClaverLabPage() {
 
           {(eventos.length > 0 || waLogs.length > 0) && (
             <div className="grid gap-3 md:grid-cols-2">
-              <Card className="rounded-2xl">
+              <Card className="rounded-lg">
                 <CardHeader className="pb-2">
                   <CardTitle className="text-sm">Actividad reciente</CardTitle>
                 </CardHeader>
@@ -1131,7 +1131,7 @@ export default function ClaverLabPage() {
                   ))}
                 </CardContent>
               </Card>
-              <Card className="rounded-2xl">
+              <Card className="rounded-lg">
                 <CardHeader className="pb-2">
                   <CardTitle className="text-sm">Clicks WhatsApp (log local)</CardTitle>
                 </CardHeader>
@@ -1151,13 +1151,13 @@ export default function ClaverLabPage() {
             </div>
           )}
 
-          <Card className="rounded-2xl">
+          <Card className="rounded-lg">
             <CardContent className="p-4 flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
               <div>
                 <p className="font-semibold text-sm">¿Querés el pitch completo de fiado + Leo?</p>
                 <p className="text-xs text-muted-foreground">Está en Claver Docs, con diagrama y frases.</p>
               </div>
-              <Button asChild variant="outline" size="sm" className="rounded-xl gap-1.5 shrink-0">
+              <Button asChild variant="outline" size="sm" className="rounded-lg gap-1.5 shrink-0">
                 <Link href="/dashboard/documentacion/room/flujo-fiado-leo">
                   Abrir en Docs <ExternalLink className="h-3.5 w-3.5" />
                 </Link>
@@ -1169,7 +1169,7 @@ export default function ClaverLabPage() {
         {/* ——— ESCALA ——— */}
         <TabsContent value="escala" className="space-y-4 mt-0">
           <div className="grid gap-4 lg:grid-cols-2">
-            <Card className="rounded-2xl border-purple-500/20">
+            <Card className="rounded-lg border-purple-500/20">
               <CardHeader>
                 <CardTitle className="text-base flex items-center gap-2">
                   <Award className="h-4 w-4 text-purple-500" />
@@ -1184,8 +1184,8 @@ export default function ClaverLabPage() {
                     <div
                       key={hito.id}
                       className={cn(
-                        "rounded-xl border p-3 space-y-1",
-                        hito.completado && "border-emerald-500/30 bg-emerald-500/5",
+                        "rounded-lg border p-3 space-y-1",
+                        hito.completado && "border-[var(--status-success-border)] bg-[var(--status-success-muted)]",
                         isCurrent && "border-purple-500/40 bg-purple-500/10",
                         !hito.completado && !isCurrent && "opacity-60",
                       )}
@@ -1195,7 +1195,7 @@ export default function ClaverLabPage() {
                           {hito.fase}: {hito.titulo}
                         </span>
                         {hito.completado ? (
-                          <Badge className="bg-emerald-600 text-[10px] rounded-md">Hecho</Badge>
+                          <Badge className="bg-[var(--status-success)] text-[10px] rounded-md">Hecho</Badge>
                         ) : isCurrent ? (
                           <Badge className="bg-purple-600 text-[10px] rounded-md">En curso</Badge>
                         ) : (
@@ -1214,7 +1214,7 @@ export default function ClaverLabPage() {
               </CardContent>
             </Card>
 
-            <Card className="rounded-2xl border-rose-500/20">
+            <Card className="rounded-lg border-rose-500/20">
               <CardHeader>
                 <CardTitle className="text-base flex items-center gap-2">
                   <Users className="h-4 w-4 text-rose-500" />
@@ -1225,7 +1225,7 @@ export default function ClaverLabPage() {
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-3">
-                <div className="rounded-xl border bg-background p-3 space-y-2">
+                <div className="rounded-lg border bg-background p-3 space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-sm font-medium">Vendedor part-time</span>
                     <Badge
@@ -1234,7 +1234,7 @@ export default function ClaverLabPage() {
                         "text-[10px] rounded-md",
                         hiringVendedor.ready
                           ? "text-amber-600 border-amber-500/40"
-                          : "text-emerald-600 border-emerald-500/40",
+                          : "text-[var(--status-success)] border-[var(--status-success-border)]",
                       )}
                     >
                       {hiringVendedor.label}
@@ -1247,7 +1247,7 @@ export default function ClaverLabPage() {
                   <Progress value={hiringVendedor.pct} className="h-1.5" />
                 </div>
 
-                <div className="rounded-xl border bg-background p-3 space-y-2">
+                <div className="rounded-lg border bg-background p-3 space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-sm font-medium">Soporte L1</span>
                     <Badge
@@ -1256,7 +1256,7 @@ export default function ClaverLabPage() {
                         "text-[10px] rounded-md",
                         hiringSoporte.ready
                           ? "text-amber-600 border-amber-500/40"
-                          : "text-emerald-600 border-emerald-500/40",
+                          : "text-[var(--status-success)] border-[var(--status-success-border)]",
                       )}
                     >
                       {hiringSoporte.label}
@@ -1268,7 +1268,7 @@ export default function ClaverLabPage() {
                   <Progress value={hiringSoporte.pct} className="h-1.5" />
                 </div>
 
-                <div className="rounded-xl border border-dashed p-3 text-xs text-muted-foreground">
+                <div className="rounded-lg border border-dashed p-3 text-xs text-muted-foreground">
                   Mientras seas founder-only: usá misiones del día + WhatsApp desde el pipeline. El Lab
                   es tu CRM liviano de Rosario.
                 </div>
@@ -1279,10 +1279,10 @@ export default function ClaverLabPage() {
 
         {/* ——— DEPARTAMENTOS & LÍDERES ——— */}
         <TabsContent value="departamentos" className="space-y-6 mt-0">
-          <div className="bg-muted/30 p-4 rounded-2xl border flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div className="bg-muted/30 p-4 rounded-lg border flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div>
               <h3 className="font-semibold text-base flex items-center gap-2">
-                <Users className="h-5 w-5 text-primary" />
+                <Users className="h-5 w-5 text-muted-foreground" />
                 Líderes de Departamento & Requerimientos de Bloque
               </h3>
               <p className="text-xs text-muted-foreground mt-0.5">
@@ -1312,12 +1312,12 @@ export default function ClaverLabPage() {
               return (
                 <Card
                   key={lider.id}
-                  className="glass-panel border-border/60 hover:shadow-md transition-all flex flex-col justify-between"
+                  className=" transition-all flex flex-col justify-between"
                 >
                   <CardHeader className="pb-3">
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-3">
-                        <div className={cn("p-2.5 rounded-xl border shrink-0", lider.avatarColor)}>
+                        <div className={cn("p-2.5 rounded-lg border shrink-0", lider.avatarColor)}>
                           <Icono className="h-5 w-5" />
                         </div>
                         <div>
@@ -1330,7 +1330,7 @@ export default function ClaverLabPage() {
                         className={cn(
                           "text-[10px] shrink-0 font-medium",
                           lider.saludBloquePct >= 90
-                            ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/20"
+                            ? "bg-[var(--status-success-muted)] text-[var(--status-success)] border-[var(--status-success-border)]"
                             : "bg-amber-500/10 text-amber-600 border-amber-500/20"
                         )}
                       >
@@ -1351,7 +1351,7 @@ export default function ClaverLabPage() {
                     {/* Requerimiento para el Éxito */}
                     <div
                       className={cn(
-                        "p-3.5 rounded-xl border space-y-2",
+                        "p-3.5 rounded-lg border space-y-2",
                         lider.requerimientoExito.urgencia === "critica"
                           ? "bg-red-500/5 border-red-500/20"
                           : lider.requerimientoExito.urgencia === "alta"
@@ -1360,14 +1360,14 @@ export default function ClaverLabPage() {
                       )}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-[11px] font-extrabold uppercase tracking-wider text-foreground flex items-center gap-1.5">
-                          <Flame className="h-3.5 w-3.5 text-primary" />
+                        <span className="text-[11px] font-extrabold text-foreground flex items-center gap-1.5">
+                          <Flame className="h-3.5 w-3.5 text-muted-foreground" />
                           Lo que pido para el éxito:
                         </span>
                         <Badge
                           variant="outline"
                           className={cn(
-                            "text-[9px] uppercase px-1.5 py-0.2 font-bold",
+                            "text-[9px] px-1.5 py-0.2 font-bold",
                             lider.requerimientoExito.urgencia === "critica"
                               ? "text-red-600 border-red-500/40"
                               : "text-amber-600 border-amber-500/40"
@@ -1384,14 +1384,14 @@ export default function ClaverLabPage() {
                         {lider.requerimientoExito.descripcion}
                       </p>
 
-                      <div className="text-[11px] font-medium text-emerald-600 pt-1 border-t border-border/40">
+                      <div className="text-[11px] font-medium text-[var(--status-success)] pt-1 border-t border-border/40">
                         🎯 <strong>Impacto:</strong> {lider.requerimientoExito.impactoEsperado}
                       </div>
                     </div>
 
                     {/* KPIs del Área */}
                     <div className="space-y-1.5">
-                      <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+                      <p className="text-[11px] font-semibold text-muted-foreground">
                         Métricas Clave (KPIs):
                       </p>
                       <div className="grid grid-cols-3 gap-2 text-xs">
@@ -1425,7 +1425,7 @@ export default function ClaverLabPage() {
                       variant={lider.solicitudAprobada ? "outline" : "default"}
                       className={cn(
                         "text-xs h-8 gap-1.5",
-                        lider.solicitudAprobada && "text-emerald-600 border-emerald-500/40 bg-emerald-500/10"
+                        lider.solicitudAprobada && "text-[var(--status-success)] border-[var(--status-success-border)] bg-[var(--status-success-muted)]"
                       )}
                       onClick={() => handleAprobarRequerimiento(lider.id)}
                       disabled={lider.solicitudAprobada}

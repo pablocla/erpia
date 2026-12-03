@@ -220,7 +220,7 @@ export default function HospitalidadPage() {
                   <button 
                     key={mesa.id} 
                     className={cn(
-                      "border-2 rounded-xl p-3 text-center transition-all hover:shadow-md hover:scale-105", 
+                      "border-2 rounded-lg p-3 text-center transition-all hover:scale-105", 
                       mesaColorClasses
                     )} 
                     onClick={() => abrirMesa(mesa)}

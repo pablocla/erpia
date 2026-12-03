@@ -298,7 +298,7 @@ export default function FacturasPage() {
                       rel="noopener noreferrer"
                     >
                       <Button variant="ghost" size="icon" title="Enviar por WhatsApp">
-                        <MessageSquare className="h-4 w-4 text-emerald-600" />
+                        <MessageSquare className="h-4 w-4 text-[var(--status-success)]" />
                       </Button>
                     </a>
                     {f.estado !== "anulada" && (

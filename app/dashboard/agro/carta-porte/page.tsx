@@ -64,7 +64,7 @@ export default function CartaPortePage() {
     <div className="max-w-4xl mx-auto p-6 space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-semibold">Carta de Porte Electrónica (CPE)</h1>
+          <h1 className="text-lg sm:text-xl font-semibold tracking-tight">Carta de Porte Electrónica (CPE)</h1>
           <p className="text-sm text-muted-foreground">Res. AFIP 5017/21 · Transporte de granos</p>
         </div>
         <Badge variant={estado === "CONFIRMADO" ? "default" : estado === "ANULADO" ? "destructive" : "secondary"}>
@@ -144,8 +144,8 @@ export default function CartaPortePage() {
       </form>
 
       {estado === "CONFIRMADO" && (
-        <Card className="border-emerald-500/40 bg-emerald-500/5">
-          <CardContent className="py-4 flex items-center gap-3 text-emerald-700">
+        <Card className="border-[var(--status-success-border)] bg-[var(--status-success-muted)]">
+          <CardContent className="py-4 flex items-center gap-3 text-[var(--status-success)]">
             <CheckCircle2 className="h-5 w-5" />
             CPE confirmada. El camión ya puede circular con documentación validada.
           </CardContent>

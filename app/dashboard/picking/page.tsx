@@ -186,7 +186,7 @@ export default function PickingPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2">
+          <h1 className="text-lg sm:text-xl font-semibold tracking-tight flex items-center gap-2">
             <ScanLine className="h-6 w-6 text-violet-500" />
             Picking
           </h1>
@@ -220,8 +220,6 @@ export default function PickingPage() {
       </div>
 
       {/* Tabla */}
-      <Card>
-        <CardContent className="pt-4">
           <DataTable<ListaPicking>
             data={listas}
             columns={[
@@ -244,8 +242,6 @@ export default function PickingPage() {
             defaultPageSize={25}
             compact
           />
-        </CardContent>
-      </Card>
 
       {/* Dialog Nueva Lista */}
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>

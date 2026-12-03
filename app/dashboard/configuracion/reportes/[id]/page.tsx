@@ -132,9 +132,9 @@ export default function EditarPlantillaPage({ params }: { params: Promise<{ id: 
 
   return (
     <div className="space-y-5">
-      <div className="dashboard-surface rounded-xl p-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Editar plantilla de reporte</h1>
+          <h1 className="text-lg sm:text-xl font-semibold tracking-tight">Editar plantilla de reporte</h1>
           <p className="text-sm text-muted-foreground mt-1">
             Modificá el layout y la configuración de tu plantilla. Guardá cambios y probá la vista previa.
           </p>
@@ -237,7 +237,7 @@ export default function EditarPlantillaPage({ params }: { params: Promise<{ id: 
           ) : (
             <div className="space-y-2">
               <p className="text-sm text-muted-foreground">El contenido Jasper se editó correctamente. Para previsualizar, exportalo a tu servicio Jasper o a un renderizador compatible.</p>
-              <pre className="rounded-lg border bg-slate-950 p-4 text-xs text-slate-100 overflow-x-auto">{form.contenido}</pre>
+              <pre className="rounded-lg border bg-background p-4 text-xs text-slate-100 overflow-x-auto">{form.contenido}</pre>
             </div>
           )}
         </CardContent>

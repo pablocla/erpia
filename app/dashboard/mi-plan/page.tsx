@@ -105,7 +105,7 @@ export default function MiPlanPage() {
       <MpCheckoutReturn />
 
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Mi plan</h1>
+        <h1 className="text-lg sm:text-xl font-semibold tracking-tight">Mi plan</h1>
         <p className="text-sm text-muted-foreground mt-1">
           Gestioná tu suscripción, trial y módulos de pago desde acá.
         </p>
@@ -120,10 +120,10 @@ export default function MiPlanPage() {
       ) : (
         <>
           {access?.mpAutorizado ? (
-            <Card className="border-emerald-500/30 bg-emerald-500/5">
+            <Card className="border-[var(--status-success-border)] bg-[var(--status-success-muted)]">
               <CardHeader className="pb-2">
                 <CardTitle className="text-lg flex items-center gap-2">
-                  <Check className="h-5 w-5 text-emerald-600" />
+                  <Check className="h-5 w-5 text-[var(--status-success)]" />
                   Suscripción activa
                 </CardTitle>
                 <CardDescription>
@@ -135,7 +135,7 @@ export default function MiPlanPage() {
             <Card className="border-primary/30 bg-primary/5">
               <CardHeader className="pb-2">
                 <CardTitle className="text-lg flex items-center gap-2">
-                  <Sparkles className="h-5 w-5 text-primary" />
+                  <Sparkles className="h-5 w-5 text-muted-foreground" />
                   {access?.tieneAnclaGratis ? "Libreta gratis + módulos en trial" : "Período de prueba activo"}
                 </CardTitle>
                 <CardDescription>

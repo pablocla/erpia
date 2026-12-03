@@ -68,7 +68,7 @@ function colorPrioridad(prioridad: string) {
   if (prioridad === "critica") return "bg-red-500/10 text-red-700 border-red-300"
   if (prioridad === "alta") return "bg-orange-500/10 text-orange-700 border-orange-300"
   if (prioridad === "media") return "bg-blue-500/10 text-blue-700 border-blue-300"
-  return "bg-slate-500/10 text-slate-700 border-slate-300"
+  return "bg-muted/10 text-slate-700 border-slate-300"
 }
 
 export default function SoportePage() {
@@ -185,7 +185,7 @@ export default function SoportePage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold">Soporte y Tickets</h1>
+          <h1 className="text-lg sm:text-xl font-semibold tracking-tight">Soporte y Tickets</h1>
           <p className="text-muted-foreground">Bandeja interna para analistas funcionales y soporte al cliente.</p>
         </div>
         <Button variant="outline" onClick={cargar} disabled={loading}>

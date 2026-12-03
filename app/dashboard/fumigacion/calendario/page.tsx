@@ -74,7 +74,7 @@ export default function CalendarioFumigacionPage() {
         description="Vista mensual de visitas y rutas planificadas"
       />
       <div className="space-y-4">
-        <div className="flex items-center justify-between bg-card p-4 rounded-lg border shadow-sm">
+        <div className="flex items-center justify-between bg-card p-4 rounded-lg border">
           <h2 className="text-xl font-bold capitalize">
             {currentDate.toLocaleDateString("es-AR", { month: "long", year: "numeric" })}
           </h2>

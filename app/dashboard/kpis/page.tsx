@@ -144,8 +144,8 @@ export default function KPIsPage() {
       {/* Header with controls */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2">
-            <Activity className="h-7 w-7 text-primary" />
+          <h1 className="text-lg sm:text-xl font-semibold tracking-tight flex items-center gap-2">
+            <Activity className="h-7 w-7 text-muted-foreground" />
             Tablero de Control KPIs
           </h1>
           <p className="text-sm text-muted-foreground">
@@ -188,7 +188,7 @@ export default function KPIsPage() {
       {loading && kpis.length === 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
           {Array.from({ length: 8 }).map((_, i) => (
-            <Card key={i} className="border-l-4 border-muted">
+            <Card key={i} className=" border-muted">
               <CardHeader className="pb-2">
                 <div className="flex items-center justify-between">
                   <Skeleton className="h-4 w-24" />
@@ -326,7 +326,7 @@ function KPICard({ kpi, onClick }: { kpi: KPI; onClick?: () => void }) {
 
   return (
     <Card
-      className={`relative overflow-hidden border-l-4 ${NIVEL_COLORS[kpi.nivel]} ${onClick ? "cursor-pointer hover:shadow-md transition-shadow" : ""}`}
+      className={`relative overflow-hidden ${NIVEL_COLORS[kpi.nivel]} ${onClick ? "cursor-pointer transition-shadow" : ""}`}
       onClick={onClick}
     >  <CardHeader className="pb-2">
         <div className="flex items-center justify-between">

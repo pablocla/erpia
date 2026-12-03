@@ -85,8 +85,8 @@ export default function ProtheusAuditoriaPage() {
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-border/40 pb-5">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold tracking-tight">Auditoría Operativa & Fiscal Protheus</h1>
-            <Badge variant="outline" className="text-emerald-500 border-emerald-500/30 bg-emerald-500/10">
+            <h1 className="text-lg sm:text-xl font-semibold tracking-tight">Auditoría Operativa & Fiscal Protheus</h1>
+            <Badge variant="outline" className="text-[var(--status-success)] border-[var(--status-success-border)] bg-[var(--status-success-muted)]">
               Argentina Localized
             </Badge>
           </div>
@@ -140,9 +140,9 @@ export default function ProtheusAuditoriaPage() {
       {/* KPI Cards de Impacto */}
       {fiscalData && healthData && (
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <Card className="bg-gradient-to-br from-emerald-500/10 via-card to-card border-emerald-500/30">
+          <Card className=" via-card to-card border-[var(--status-success-border)]">
             <CardHeader className="p-4 pb-2">
-              <CardDescription className="text-xs uppercase font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
+              <CardDescription className="text-xs font-semibold text-[var(--status-success)] flex items-center gap-1.5">
                 <DollarSign className="w-3.5 h-3.5" />
                 Recupero Estimado (IIBB)
               </CardDescription>
@@ -155,9 +155,9 @@ export default function ProtheusAuditoriaPage() {
             </CardContent>
           </Card>
 
-          <Card className="bg-gradient-to-br from-amber-500/10 via-card to-card border-amber-500/30">
+          <Card className=" border-amber-500/30">
             <CardHeader className="p-4 pb-2">
-              <CardDescription className="text-xs uppercase font-semibold text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
+              <CardDescription className="text-xs font-semibold text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
                 <ShieldAlert className="w-3.5 h-3.5" />
                 Riesgo de Multas AFIP
               </CardDescription>
@@ -170,9 +170,9 @@ export default function ProtheusAuditoriaPage() {
             </CardContent>
           </Card>
 
-          <Card className="bg-gradient-to-br from-blue-500/10 via-card to-card border-blue-500/30">
+          <Card className=" border-blue-500/30">
             <CardHeader className="p-4 pb-2">
-              <CardDescription className="text-xs uppercase font-semibold text-blue-600 dark:text-blue-400 flex items-center gap-1.5">
+              <CardDescription className="text-xs font-semibold text-blue-600 dark:text-blue-400 flex items-center gap-1.5">
                 <Activity className="w-3.5 h-3.5" />
                 Health Score Protheus
               </CardDescription>
@@ -185,9 +185,9 @@ export default function ProtheusAuditoriaPage() {
             </CardContent>
           </Card>
 
-          <Card className="bg-gradient-to-br from-purple-500/10 via-card to-card border-purple-500/30">
+          <Card className=" border-purple-500/30">
             <CardHeader className="p-4 pb-2">
-              <CardDescription className="text-xs uppercase font-semibold text-purple-600 dark:text-purple-400 flex items-center gap-1.5">
+              <CardDescription className="text-xs font-semibold text-purple-600 dark:text-purple-400 flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5" />
                 Success Fee 20%
               </CardDescription>
@@ -270,7 +270,7 @@ export default function ProtheusAuditoriaPage() {
                   </div>
                   <div className="flex justify-between py-1">
                     <span className="text-muted-foreground">Estado amarracao:</span>
-                    <span className="font-semibold text-emerald-500">CT5 Parametrizado</span>
+                    <span className="font-semibold text-[var(--status-success)]">CT5 Parametrizado</span>
                   </div>
                 </CardContent>
               </Card>
@@ -322,7 +322,7 @@ export default function ProtheusAuditoriaPage() {
                         <Badge variant="outline" className="text-xs font-mono">{issue.protheusTable}</Badge>
                       </div>
                       <p className="text-xs text-muted-foreground">{issue.description}</p>
-                      <p className="text-xs text-emerald-600 dark:text-emerald-400 font-medium">
+                      <p className="text-xs text-[var(--status-success)] font-medium">
                         Acción sugerida: {issue.recommendedAction}
                       </p>
                     </div>
@@ -440,7 +440,7 @@ export default function ProtheusAuditoriaPage() {
                         <thead className="bg-muted/50 text-muted-foreground">
                           <tr>
                             {Object.keys(rule.sampleRecords[0] || {}).map((col) => (
-                              <th key={col} className="p-2 text-left font-medium uppercase text-[10px]">{col}</th>
+                              <th key={col} className="p-2 text-left font-medium text-[10px]">{col}</th>
                             ))}
                           </tr>
                         </thead>

@@ -143,7 +143,7 @@ export default function HistoriaClinicaPage() {
         description="Ficha digital de pacientes, antecedentes, consultas veterinarias y registro de signos clínicos."
         badge={
           <span className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-xs font-medium text-primary">
-            <Sparkles className="h-3.5 w-3.5 text-primary/80" />
+            <Sparkles className="h-3.5 w-3.5 text-muted-foreground/80" />
             Clínica Veterinaria
           </span>
         }
@@ -175,7 +175,7 @@ export default function HistoriaClinicaPage() {
               const isSelected = pacienteSeleccionado?.id === paciente.id
               return (
                 <div key={paciente.id} onClick={() => { setPacienteSeleccionado(paciente); setTabActiva("consultas"); setConsultaDetalle(null) }}
-                  className={cn("p-3 rounded-xl border cursor-pointer transition-all backdrop-blur-sm bg-card/40 border-muted/50",
+                  className={cn("p-3 rounded-lg border cursor-pointer transition-all backdrop-blur-sm bg-card/40 border-muted/50",
                     isSelected ? "bg-primary/5 ring-1 ring-primary/45 border-primary/40" : "hover:bg-muted/30")}>
                   <div className="flex items-start gap-2.5">
                     <div className={cn("h-9 w-9 rounded-full flex items-center justify-center shrink-0 border",
@@ -285,14 +285,14 @@ export default function HistoriaClinicaPage() {
                     <span className="text-xs font-mono text-muted-foreground bg-muted/30 px-2 py-0.5 rounded">Fecha: {new Date(consultaDetalle.fecha).toLocaleDateString("es-AR")}</span>
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <Card className="backdrop-blur-sm bg-card/60"><CardHeader className="pb-2"><CardTitle className="text-xs uppercase tracking-wider text-muted-foreground">Motivo de Consulta</CardTitle></CardHeader><CardContent><p className="text-sm font-medium text-foreground">{consultaDetalle.motivo}</p></CardContent></Card>
-                    <Card className="backdrop-blur-sm bg-card/60"><CardHeader className="pb-2"><CardTitle className="text-xs uppercase tracking-wider text-muted-foreground">Signos Clínicos</CardTitle></CardHeader><CardContent className="space-y-2">
+                    <Card className="backdrop-blur-sm bg-card/60"><CardHeader className="pb-2"><CardTitle className="text-xs text-muted-foreground">Motivo de Consulta</CardTitle></CardHeader><CardContent><p className="text-sm font-medium text-foreground">{consultaDetalle.motivo}</p></CardContent></Card>
+                    <Card className="backdrop-blur-sm bg-card/60"><CardHeader className="pb-2"><CardTitle className="text-xs text-muted-foreground">Signos Clínicos</CardTitle></CardHeader><CardContent className="space-y-2">
                       {consultaDetalle.peso && <div className="flex justify-between text-sm border-b pb-1 last:border-0"><span className="text-muted-foreground">Peso</span><span className="font-medium text-foreground">{consultaDetalle.peso} kg</span></div>}
                       {consultaDetalle.temperatura && <div className="flex justify-between text-sm border-b pb-1 last:border-0"><span className="text-muted-foreground">Temperatura</span><span className="font-medium text-foreground">{consultaDetalle.temperatura} °C</span></div>}
                     </CardContent></Card>
-                    {consultaDetalle.diagnostico && <Card className="backdrop-blur-sm bg-card/60"><CardHeader className="pb-2"><CardTitle className="text-xs uppercase tracking-wider text-muted-foreground">Diagnóstico</CardTitle></CardHeader><CardContent><p className="text-sm text-foreground">{consultaDetalle.diagnostico}</p></CardContent></Card>}
-                    {consultaDetalle.tratamiento && <Card className="backdrop-blur-sm bg-card/60"><CardHeader className="pb-2"><CardTitle className="text-xs uppercase tracking-wider text-muted-foreground">Tratamiento sugerido</CardTitle></CardHeader><CardContent><p className="text-sm text-foreground">{consultaDetalle.tratamiento}</p></CardContent></Card>}
-                    {consultaDetalle.observaciones && <Card className="col-span-1 md:col-span-2 backdrop-blur-sm bg-card/60"><CardHeader className="pb-2"><CardTitle className="text-xs uppercase tracking-wider text-muted-foreground">Observaciones adicionales</CardTitle></CardHeader><CardContent><p className="text-sm text-foreground">{consultaDetalle.observaciones}</p></CardContent></Card>}
+                    {consultaDetalle.diagnostico && <Card className="backdrop-blur-sm bg-card/60"><CardHeader className="pb-2"><CardTitle className="text-xs text-muted-foreground">Diagnóstico</CardTitle></CardHeader><CardContent><p className="text-sm text-foreground">{consultaDetalle.diagnostico}</p></CardContent></Card>}
+                    {consultaDetalle.tratamiento && <Card className="backdrop-blur-sm bg-card/60"><CardHeader className="pb-2"><CardTitle className="text-xs text-muted-foreground">Tratamiento sugerido</CardTitle></CardHeader><CardContent><p className="text-sm text-foreground">{consultaDetalle.tratamiento}</p></CardContent></Card>}
+                    {consultaDetalle.observaciones && <Card className="col-span-1 md:col-span-2 backdrop-blur-sm bg-card/60"><CardHeader className="pb-2"><CardTitle className="text-xs text-muted-foreground">Observaciones adicionales</CardTitle></CardHeader><CardContent><p className="text-sm text-foreground">{consultaDetalle.observaciones}</p></CardContent></Card>}
                     {consultaDetalle.proximaVisita && <div className="col-span-1 md:col-span-2 text-xs text-muted-foreground bg-[var(--status-info-muted)] border border-[var(--status-info-border)] text-[var(--status-info-foreground)] px-3 py-2 rounded-lg font-medium">Próxima visita agendada: {new Date(consultaDetalle.proximaVisita).toLocaleDateString("es-AR")}</div>}
                   </div>
                 </div>

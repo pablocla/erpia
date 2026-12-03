@@ -24,7 +24,7 @@ export default function AgroIoTMaquinariaPage() {
   return (
     <div className="space-y-4 p-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">Maquinaria conectada</h1>
+        <h1 className="text-lg sm:text-xl font-semibold tracking-tight">Maquinaria conectada</h1>
         <Button onClick={sync}>Sincronizar telemetría</Button>
       </div>
       <div className="grid gap-3 md:grid-cols-3">

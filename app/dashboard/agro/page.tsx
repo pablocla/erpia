@@ -103,7 +103,7 @@ export default function AgroDashboardPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-semibold font-[var(--font-fraunces)]">Clavergrow</h1>
+          <h1 className="text-lg sm:text-xl font-semibold tracking-tight font-[var(--font-fraunces)]">Clavergrow</h1>
           <p className="text-sm text-muted-foreground">Cultivá con control — granos, balanza, contratos y liquidaciones</p>
         </div>
         <div className="flex gap-2">
@@ -182,7 +182,7 @@ export default function AgroDashboardPage() {
         <Card className="lg:col-span-2">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <BarChart3 className="h-5 w-5 text-primary" />
+              <BarChart3 className="h-5 w-5 text-muted-foreground" />
               Pizarra de precios
             </CardTitle>
           </CardHeader>
@@ -230,7 +230,7 @@ export default function AgroDashboardPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Wheat className="h-5 w-5 text-primary" />
+              <Wheat className="h-5 w-5 text-muted-foreground" />
               Stock en silos
             </CardTitle>
           </CardHeader>
@@ -309,7 +309,7 @@ export default function AgroDashboardPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Leaf className="h-5 w-5 text-emerald-600" />
+              <Leaf className="h-5 w-5 text-[var(--status-success)]" />
               Salud de cultivo (NDVI)
             </CardTitle>
           </CardHeader>
@@ -325,7 +325,7 @@ export default function AgroDashboardPage() {
                 {ndvi?.lotes.map((l) => {
                   const pct = Math.round(l.ndvi * 100)
                   const tone =
-                    l.estado === "excelente" ? "bg-emerald-500" :
+                    l.estado === "excelente" ? "bg-[var(--status-success)]" :
                     l.estado === "bueno" ? "bg-lime-500" :
                     l.estado === "atencion" ? "bg-amber-500" : "bg-red-500"
                   return (

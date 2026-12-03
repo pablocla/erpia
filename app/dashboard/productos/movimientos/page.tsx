@@ -84,7 +84,7 @@ export default function MovimientosStockPage() {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <RefreshCw className="h-6 w-6 text-blue-500" />
-          <div><h1 className="text-2xl font-bold">Movimientos de Stock</h1><p className="text-sm text-muted-foreground">Historial de entradas, salidas y ajustes de inventario</p></div>
+          <div><h1 className="text-lg sm:text-xl font-semibold tracking-tight">Movimientos de Stock</h1><p className="text-sm text-muted-foreground">Historial de entradas, salidas y ajustes de inventario</p></div>
         </div>
         <DateRangePicker value={dateRange} onChange={setDateRange} />
       </div>
@@ -92,12 +92,12 @@ export default function MovimientosStockPage() {
       {/* KPIs */}
       {resumen && (
         <div className="grid grid-cols-5 gap-3">
-          <Card className="dashboard-surface"><CardContent className="p-3 text-center">
+          <Card><CardContent className="p-3 text-center">
             <p className="text-xs text-muted-foreground">Total movimientos</p>
             <p className="text-lg font-bold">{resumen.total}</p>
           </CardContent></Card>
           {Object.entries(resumen.porTipo).map(([tipo, data]) => (
-            <Card key={tipo} className="dashboard-surface"><CardContent className="p-3 text-center">
+            <Card key={tipo}><CardContent className="p-3 text-center">
               <p className="text-xs text-muted-foreground capitalize">{tipo.replace("_", " ")}</p>
               <p className={`text-lg font-bold ${TIPO_CONFIG[tipo]?.color ?? ""}`}>{data.cantidad}</p>
               <p className="text-[10px] text-muted-foreground">{Math.abs(data.unidades).toLocaleString("es-AR")} uds</p>

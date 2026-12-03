@@ -73,7 +73,7 @@ export default function ContratosPage() {
     <div className="space-y-6 p-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-semibold">Contratos</h1>
+          <h1 className="text-lg sm:text-xl font-semibold tracking-tight">Contratos</h1>
           <p className="text-sm text-muted-foreground">Contratos de compra/venta de cereales</p>
         </div>
         <Button asChild>

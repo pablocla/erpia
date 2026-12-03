@@ -35,14 +35,14 @@ const ROLES = [
   { value: "administrador", label: "Administrador", desc: "Gestión completa del tenant", color: "bg-red-50 text-red-700" },
   { value: "gerente", label: "Gerente / Encargado", desc: "Operativo completo. No ve sueldos ni config", color: "bg-orange-100 text-orange-800" },
   { value: "cajero", label: "Cajero / Vendedor", desc: "Solo POS. Descuentos hasta límite configurado", color: "bg-green-100 text-green-800" },
-  { value: "vendedor", label: "Vendedor", desc: "Ventas y clientes", color: "bg-emerald-100 text-emerald-800" },
+  { value: "vendedor", label: "Vendedor", desc: "Ventas y clientes", color: "bg-[var(--status-success-muted)] text-[var(--status-success-foreground)]" },
   { value: "mozo", label: "Mozo (Hospitalidad)", desc: "Solo mesas y comandas. No cobra", color: "bg-blue-100 text-blue-800" },
   { value: "profesional", label: "Profesional (Médico/Vet)", desc: "Solo historia clínica y agenda propia", color: "bg-cyan-100 text-cyan-800" },
   { value: "deposito", label: "Depósito / Almacén", desc: "Stock y recepción. No ve precios de venta", color: "bg-yellow-100 text-yellow-800" },
   { value: "contador", label: "Contador (externo)", desc: "Solo lectura contable. Exporta libros", color: "bg-purple-100 text-purple-800" },
   { value: "vendedor_ruta", label: "Vendedor en Ruta", desc: "App móvil: pedidos offline y cobranza", color: "bg-teal-100 text-teal-800" },
   { value: "personal_servicio", label: "Personal Servicio", desc: "Solo su agenda y servicios. Ve comisiones", color: "bg-pink-100 text-pink-800" },
-  { value: "stakeholder", label: "Stakeholder (portal)", desc: "Portal de seguimiento Claver Cliente", color: "bg-slate-100 text-slate-800" },
+  { value: "stakeholder", label: "Stakeholder (portal)", desc: "Portal de seguimiento Claver Cliente", color: "bg-muted text-slate-800" },
 ]
 
 const PERMISOS_POR_ROL: Record<string, string[]> = {

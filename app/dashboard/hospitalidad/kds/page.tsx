@@ -52,7 +52,7 @@ function tiempoTranscurrido(isoDate: string): string {
 
 function colorTimer(isoDate: string): string {
   const min = Math.floor((Date.now() - new Date(isoDate).getTime()) / 60000)
-  if (min < 6) return "text-emerald-400"
+  if (min < 6) return "text-[var(--status-success)]"
   if (min < 12) return "text-yellow-400"
   return "text-red-400 animate-pulse"
 }
@@ -65,10 +65,10 @@ const ESTADO_LINEA_LABEL: Record<EstadoLinea, string> = {
 }
 
 const ESTADO_LINEA_CLASS: Record<EstadoLinea, string> = {
-  pendiente: "bg-slate-700 text-slate-300",
+  pendiente: "bg-muted text-slate-300",
   en_preparacion: "bg-blue-600 text-white",
-  lista: "bg-emerald-600 text-white",
-  entregada: "bg-slate-600 text-slate-500",
+  lista: "bg-[var(--status-success)] text-white",
+  entregada: "bg-muted text-slate-500",
 }
 
 const SIGUIENTE_ESTADO: Partial<Record<EstadoLinea, EstadoLinea>> = {
@@ -186,7 +186,7 @@ export default function KDSPage() {
 
   if (cargando) {
     return (
-      <div className="flex h-screen items-center justify-center bg-slate-900 text-white">
+      <div className="flex h-screen items-center justify-center bg-card text-white">
         <div className="text-center space-y-3">
           <ChefHat className="h-12 w-12 mx-auto text-orange-400 animate-bounce" />
           <p className="text-slate-400">Conectando con cocina...</p>
@@ -196,7 +196,7 @@ export default function KDSPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-900 text-white p-4 space-y-5" key={tick}>
+    <div className="min-h-screen bg-card text-white p-4 space-y-5" key={tick}>
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
@@ -218,7 +218,7 @@ export default function KDSPage() {
             <span className="text-blue-400 font-bold text-base">{enPrep.length}</span> en prep.
           </span>
           {conectado ? (
-            <Wifi className="h-4 w-4 text-emerald-400" />
+            <Wifi className="h-4 w-4 text-[var(--status-success)]" />
           ) : (
             <span title="Sin conexión"><WifiOff className="h-4 w-4 text-red-400 animate-pulse" /></span>
           )}
@@ -238,7 +238,7 @@ export default function KDSPage() {
             onClick={() => cambiarEstacion(f.id)}
             className={cn(
               "min-h-[40px] rounded-lg px-4 text-sm font-semibold",
-              estacion === f.id ? "bg-orange-500 text-white" : "bg-slate-800 text-slate-300 hover:bg-slate-700",
+              estacion === f.id ? "bg-orange-500 text-white" : "bg-muted text-slate-300 hover:bg-accent",
             )}
           >
             {f.label}
@@ -249,7 +249,7 @@ export default function KDSPage() {
       {/* Nuevas */}
       {nuevas.length > 0 && (
         <section>
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-yellow-500 mb-2">
+          <p className="text-[11px] font-semibold text-yellow-500 mb-2">
             Nuevas — esperando inicio
           </p>
           <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -269,7 +269,7 @@ export default function KDSPage() {
       {/* En preparación */}
       {enPrep.length > 0 && (
         <section>
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-blue-400 mb-2">
+          <p className="text-[11px] font-semibold text-blue-400 mb-2">
             En preparación
           </p>
           <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -314,7 +314,7 @@ function ComandaCard({
   const todasListas = comanda.lineas.every((l) => l.estado === "lista" || l.estado === "entregada")
 
   return (
-    <div className={cn("bg-slate-800 rounded-xl border-2 p-4 flex flex-col gap-3", colorBorde)}>
+    <div className={cn("bg-muted rounded-lg border-2 p-4 flex flex-col gap-3", colorBorde)}>
       {/* Cabecera */}
       <div className="flex items-start justify-between">
         <div>
@@ -343,7 +343,7 @@ function ComandaCard({
               <span className="text-slate-400 text-sm w-5 shrink-0 text-right pt-0.5">{linea.cantidad}×</span>
               <div className="flex-1 min-w-0">
                 {linea.estacion && linea.estacion !== "cocina" && (
-                  <span className="mr-1 rounded bg-slate-700 px-1 text-[10px] uppercase text-slate-300">{linea.estacion}</span>
+                  <span className="mr-1 rounded bg-muted px-1 text-[10px] text-slate-300">{linea.estacion}</span>
                 )}
                 <p className={cn(
                   "text-sm font-semibold leading-snug",
@@ -377,8 +377,8 @@ function ComandaCard({
         className={cn(
           "w-full min-h-[48px] gap-2 font-bold",
           todasListas
-            ? "bg-emerald-600 hover:bg-emerald-500 text-white"
-            : "bg-slate-700 hover:bg-emerald-700 text-slate-300 hover:text-white"
+            ? "bg-primary hover:bg-primary/90 text-white"
+            : "bg-muted hover:bg-primary/90 text-slate-300 hover:text-white"
         )}
         onClick={() => onComanda(comanda.id, "lista")}
       >

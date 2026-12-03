@@ -49,7 +49,7 @@ export default function ReservasPage() {
   return (
     <PageShell>
       <div>
-        <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
+        <h1 className="text-lg sm:text-xl font-semibold tracking-tight flex items-center gap-2">
           <Calendar className="h-6 w-6" /> Gestión de Reservas y Llaves
         </h1>
         <p className="text-muted-foreground">Administra check-in, check-out y generación de pines para cerraduras IoT</p>

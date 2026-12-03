@@ -64,14 +64,14 @@ export default function ReportesConfiguracionPage() {
 
   return (
     <div className="space-y-5">
-      <div className="dashboard-surface rounded-xl p-6">
+      <div className="space-y-2">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div>
             <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-xs font-medium text-primary mb-2">
               <LayoutDashboard className="h-3.5 w-3.5" />
               Reportes
             </div>
-            <h1 className="text-2xl font-bold tracking-tight">Plantillas de Reportes</h1>
+            <h1 className="text-lg sm:text-xl font-semibold tracking-tight">Plantillas de Reportes</h1>
             <p className="text-sm text-muted-foreground mt-1">
               Administrá los layouts de reporte y exportación. Cada plantilla puede guardarse como HTML o como diseño compatible con futuros motores Jasper.
             </p>

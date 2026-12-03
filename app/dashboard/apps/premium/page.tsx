@@ -132,7 +132,7 @@ export default function PremiumErp7Page() {
             <ArrowLeft className="h-3 w-3" />
             App Store
           </Link>
-          <h1 className="text-2xl font-semibold flex items-center gap-2">
+          <h1 className="text-lg sm:text-xl font-semibold tracking-tight flex items-center gap-2">
             <Sparkles className="h-6 w-6 text-violet-500" />
             Premium ERP 7
           </h1>
@@ -181,7 +181,7 @@ export default function PremiumErp7Page() {
             <Card>
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm font-medium flex items-center gap-2">
-                  <Banknote className="h-4 w-4 text-emerald-500" />
+                  <Banknote className="h-4 w-4 text-[var(--status-success)]" />
                   Liquidación MP
                 </CardTitle>
               </CardHeader>

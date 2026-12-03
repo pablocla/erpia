@@ -15,7 +15,7 @@ export default function AgroIoTRiegoPage() {
 
   return (
     <div className="space-y-4 p-4">
-      <h1 className="text-2xl font-semibold">Riego Inteligente</h1>
+      <h1 className="text-lg sm:text-xl font-semibold tracking-tight">Riego Inteligente</h1>
       <div className="grid gap-4 md:grid-cols-2">
         <RiegoPanel loteId={lote.id} />
         <ClimaLote loteId={lote.id} />

@@ -81,7 +81,7 @@ const SECCIONES: { key: SectionKey; label: string; icon: React.ElementType; desc
   { key: "empresa", label: "Datos de la Empresa", icon: Building2, descripcion: "Razón social, CUIT, domicilio fiscal", color: "text-blue-500", bgColor: "bg-blue-500/10", grupo: "negocio" },
   { key: "afip", label: "AFIP / ARCA", icon: Shield, descripcion: "Certificados digitales, punto de venta, entorno", color: "text-red-500", bgColor: "bg-red-500/10", grupo: "negocio" },
   { key: "modulos", label: "Módulos activos", icon: Zap, descripcion: "Habilitar/deshabilitar módulos del sistema", color: "text-amber-500", bgColor: "bg-amber-500/10", grupo: "negocio" },
-  { key: "usuarios", label: "Usuarios", icon: Users, descripcion: "Crear, editar y gestionar usuarios del ERP", color: "text-emerald-500", bgColor: "bg-emerald-500/10", grupo: "negocio" },
+  { key: "usuarios", label: "Usuarios", icon: Users, descripcion: "Crear, editar y gestionar usuarios del ERP", color: "text-[var(--status-success)]", bgColor: "bg-[var(--status-success-muted)]", grupo: "negocio" },
   { key: "fiscal", label: "Parámetros Fiscales", icon: Receipt, descripcion: "Condición IVA, alícuotas, retenciones", color: "text-orange-500", bgColor: "bg-orange-500/10", grupo: "negocio" },
   { key: "stock", label: "Stock y Costos", icon: Package, descripcion: "Método de costeo, alertas de stock", color: "text-green-500", bgColor: "bg-green-500/10", grupo: "operacion" },
   { key: "ventas", label: "Ventas y Caja", icon: CreditCard, descripcion: "Formas de pago, descuentos, apertura automática", color: "text-violet-500", bgColor: "bg-violet-500/10", grupo: "operacion" },
@@ -89,8 +89,8 @@ const SECCIONES: { key: SectionKey; label: string; icon: React.ElementType; desc
   { key: "notificaciones", label: "Notificaciones", icon: Bell, descripcion: "WhatsApp, email, alertas automáticas", color: "text-pink-500", bgColor: "bg-pink-500/10", grupo: "operacion" },
   { key: "apariencia", label: "Apariencia", icon: Palette, descripcion: "Tema, logo, personalización", color: "text-indigo-500", bgColor: "bg-indigo-500/10", grupo: "sistema" },
   { key: "integraciones", label: "Integraciones", icon: Globe, descripcion: "Shopify, MercadoLibre, WhatsApp, bancos", color: "text-teal-500", bgColor: "bg-teal-500/10", grupo: "sistema" },
-  { key: "backup", label: "Backup y Datos", icon: HardDrive, descripcion: "Exportar datos, restaurar, limpieza", color: "text-slate-500", bgColor: "bg-slate-500/10", grupo: "sistema" },
-  { key: "avanzado", label: "Avanzado", icon: Database, descripcion: "Variables de entorno, logs, performance", color: "text-slate-400", bgColor: "bg-slate-400/10", grupo: "sistema" },
+  { key: "backup", label: "Backup y Datos", icon: HardDrive, descripcion: "Exportar datos, restaurar, limpieza", color: "text-slate-500", bgColor: "bg-muted/10", grupo: "sistema" },
+  { key: "avanzado", label: "Avanzado", icon: Database, descripcion: "Variables de entorno, logs, performance", color: "text-slate-400", bgColor: "bg-muted/10", grupo: "sistema" },
 ]
 
 type ToggleParam = { label: string; key: string; descripcion: string; value: boolean }
@@ -574,13 +574,13 @@ function ConfiguracionPageContent() {
   return (
     <div className="space-y-6">
       {/* Hero Header */}
-      <div className="dashboard-surface rounded-xl p-5 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
           <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-xs font-medium text-primary mb-2">
             <Settings className="h-3.5 w-3.5" />
             Centro de control
           </div>
-          <h1 className="text-2xl font-bold tracking-tight">Configuración</h1>
+          <h1 className="text-lg sm:text-xl font-semibold tracking-tight">Configuración</h1>
           <p className="text-muted-foreground text-sm mt-1">
             Controlá todos los parámetros del ERP desde un solo lugar
           </p>
@@ -610,10 +610,10 @@ function ConfiguracionPageContent() {
                 <button
                   key={sec.key}
                   onClick={() => setSeccionActiva(sec.key)}
-                  className="config-card-priority group text-left p-5 rounded-xl border-2 border-dashed border-primary/20 bg-gradient-to-br from-primary/5 to-primary/10 hover:border-primary/40 hover:from-primary/8 hover:to-primary/15 transition-all duration-200"
+                  className="config-card-priority group text-left p-5 rounded-lg border-2 border-dashed border-primary/20 hover:border-primary/40 transition-all duration-200"
                 >
                   <div className="flex items-start gap-4">
-                    <div className={cn("h-12 w-12 rounded-xl flex items-center justify-center shrink-0", sec.bgColor)}>
+                    <div className={cn("h-12 w-12 rounded-lg flex items-center justify-center shrink-0", sec.bgColor)}>
                       <Icon className={cn("h-6 w-6", sec.color)} />
                     </div>
                     <div className="flex-1">
@@ -658,7 +658,7 @@ function ConfiguracionPageContent() {
                         <button
                           key={sec.key}
                           onClick={() => setSeccionActiva(sec.key)}
-                          className="config-card group text-left p-4 rounded-xl border bg-card hover:bg-accent/50 hover:border-primary/30 hover:shadow-md transition-all duration-200"
+                          className="config-card group text-left p-4 rounded-lg border bg-card hover:bg-accent/50 hover:border-primary/30 transition-all duration-200"
                         >
                           <div className="flex items-start gap-3">
                             <div className={cn("h-10 w-10 rounded-lg flex items-center justify-center shrink-0", sec.bgColor)}>

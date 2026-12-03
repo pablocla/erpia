@@ -102,7 +102,7 @@ export default function InventarioPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-3xl font-bold">Inventario</h1>
+          <h1 className="text-lg sm:text-xl font-semibold tracking-tight">Inventario</h1>
           <p className="text-muted-foreground">Visión general de stock, inventario y alertas por depósito.</p>
         </div>
         <Button variant="outline" onClick={cargarInventario}>
@@ -114,9 +114,9 @@ export default function InventarioPage() {
         <Card>
           <CardContent>
             <div className="flex items-center gap-3 text-sm text-muted-foreground">
-              <Package className="h-5 w-5 text-primary" />
+              <Package className="h-5 w-5 text-muted-foreground" />
               <div>
-                <p className="text-xs uppercase tracking-[0.12em]">Productos</p>
+                <p className="text-xs">Productos</p>
                 <p className="text-lg font-semibold">{resumen?.totalProductos ?? 0}</p>
               </div>
             </div>
@@ -125,9 +125,9 @@ export default function InventarioPage() {
         <Card>
           <CardContent>
             <div className="flex items-center gap-3 text-sm text-muted-foreground">
-              <Warehouse className="h-5 w-5 text-emerald-600" />
+              <Warehouse className="h-5 w-5 text-[var(--status-success)]" />
               <div>
-                <p className="text-xs uppercase tracking-[0.12em]">Stock total</p>
+                <p className="text-xs">Stock total</p>
                 <p className="text-lg font-semibold">{resumen?.stockTotal ?? 0}</p>
               </div>
             </div>
@@ -138,7 +138,7 @@ export default function InventarioPage() {
             <div className="flex items-center gap-3 text-sm text-muted-foreground">
               <AlertTriangle className="h-5 w-5 text-orange-600" />
               <div>
-                <p className="text-xs uppercase tracking-[0.12em]">Alertas stock bajo</p>
+                <p className="text-xs">Alertas stock bajo</p>
                 <p className="text-lg font-semibold">{resumen?.alertasStockBajo ?? 0}</p>
               </div>
             </div>
@@ -149,7 +149,7 @@ export default function InventarioPage() {
             <div className="flex items-center gap-3 text-sm text-muted-foreground">
               <DollarSign className="h-5 w-5 text-amber-600" />
               <div>
-                <p className="text-xs uppercase tracking-[0.12em]">Valor inventario</p>
+                <p className="text-xs">Valor inventario</p>
                 <p className="text-lg font-semibold">{formatARS(valorInventario)}</p>
               </div>
             </div>
@@ -189,8 +189,6 @@ export default function InventarioPage() {
         </CardContent>
       </Card>
 
-      <Card>
-        <CardContent>
           <DataTable<InventarioItem>
             data={items}
             columns={[
@@ -219,8 +217,6 @@ export default function InventarioPage() {
             defaultPageSize={25}
             compact
           />
-        </CardContent>
-      </Card>
     </div>
   )
 }

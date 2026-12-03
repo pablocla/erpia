@@ -266,7 +266,7 @@ export default function PresupuestosPage() {
           const count = presupuestos.filter(p => p.estado === est).length
           const monto = presupuestos.filter(p => p.estado === est).reduce((s, p) => s + Number(p.total), 0)
           return (
-            <Card key={est} className="cursor-pointer hover:shadow-md transition-shadow"
+            <Card key={est} className="cursor-pointer transition-shadow"
               onClick={() => setFiltroEstado(filtroEstado === est ? "todos" : est)}>
               <CardContent className="pt-4">
                 <div className="flex items-center justify-between">
@@ -297,8 +297,6 @@ export default function PresupuestosPage() {
       </div>
 
       {/* Table */}
-      <Card>
-        <CardContent className="pt-4">
           <DataTable<Presupuesto>
             data={presupuestos}
             columns={[
@@ -320,7 +318,7 @@ export default function PresupuestosPage() {
               { key: "acciones" as any, header: "Acciones", cell: (p) => (
                 <div className="flex gap-1" onClick={e => e.stopPropagation()}>
                   <Button size="sm" variant="ghost" title="Copiar link público" onClick={(e) => generarLinkPublico(p.id, e)} disabled={generandoLink === p.id}>
-                    <Share2 className="h-4 w-4 text-primary" />
+                    <Share2 className="h-4 w-4 text-muted-foreground" />
                   </Button>
                   {p.estado === "borrador" && <Button size="sm" variant="outline" onClick={() => ejecutarAccion("enviar", p.id)}><Send className="h-3 w-3 mr-1" /> Enviar</Button>}
                   {(p.estado === "enviado" || p.estado === "borrador") && <><Button size="sm" variant="outline" className="text-[var(--status-success-foreground)]" onClick={() => ejecutarAccion("aceptar", p.id)}><CheckCircle2 className="h-3 w-3 mr-1" /> Aceptar</Button><Button size="sm" variant="outline" className="text-[var(--status-error-foreground)]" onClick={() => ejecutarAccion("rechazar", p.id)}><XCircle className="h-3 w-3 mr-1" /> Rechazar</Button></>}
@@ -356,8 +354,6 @@ export default function PresupuestosPage() {
             defaultPageSize={25}
             compact
           />
-        </CardContent>
-      </Card>
 
       {/* Detail side panel */}
       {detalle && (

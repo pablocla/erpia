@@ -60,7 +60,7 @@ export function ProductContextPill({
           </Link>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <p className="px-2 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+        <p className="px-2 py-1.5 text-[10px] font-semibold text-muted-foreground">
           Otros productos
         </p>
         {COMBATE_APPS.filter((a) => a.slug !== shell.slug).slice(0, 5).map((app) => (

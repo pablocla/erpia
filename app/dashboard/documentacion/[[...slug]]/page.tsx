@@ -59,7 +59,7 @@ const ROOM_CARDS: RoomCard[] = [
     plain: "ERP, Cloud, Leo, partners… en una sola imagen.",
     time: "3 min",
     icon: Layers,
-    tone: "from-violet-500/15 to-violet-500/5 border-violet-500/25",
+    tone: " border-violet-500/25",
   },
   {
     slug: "room/como-funciona-todo",
@@ -75,7 +75,7 @@ const ROOM_CARDS: RoomCard[] = [
     plain: "Internet, base, env, WhatsApp, AFIP… checklist claro.",
     time: "4 min",
     icon: Rocket,
-    tone: "from-amber-500/15 to-amber-500/5 border-amber-500/25",
+    tone: " border-amber-500/25",
   },
   {
     slug: "room/flujo-auth-multitenant",
@@ -83,7 +83,7 @@ const ROOM_CARDS: RoomCard[] = [
     plain: "Cada comercio ve solo lo suyo. Así se logra.",
     time: "3 min",
     icon: Shield,
-    tone: "from-emerald-500/15 to-emerald-500/5 border-emerald-500/25",
+    tone: " border-[var(--status-success-border)]",
   },
   {
     slug: "room/flujo-pos-caja",
@@ -91,7 +91,7 @@ const ROOM_CARDS: RoomCard[] = [
     plain: "Producto → cobro → caja → stock. Simple.",
     time: "4 min",
     icon: ShoppingCart,
-    tone: "from-orange-500/15 to-orange-500/5 border-orange-500/25",
+    tone: " border-orange-500/25",
   },
   {
     slug: "room/flujo-fiado-leo",
@@ -123,7 +123,7 @@ const ROOM_CARDS: RoomCard[] = [
     plain: "Del “sí” comercial al primer día de uso real.",
     time: "4 min",
     icon: Cloud,
-    tone: "from-blue-500/15 to-blue-500/5 border-blue-500/25",
+    tone: " border-blue-500/25",
   },
 ]
 
@@ -250,10 +250,10 @@ function getSidebarItems(): SidebarCategory[] {
 function HomeHub() {
   return (
     <div className="space-y-8">
-      <section className="rounded-3xl border border-primary/20 bg-gradient-to-br from-primary/10 via-card to-card p-6 md:p-8 shadow-sm">
+      <section className="rounded-lg border border-primary/20 p-6 md:p-8">
         <div className="flex items-center gap-2 text-primary mb-3">
           <Compass className="h-5 w-5" />
-          <span className="text-xs font-bold uppercase tracking-[0.18em]">Claver Docs</span>
+          <span className="text-xs font-bold">Claver Docs</span>
         </div>
         <h2 className="text-2xl md:text-3xl font-extrabold tracking-tight text-foreground max-w-2xl">
           La sala donde se entiende cómo funciona Claver
@@ -264,13 +264,13 @@ function HomeHub() {
         </p>
         <div className="mt-5 flex flex-wrap gap-2">
           <Link href="/dashboard/documentacion/room/como-funciona-todo">
-            <Button className="rounded-xl gap-2">
+            <Button className="rounded-lg gap-2">
               <Workflow className="h-4 w-4" />
               Empezar por el mapa
             </Button>
           </Link>
           <Link href="/dashboard/documentacion/room/requisitos-funcionamiento">
-            <Button variant="outline" className="rounded-xl gap-2">
+            <Button variant="outline" className="rounded-lg gap-2">
               <Rocket className="h-4 w-4" />
               Checklist para que ande
             </Button>
@@ -279,7 +279,7 @@ function HomeHub() {
       </section>
 
       <section>
-        <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground mb-3">
+        <h3 className="text-sm font-bold text-muted-foreground mb-3">
           ¿Quién sos?
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -289,10 +289,10 @@ function HomeHub() {
               <Link
                 key={p.title}
                 href={p.href}
-                className="group rounded-2xl border bg-card/80 p-4 hover:border-primary/40 hover:shadow-md transition-all"
+                className="group rounded-lg border bg-card/80 p-4 hover:border-primary/40 transition-all"
               >
                 <div className="flex items-start gap-3">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-muted text-muted-foreground group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
                     <Icon className="h-5 w-5" />
                   </span>
                   <div className="min-w-0 flex-1">
@@ -309,7 +309,7 @@ function HomeHub() {
 
       <section>
         <div className="flex items-end justify-between gap-3 mb-3">
-          <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
+          <h3 className="text-sm font-bold text-muted-foreground">
             Sala de flujos
           </h3>
           <p className="text-xs text-muted-foreground hidden sm:block">Tocá una tarjeta · lectura corta</p>
@@ -322,12 +322,12 @@ function HomeHub() {
                 key={card.slug}
                 href={`/dashboard/documentacion/${card.slug}`}
                 className={cn(
-                  "rounded-2xl border bg-gradient-to-br p-4 hover:shadow-md hover:-translate-y-0.5 transition-all",
+                  "rounded-lg border p-4 hover:-translate-y-0.5 transition-all",
                   card.tone,
                 )}
               >
                 <div className="flex items-center justify-between gap-2 mb-3">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-background/80 border border-border/50">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-background/80 border border-border/50">
                     <Icon className="h-4 w-4 text-foreground" />
                   </span>
                   <span className="text-[11px] font-medium text-muted-foreground flex items-center gap-1">
@@ -343,13 +343,13 @@ function HomeHub() {
         </div>
       </section>
 
-      <section className="rounded-2xl border bg-muted/30 p-5">
+      <section className="rounded-lg border bg-muted/30 p-5">
         <h3 className="font-semibold text-foreground mb-1">También podés ir al manual del día a día</h3>
         <p className="text-sm text-muted-foreground mb-3">
           Ventas, caja y pantallas para quien opera el local — no es la wiki técnica.
         </p>
         <Link href="/dashboard/capacitacion/manual-usuario">
-          <Button variant="secondary" className="rounded-xl gap-2">
+          <Button variant="secondary" className="rounded-lg gap-2">
             <BookOpen className="h-4 w-4" />
             Abrir capacitación
           </Button>
@@ -378,7 +378,7 @@ export default async function DocumentacionPage({
   if (!doc) {
     return (
       <div className="flex flex-col items-center justify-center p-12 text-center max-w-md mx-auto">
-        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-muted mb-4">
+        <div className="flex h-14 w-14 items-center justify-center rounded-lg bg-muted mb-4">
           <BookOpen className="h-7 w-7 text-muted-foreground" />
         </div>
         <h2 className="text-xl font-bold">No encontramos esta página</h2>
@@ -387,7 +387,7 @@ export default async function DocumentacionPage({
           sala.
         </p>
         <Link href="/dashboard/documentacion" className="mt-6">
-          <Button className="rounded-xl gap-2">
+          <Button className="rounded-lg gap-2">
             <ArrowLeft className="h-4 w-4" /> Ir a Claver Docs
           </Button>
         </Link>
@@ -415,13 +415,13 @@ export default async function DocumentacionPage({
 
   return (
     <div className="flex flex-col gap-4 p-2 md:p-3 min-h-[calc(100vh-8rem)]">
-      <header className="rounded-2xl border border-border/70 bg-card/90 backdrop-blur px-4 py-3.5 md:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+      <header className="rounded-lg border border-border/70 bg-card/90 backdrop-blur px-4 py-3.5 md:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-sm">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
             <BookOpen className="h-5 w-5" />
           </div>
           <div className="min-w-0">
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary">Grupo Claver</p>
+            <p className="text-[10px] font-bold text-primary">Grupo Claver</p>
             <p className="text-lg font-extrabold tracking-tight text-foreground leading-tight">
               Claver Docs
               <span className="text-muted-foreground font-semibold"> · fácil de leer</span>
@@ -430,7 +430,7 @@ export default async function DocumentacionPage({
         </div>
         {!isHome && (
           <Link href="/dashboard/documentacion">
-            <Button variant="outline" size="sm" className="rounded-xl gap-1.5">
+            <Button variant="outline" size="sm" className="rounded-lg gap-1.5">
               <ArrowLeft className="h-3.5 w-3.5" />
               Inicio
             </Button>
@@ -458,10 +458,10 @@ export default async function DocumentacionPage({
             {isHome ? (
               <HomeHub />
             ) : (
-              <div className="rounded-3xl border border-border/70 bg-card/50 backdrop-blur-md p-5 md:p-8 shadow-sm">
+              <div className="rounded-lg border border-border/70 bg-card/50 backdrop-blur-md p-5 md:p-8">
                 <div className="flex flex-wrap items-center gap-2 mb-4">
                   {isRoom && (
-                    <Badge className="gap-1 text-[10px] uppercase bg-primary/15 text-primary border-0 rounded-lg">
+                    <Badge className="gap-1 text-[10px] bg-primary/15 text-primary border-0 rounded-lg">
                       <Workflow className="h-3 w-3" /> Flujo
                     </Badge>
                   )}
@@ -484,7 +484,7 @@ export default async function DocumentacionPage({
                   )}
                 </div>
 
-                <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-foreground leading-tight">
+                <h1 className="text-lg sm:text-xl font-semibold tracking-tight text-foreground leading-tight">
                   {doc.title}
                 </h1>
                 {doc.description && (
@@ -513,13 +513,13 @@ export default async function DocumentacionPage({
 
                 <div className="mt-8 flex flex-wrap gap-2">
                   <Link href="/dashboard/documentacion">
-                    <Button variant="outline" className="rounded-xl gap-2">
+                    <Button variant="outline" className="rounded-lg gap-2">
                       <ArrowLeft className="h-4 w-4" />
                       Volver al inicio
                     </Button>
                   </Link>
                   <Link href="/dashboard/documentacion/room/como-funciona-todo">
-                    <Button variant="secondary" className="rounded-xl gap-2">
+                    <Button variant="secondary" className="rounded-lg gap-2">
                       <Workflow className="h-4 w-4" />
                       Mapa general
                     </Button>
@@ -531,8 +531,8 @@ export default async function DocumentacionPage({
 
           {!isHome && toc.length > 0 && (
             <aside className="hidden xl:block w-52 shrink-0">
-              <div className="sticky top-20 rounded-2xl border bg-card/60 p-4">
-                <h3 className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-3">
+              <div className="sticky top-20 rounded-lg border bg-card/60 p-4">
+                <h3 className="text-[11px] font-bold text-muted-foreground mb-3">
                   En esta página
                 </h3>
                 <ul className="flex flex-col gap-2 max-h-[70vh] overflow-y-auto">

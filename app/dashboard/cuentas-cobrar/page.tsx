@@ -671,7 +671,7 @@ export default function CuentasCobrarPage() {
                       <Button
                         size="sm"
                         variant="ghost"
-                        className="h-7 text-xs min-h-[36px] bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-medium"
+                        className="h-7 text-xs min-h-[36px] bg-[var(--status-success-muted)] hover:bg-primary/90 text-[var(--status-success)] font-medium"
                         onClick={(e) => {
                           e.stopPropagation()
                           void copiarLinkPago(c)
@@ -910,7 +910,7 @@ export default function CuentasCobrarPage() {
               )}
               {medioPago === "cheque" && (
                 <div className="space-y-3 p-3 border rounded-lg bg-muted/40">
-                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Datos del cheque</p>
+                  <p className="text-xs font-semibold text-muted-foreground">Datos del cheque</p>
                   <div className="grid grid-cols-2 gap-2">
                     <div className="space-y-1.5 col-span-2">
                       <Label>Número de cheque</Label>

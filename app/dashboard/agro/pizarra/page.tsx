@@ -99,7 +99,7 @@ export default function PizarraPage() {
     <div className="space-y-6 p-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-semibold">Pizarra de precios</h1>
+          <h1 className="text-lg sm:text-xl font-semibold tracking-tight">Pizarra de precios</h1>
           <p className="text-sm text-muted-foreground">BCR · MATBA-ROFEX · Chicago CME · Actualización automática c/5 min</p>
         </div>
         <div className="flex gap-2">

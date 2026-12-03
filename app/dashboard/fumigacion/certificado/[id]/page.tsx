@@ -28,7 +28,7 @@ export default function CertificadoFumigacionPage() {
 
   return (
     <div className="min-h-screen bg-neutral-100 p-4 md:p-8 font-sans">
-      <div className="max-w-3xl mx-auto bg-white shadow-xl print:shadow-none print:bg-white print:p-0">
+      <div className="max-w-3xl mx-auto bg-white print:shadow-none print:bg-white print:p-0">
         
         {/* Barra de acciones (no se imprime) */}
         <div className="flex flex-wrap gap-2 p-4 border-b bg-neutral-50 print:hidden sticky top-0 z-10">
@@ -50,11 +50,11 @@ export default function CertificadoFumigacionPage() {
           {/* Header */}
           <div className="flex justify-between items-start border-b-2 border-black pb-6">
             <div>
-              <h1 className="text-4xl font-bold uppercase tracking-tighter">Certificado</h1>
+              <h1 className="text-lg sm:text-xl font-semibold tracking-tight">Certificado</h1>
               <h2 className="text-xl font-medium text-neutral-600 mt-1">Control de Plagas & Desinfección</h2>
             </div>
             <div className="text-right">
-              <p className="text-sm font-bold text-neutral-500 uppercase tracking-widest">Documento N°</p>
+              <p className="text-sm font-bold text-neutral-500">Documento N°</p>
               <p className="text-2xl font-mono">{String(ot.numero).padStart(6, '0')}</p>
               <p className="text-sm text-neutral-500 mt-2">
                 Fecha: {new Date(ot.fechaCreacion || ot.fechaPrometida).toLocaleDateString("es-AR")}
@@ -65,14 +65,14 @@ export default function CertificadoFumigacionPage() {
           {/* Datos del Cliente */}
           <div className="grid grid-cols-2 gap-8">
             <div className="bg-neutral-50 p-4 rounded-lg border border-neutral-200">
-              <h3 className="text-xs font-bold text-neutral-500 uppercase tracking-wider mb-2">Cliente / Establecimiento</h3>
+              <h3 className="text-xs font-bold text-neutral-500 mb-2">Cliente / Establecimiento</h3>
               <p className="font-bold text-lg">{ot.cliente?.nombre || "Consumidor Final"}</p>
               <p className="text-sm mt-1">{ot.cliente?.direccion || "Sin dirección registrada"}</p>
               {ot.cliente?.cuit && <p className="text-sm mt-1">CUIT: {ot.cliente.cuit}</p>}
             </div>
             
             <div className="bg-neutral-50 p-4 rounded-lg border border-neutral-200">
-              <h3 className="text-xs font-bold text-neutral-500 uppercase tracking-wider mb-2">Detalles del Servicio</h3>
+              <h3 className="text-xs font-bold text-neutral-500 mb-2">Detalles del Servicio</h3>
               <p className="text-sm"><span className="font-semibold">Técnico Asignado:</span> {ot.tecnicoAsignado || "No especificado"}</p>
               <p className="text-sm mt-1"><span className="font-semibold">Estado de Pago:</span> {meta.estadoPago === "COBRADO" ? "Cancelado" : "Pendiente"}</p>
               <p className="text-sm mt-1 font-semibold text-red-600">
@@ -83,7 +83,7 @@ export default function CertificadoFumigacionPage() {
 
           {/* Observaciones y Tratamiento */}
           <div>
-            <h3 className="text-sm font-bold text-black border-b border-neutral-200 pb-2 mb-4 uppercase tracking-wider">Tratamiento Realizado</h3>
+            <h3 className="text-sm font-bold text-black border-b border-neutral-200 pb-2 mb-4">Tratamiento Realizado</h3>
             <p className="text-sm whitespace-pre-wrap leading-relaxed text-neutral-800 bg-neutral-50 p-4 rounded">
               {meta.observacionesVisita || ot.descripcion || "Sin observaciones específicas registradas en la visita."}
             </p>
@@ -92,7 +92,7 @@ export default function CertificadoFumigacionPage() {
           {/* Productos Aplicados */}
           {insumos.length > 0 && (
             <div>
-              <h3 className="text-sm font-bold text-black border-b border-neutral-200 pb-2 mb-4 uppercase tracking-wider">Productos Aplicados (Principio Activo)</h3>
+              <h3 className="text-sm font-bold text-black border-b border-neutral-200 pb-2 mb-4">Productos Aplicados (Principio Activo)</h3>
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b text-left">

@@ -190,7 +190,7 @@ export default function PartnerPortalPage() {
         <Card>
           <CardHeader className="pb-2">
             <CardDescription>Disponible (crédito o retiro)</CardDescription>
-            <CardTitle className="flex items-center gap-2 text-2xl text-emerald-700">
+            <CardTitle className="flex items-center gap-2 text-2xl text-[var(--status-success)]">
               <Wallet className="h-5 w-5" />
               {fmt(data.billetera.disponible ?? data.billetera.pendiente)}
             </CardTitle>
@@ -263,7 +263,7 @@ export default function PartnerPortalPage() {
         </Card>
       </div>
 
-      <Card className="mt-4 border-emerald-500/30 bg-emerald-500/5">
+      <Card className="mt-4 border-[var(--status-success-border)] bg-[var(--status-success-muted)]">
         <CardHeader className="pb-2">
           <CardTitle className="text-base">Monetizá tu billetera</CardTitle>
           <CardDescription>
@@ -276,7 +276,7 @@ export default function PartnerPortalPage() {
             <Button
               disabled={busy || (data.billetera.disponible ?? data.billetera.pendiente) <= 0}
               onClick={pagarConCredito}
-              className="bg-emerald-600 hover:bg-emerald-500"
+              className="bg-primary hover:bg-primary/90"
             >
               {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Pagar mi Claver con crédito

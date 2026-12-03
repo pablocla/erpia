@@ -65,7 +65,7 @@ function FlowNode({
 }) {
   const styles: Record<string, string> = {
     start: "bg-purple-500/10 border-purple-300 text-purple-700 dark:text-purple-300",
-    step: "bg-emerald-500/10 border-emerald-300 text-emerald-700 dark:text-emerald-300",
+    step: "bg-[var(--status-success-muted)] border-[var(--status-success-border)] text-[var(--status-success)]",
     decision: "bg-amber-500/10 border-amber-300 text-amber-700 dark:text-amber-300",
     end: "bg-blue-500/10 border-blue-300 text-blue-700 dark:text-blue-300",
     highlight: "bg-primary/10 border-primary text-primary",
@@ -74,7 +74,7 @@ function FlowNode({
     stub: "bg-amber-500/10 border-amber-400 text-amber-700 dark:text-amber-300 border-dashed",
   }
   return (
-    <div className={cn("inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border-2 text-sm font-medium shadow-sm", styles[variant], className)}>
+    <div className={cn("inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border-2 text-sm font-medium", styles[variant], className)}>
       {children}
     </div>
   )
@@ -93,8 +93,8 @@ function FlowArrow({ label }: { label?: string }) {
 function FlowDiagram({ children, title }: { children: React.ReactNode; title?: string }) {
   return (
     <div className="relative">
-      {title && <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">{title}</p>}
-      <div className="flex flex-col items-center gap-0 p-6 rounded-xl bg-muted/30 border border-border/50 overflow-x-auto">
+      {title && <p className="text-xs font-semibold text-muted-foreground mb-3">{title}</p>}
+      <div className="flex flex-col items-center gap-0 p-6 rounded-lg bg-muted/30 border border-border/50 overflow-x-auto">
         {children}
       </div>
     </div>
@@ -128,7 +128,7 @@ function Leyenda() {
       <CardContent>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           {[
-            { variant: "step" as const, label: "Implementado", desc: "Funcional y completo", icon: CheckCircle2, color: "text-emerald-500" },
+            { variant: "step" as const, label: "Implementado", desc: "Funcional y completo", icon: CheckCircle2, color: "text-[var(--status-success)]" },
             { variant: "stub" as const, label: "Stub / Parcial", desc: "Código existe pero incompleto", icon: AlertTriangle, color: "text-amber-500" },
             { variant: "missing" as const, label: "Faltante", desc: "No implementado aún", icon: XCircle, color: "text-red-500" },
             { variant: "highlight" as const, label: "Crítico", desc: "Impacto alto en operación", icon: Zap, color: "text-primary" },
@@ -467,9 +467,9 @@ function DiagramaVerticales() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-1">
-            <div className="flex items-center gap-2 text-xs"><CheckCircle2 className="h-3 w-3 text-emerald-500" /> Salones, Mesas, Comandas, KDS</div>
-            <div className="flex items-center gap-2 text-xs"><CheckCircle2 className="h-3 w-3 text-emerald-500" /> Platos/Recetas con consumo stock</div>
-            <div className="flex items-center gap-2 text-xs"><CheckCircle2 className="h-3 w-3 text-emerald-500" /> Mesa → Factura flow</div>
+            <div className="flex items-center gap-2 text-xs"><CheckCircle2 className="h-3 w-3 text-[var(--status-success)]" /> Salones, Mesas, Comandas, KDS</div>
+            <div className="flex items-center gap-2 text-xs"><CheckCircle2 className="h-3 w-3 text-[var(--status-success)]" /> Platos/Recetas con consumo stock</div>
+            <div className="flex items-center gap-2 text-xs"><CheckCircle2 className="h-3 w-3 text-[var(--status-success)]" /> Mesa → Factura flow</div>
             <div className="flex items-center gap-2 text-xs"><XCircle className="h-3 w-3 text-red-500" /> Reservas de mesa</div>
             <div className="flex items-center gap-2 text-xs"><XCircle className="h-3 w-3 text-red-500" /> División de cuenta (split bill)</div>
             <div className="flex items-center gap-2 text-xs"><XCircle className="h-3 w-3 text-red-500" /> Modificadores de plato (extra/sin)</div>
@@ -485,8 +485,8 @@ function DiagramaVerticales() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-1">
-            <div className="flex items-center gap-2 text-xs"><CheckCircle2 className="h-3 w-3 text-emerald-500" /> Turnos/Agenda con conflictos</div>
-            <div className="flex items-center gap-2 text-xs"><CheckCircle2 className="h-3 w-3 text-emerald-500" /> Historia Clínica</div>
+            <div className="flex items-center gap-2 text-xs"><CheckCircle2 className="h-3 w-3 text-[var(--status-success)]" /> Turnos/Agenda con conflictos</div>
+            <div className="flex items-center gap-2 text-xs"><CheckCircle2 className="h-3 w-3 text-[var(--status-success)]" /> Historia Clínica</div>
             <div className="flex items-center gap-2 text-xs"><XCircle className="h-3 w-3 text-red-500" /> Turnos recurrentes</div>
             <div className="flex items-center gap-2 text-xs"><XCircle className="h-3 w-3 text-red-500" /> Recordatorio SMS/WhatsApp</div>
             <div className="flex items-center gap-2 text-xs"><XCircle className="h-3 w-3 text-red-500" /> Prescripciones</div>
@@ -499,12 +499,12 @@ function DiagramaVerticales() {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm flex items-center gap-2">
-              <Factory className="h-4 w-4 text-emerald-500" /> Industria
+              <Factory className="h-4 w-4 text-[var(--status-success)]" /> Industria
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-1">
-            <div className="flex items-center gap-2 text-xs"><CheckCircle2 className="h-3 w-3 text-emerald-500" /> BOM CRUD</div>
-            <div className="flex items-center gap-2 text-xs"><CheckCircle2 className="h-3 w-3 text-emerald-500" /> Órdenes de Producción</div>
+            <div className="flex items-center gap-2 text-xs"><CheckCircle2 className="h-3 w-3 text-[var(--status-success)]" /> BOM CRUD</div>
+            <div className="flex items-center gap-2 text-xs"><CheckCircle2 className="h-3 w-3 text-[var(--status-success)]" /> Órdenes de Producción</div>
             <div className="flex items-center gap-2 text-xs"><XCircle className="h-3 w-3 text-red-500" /> Consumo automático de materiales</div>
             <div className="flex items-center gap-2 text-xs"><XCircle className="h-3 w-3 text-red-500" /> Costeo de OP (rollup BOM)</div>
             <div className="flex items-center gap-2 text-xs"><XCircle className="h-3 w-3 text-red-500" /> Control de calidad</div>
@@ -519,8 +519,8 @@ function DiagramaVerticales() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-1">
-            <div className="flex items-center gap-2 text-xs"><CheckCircle2 className="h-3 w-3 text-emerald-500" /> Dispositivos CRUD</div>
-            <div className="flex items-center gap-2 text-xs"><CheckCircle2 className="h-3 w-3 text-emerald-500" /> Lecturas + alertas threshold</div>
+            <div className="flex items-center gap-2 text-xs"><CheckCircle2 className="h-3 w-3 text-[var(--status-success)]" /> Dispositivos CRUD</div>
+            <div className="flex items-center gap-2 text-xs"><CheckCircle2 className="h-3 w-3 text-[var(--status-success)]" /> Lecturas + alertas threshold</div>
             <div className="flex items-center gap-2 text-xs"><XCircle className="h-3 w-3 text-red-500" /> Conectores MQTT/Modbus</div>
             <div className="flex items-center gap-2 text-xs"><XCircle className="h-3 w-3 text-red-500" /> Dashboard real-time widgets</div>
           </CardContent>
@@ -534,8 +534,8 @@ function DiagramaVerticales() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-1">
-            <div className="flex items-center gap-2 text-xs"><CheckCircle2 className="h-3 w-3 text-emerald-500" /> Pacientes + Consultas</div>
-            <div className="flex items-center gap-2 text-xs"><CheckCircle2 className="h-3 w-3 text-emerald-500" /> Historial vacunas</div>
+            <div className="flex items-center gap-2 text-xs"><CheckCircle2 className="h-3 w-3 text-[var(--status-success)]" /> Pacientes + Consultas</div>
+            <div className="flex items-center gap-2 text-xs"><CheckCircle2 className="h-3 w-3 text-[var(--status-success)]" /> Historial vacunas</div>
             <div className="flex items-center gap-2 text-xs"><XCircle className="h-3 w-3 text-red-500" /> Calendario vacunación</div>
             <div className="flex items-center gap-2 text-xs"><XCircle className="h-3 w-3 text-red-500" /> Tracking de peso</div>
           </CardContent>
@@ -549,8 +549,8 @@ function DiagramaVerticales() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-1">
-            <div className="flex items-center gap-2 text-xs"><CheckCircle2 className="h-3 w-3 text-emerald-500" /> Picking line-by-line + auto-complete</div>
-            <div className="flex items-center gap-2 text-xs"><CheckCircle2 className="h-3 w-3 text-emerald-500" /> Envíos + transportistas CRUD</div>
+            <div className="flex items-center gap-2 text-xs"><CheckCircle2 className="h-3 w-3 text-[var(--status-success)]" /> Picking line-by-line + auto-complete</div>
+            <div className="flex items-center gap-2 text-xs"><CheckCircle2 className="h-3 w-3 text-[var(--status-success)]" /> Envíos + transportistas CRUD</div>
             <div className="flex items-center gap-2 text-xs"><XCircle className="h-3 w-3 text-red-500" /> Wave picking (batch)</div>
             <div className="flex items-center gap-2 text-xs"><XCircle className="h-3 w-3 text-red-500" /> COT ARBA</div>
             <div className="flex items-center gap-2 text-xs"><XCircle className="h-3 w-3 text-red-500" /> Tarifa flete por zona</div>
@@ -569,7 +569,7 @@ function DiagramaCrossCutting() {
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2">
-        <div className="h-8 w-8 rounded-lg bg-slate-500/10 flex items-center justify-center">
+        <div className="h-8 w-8 rounded-lg bg-muted/10 flex items-center justify-center">
           <Wrench className="h-4 w-4 text-slate-500" />
         </div>
         <h3 className="text-lg font-semibold">Cross-Cutting — Gaps</h3>
@@ -585,7 +585,7 @@ function DiagramaCrossCutting() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-1">
-            <div className="flex items-center gap-2 text-xs"><CheckCircle2 className="h-3 w-3 text-emerald-500" /> ESC/POS command generation (Hasar + Epson)</div>
+            <div className="flex items-center gap-2 text-xs"><CheckCircle2 className="h-3 w-3 text-[var(--status-success)]" /> ESC/POS command generation (Hasar + Epson)</div>
             <div className="flex items-center gap-2 text-xs"><XCircle className="h-3 w-3 text-red-500" /> <strong>enviarComandos() es STUB — NO envía al dispositivo</strong></div>
             <div className="flex items-center gap-2 text-xs"><XCircle className="h-3 w-3 text-red-500" /> Conexión TCP/USB/Serial no implementada</div>
           </CardContent>
@@ -599,7 +599,7 @@ function DiagramaCrossCutting() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-1">
-            <div className="flex items-center gap-2 text-xs"><CheckCircle2 className="h-3 w-3 text-emerald-500" /> SMTP + attachments</div>
+            <div className="flex items-center gap-2 text-xs"><CheckCircle2 className="h-3 w-3 text-[var(--status-success)]" /> SMTP + attachments</div>
             <div className="flex items-center gap-2 text-xs"><XCircle className="h-3 w-3 text-red-500" /> Templates HTML (facturas, recibos)</div>
             <div className="flex items-center gap-2 text-xs"><XCircle className="h-3 w-3 text-red-500" /> Cola de reintentos</div>
           </CardContent>
@@ -613,7 +613,7 @@ function DiagramaCrossCutting() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-1">
-            <div className="flex items-center gap-2 text-xs"><CheckCircle2 className="h-3 w-3 text-emerald-500" /> CSV export (6 entidades)</div>
+            <div className="flex items-center gap-2 text-xs"><CheckCircle2 className="h-3 w-3 text-[var(--status-success)]" /> CSV export (6 entidades)</div>
             <div className="flex items-center gap-2 text-xs"><AlertTriangle className="h-3 w-3 text-amber-500" /> XLSX degrada a CSV</div>
             <div className="flex items-center gap-2 text-xs"><AlertTriangle className="h-3 w-3 text-amber-500" /> PDF service presente pero sin validar</div>
           </CardContent>
@@ -627,9 +627,9 @@ function DiagramaCrossCutting() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-1">
-            <div className="flex items-center gap-2 text-xs"><CheckCircle2 className="h-3 w-3 text-emerald-500" /> Chat dual (Ollama/Anthropic)</div>
-            <div className="flex items-center gap-2 text-xs"><CheckCircle2 className="h-3 w-3 text-emerald-500" /> Alertas, anomalías, proyecciones</div>
-            <div className="flex items-center gap-2 text-xs"><CheckCircle2 className="h-3 w-3 text-emerald-500" /> Agentes framework</div>
+            <div className="flex items-center gap-2 text-xs"><CheckCircle2 className="h-3 w-3 text-[var(--status-success)]" /> Chat dual (Ollama/Anthropic)</div>
+            <div className="flex items-center gap-2 text-xs"><CheckCircle2 className="h-3 w-3 text-[var(--status-success)]" /> Alertas, anomalías, proyecciones</div>
+            <div className="flex items-center gap-2 text-xs"><CheckCircle2 className="h-3 w-3 text-[var(--status-success)]" /> Agentes framework</div>
             <div className="flex items-center gap-2 text-xs"><XCircle className="h-3 w-3 text-red-500" /> Agente autopilot (acciones reales limitadas)</div>
             <div className="flex items-center gap-2 text-xs"><XCircle className="h-3 w-3 text-red-500" /> RAG / vector search</div>
           </CardContent>
@@ -643,7 +643,7 @@ function DiagramaCrossCutting() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-1">
-            <div className="flex items-center gap-2 text-xs"><CheckCircle2 className="h-3 w-3 text-emerald-500" /> Structured JSON logging</div>
+            <div className="flex items-center gap-2 text-xs"><CheckCircle2 className="h-3 w-3 text-[var(--status-success)]" /> Structured JSON logging</div>
             <div className="flex items-center gap-2 text-xs"><XCircle className="h-3 w-3 text-red-500" /> Sentry/Datadog connector</div>
             <div className="flex items-center gap-2 text-xs"><XCircle className="h-3 w-3 text-red-500" /> Business metrics dashboard</div>
           </CardContent>
@@ -657,8 +657,8 @@ function DiagramaCrossCutting() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-1">
-            <div className="flex items-center gap-2 text-xs"><CheckCircle2 className="h-3 w-3 text-emerald-500" /> auth, caja, ui stores</div>
-            <div className="flex items-center gap-2 text-xs"><CheckCircle2 className="h-3 w-3 text-emerald-500" /> useAuthFetch, useMobile, useToast</div>
+            <div className="flex items-center gap-2 text-xs"><CheckCircle2 className="h-3 w-3 text-[var(--status-success)]" /> auth, caja, ui stores</div>
+            <div className="flex items-center gap-2 text-xs"><CheckCircle2 className="h-3 w-3 text-[var(--status-success)]" /> useAuthFetch, useMobile, useToast</div>
             <div className="flex items-center gap-2 text-xs"><XCircle className="h-3 w-3 text-red-500" /> useDebounce, usePermissions, useHotkeys</div>
             <div className="flex items-center gap-2 text-xs"><XCircle className="h-3 w-3 text-red-500" /> Notification store</div>
           </CardContent>
@@ -697,7 +697,7 @@ function TablaResumen() {
     <Card>
       <CardHeader className="pb-2">
         <CardTitle className="text-sm flex items-center gap-2">
-          <BarChart3 className="h-4 w-4 text-primary" /> Scorecard de Módulos
+          <BarChart3 className="h-4 w-4 text-muted-foreground" /> Scorecard de Módulos
         </CardTitle>
         <CardDescription className="text-xs">Completitud estimada y gaps por severidad en cada módulo</CardDescription>
       </CardHeader>
@@ -724,7 +724,7 @@ function TablaResumen() {
                       <div
                         className={cn(
                           "h-full rounded-full transition-all",
-                          m.completitud >= 80 ? "bg-emerald-500" :
+                          m.completitud >= 80 ? "bg-[var(--status-success)]" :
                           m.completitud >= 60 ? "bg-amber-500" :
                           m.completitud >= 40 ? "bg-orange-500" :
                           "bg-red-500"
@@ -768,11 +768,11 @@ export default function DiagnosticoPage() {
         </Button>
 
         <div className="flex items-center gap-3 mb-2">
-          <div className="h-10 w-10 rounded-xl bg-red-500/10 flex items-center justify-center">
+          <div className="h-10 w-10 rounded-lg bg-red-500/10 flex items-center justify-center">
             <Target className="h-5 w-5 text-red-500" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold tracking-tight">Diagnóstico de Implementación</h1>
+            <h1 className="text-lg sm:text-xl font-semibold tracking-tight">Diagnóstico de Implementación</h1>
             <p className="text-sm text-muted-foreground">
               Flujos completos con gaps identificados — qué falta para exprimir toda la tecnología
             </p>
@@ -781,25 +781,25 @@ export default function DiagnosticoPage() {
 
         {/* Quick stats */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
-          <Card className="bg-gradient-to-br from-emerald-500/5 to-emerald-500/10">
+          <Card className="">
             <CardContent className="p-3 text-center">
-              <p className="text-2xl font-bold text-emerald-600">199</p>
+              <p className="text-2xl font-bold text-[var(--status-success)]">199</p>
               <p className="text-[10px] text-muted-foreground">API Routes</p>
             </CardContent>
           </Card>
-          <Card className="bg-gradient-to-br from-blue-500/5 to-blue-500/10">
+          <Card className="">
             <CardContent className="p-3 text-center">
               <p className="text-2xl font-bold text-blue-600">~170</p>
               <p className="text-[10px] text-muted-foreground">Modelos Prisma</p>
             </CardContent>
           </Card>
-          <Card className="bg-gradient-to-br from-red-500/5 to-red-500/10">
+          <Card className="">
             <CardContent className="p-3 text-center">
               <p className="text-2xl font-bold text-red-600">4</p>
               <p className="text-[10px] text-muted-foreground">Gaps Críticos</p>
             </CardContent>
           </Card>
-          <Card className="bg-gradient-to-br from-amber-500/5 to-amber-500/10">
+          <Card className="">
             <CardContent className="p-3 text-center">
               <p className="text-2xl font-bold text-amber-600">13</p>
               <p className="text-[10px] text-muted-foreground">Gaps Altos</p>

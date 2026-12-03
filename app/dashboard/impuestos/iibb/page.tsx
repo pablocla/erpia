@@ -140,6 +140,33 @@ export default function IIBBPage() {
     URL.revokeObjectURL(url)
   }
 
+  const descargarSifere = async () => {
+    const token = localStorage.getItem("token")
+    const periodo = `${anio}${String(mes).padStart(2, "0")}`
+    const res = await fetch("/api/impuestos/sifere/exportar", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ periodo }),
+    })
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}))
+      toast({
+        variant: "destructive",
+        title: "SIFERE",
+        description: data.error ?? "No se pudo generar el CM03",
+      })
+      return
+    }
+    const text = await res.text()
+    const blob = new Blob([text], { type: "text/plain" })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement("a")
+    a.href = url
+    a.download = `SIFERE_CM03_${periodo}.txt`
+    a.click()
+    URL.revokeObjectURL(url)
+  }
+
   const fmt = (n: number) => n.toLocaleString("es-AR", { style: "currency", currency: "ARS" })
 
   return (
@@ -147,8 +174,8 @@ export default function IIBBPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2">
-            <MapPin className="h-6 w-6 text-primary" />
+          <h1 className="text-lg sm:text-xl font-semibold tracking-tight flex items-center gap-2">
+            <MapPin className="h-6 w-6 text-muted-foreground" />
             Ingresos Brutos
           </h1>
           <p className="text-sm text-muted-foreground mt-1">
@@ -194,14 +221,14 @@ export default function IIBBPage() {
           <Card>
             <CardHeader className="pb-2 p-4">
               <CardDescription className="text-xs">Percepciones Recibidas</CardDescription>
-              <CardTitle className="text-xl text-emerald-600">{fmt(resumen.totalPercibido)}</CardTitle>
+              <CardTitle className="text-xl text-[var(--status-success)]">{fmt(resumen.totalPercibido)}</CardTitle>
             </CardHeader>
           </Card>
           <Card className="border-primary/30">
             <CardHeader className="pb-2 p-4">
               <CardDescription className="text-xs">Saldo a Pagar</CardDescription>
               <CardTitle className="text-xl">
-                <span className={resumen.totalSaldo > 0 ? "text-red-600" : "text-emerald-600"}>
+                <span className={resumen.totalSaldo > 0 ? "text-red-600" : "text-[var(--status-success)]"}>
                   {fmt(resumen.totalSaldo)}
                 </span>
               </CardTitle>
@@ -223,6 +250,10 @@ export default function IIBBPage() {
             <Download className="h-3.5 w-3.5" />
             Descargar DDJJ
           </Button>
+          <Button variant="outline" size="sm" className="gap-1.5" onClick={descargarSifere}>
+            <Download className="h-3.5 w-3.5" />
+            SIFERE CM03
+          </Button>
         </CardHeader>
         <CardContent className="p-4 pt-0">
           <DataTable<PeriodoIIBB>
@@ -233,8 +264,8 @@ export default function IIBBPage() {
               { key: "baseImponible", header: "Base Imponible", align: "right", sortable: true, cell: (p) => fmt(p.baseImponible) },
               { key: "alicuota", header: "Alícuota", align: "right", cell: (p) => `${p.alicuota}%` },
               { key: "montoDevengado", header: "Devengado", align: "right", sortable: true, cell: (p) => fmt(p.montoDevengado) },
-              { key: "montoPercibido", header: "Percepciones", align: "right", cell: (p) => <span className="text-emerald-600">{fmt(p.montoPercibido)}</span> },
-              { key: "saldo", header: "Saldo", align: "right", sortable: true, cell: (p) => <span className={p.saldo > 0 ? "text-red-600 font-medium" : "text-emerald-600 font-medium"}>{fmt(p.saldo)}</span> },
+              { key: "montoPercibido", header: "Percepciones", align: "right", cell: (p) => <span className="text-[var(--status-success)]">{fmt(p.montoPercibido)}</span> },
+              { key: "saldo", header: "Saldo", align: "right", sortable: true, cell: (p) => <span className={p.saldo > 0 ? "text-red-600 font-medium" : "text-[var(--status-success)] font-medium"}>{fmt(p.saldo)}</span> },
               { key: "estado", header: "Estado", cell: (p) => { const badge = ESTADO_BADGE[p.estado]; return <Badge variant={badge.variant}>{badge.label}</Badge> } },
               { key: "acciones" as any, header: "", cell: (p) => (
                 <div className="flex gap-1 justify-end">

@@ -38,7 +38,7 @@ export function SidebarLiteNav({
   return (
     <nav className="px-2 pb-3 space-y-0.5">
       {sidebarOpen && (
-        <p className="sidebar-section-header px-2 mb-1 text-[11px] uppercase tracking-wide text-muted-foreground">
+        <p className="sidebar-section-header px-2 mb-1 text-[11px] text-muted-foreground">
           {shell.marca}
         </p>
       )}

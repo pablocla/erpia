@@ -216,7 +216,7 @@ export default function LogisticaPage() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <Card><CardContent className="pt-4"><p className="text-sm text-muted-foreground">Pendientes</p><p className="text-2xl font-bold text-amber-600">{estadisticas.pendientes}</p></CardContent></Card>
         <Card><CardContent className="pt-4"><p className="text-sm text-muted-foreground">En camino</p><p className="text-2xl font-bold text-blue-600">{estadisticas.enTransito}</p></CardContent></Card>
-        <Card><CardContent className="pt-4"><p className="text-sm text-muted-foreground">Entregados POD</p><p className="text-2xl font-bold text-emerald-600">{estadisticas.entregados}</p></CardContent></Card>
+        <Card><CardContent className="pt-4"><p className="text-sm text-muted-foreground">Entregados POD</p><p className="text-2xl font-bold text-[var(--status-success)]">{estadisticas.entregados}</p></CardContent></Card>
         <Card><CardContent className="pt-4"><p className="text-sm text-muted-foreground">Total bultos</p><p className="text-2xl font-bold">{estadisticas.totalBultos}</p></CardContent></Card>
       </div>
 
@@ -240,8 +240,6 @@ export default function LogisticaPage() {
             </Select>
           </div>
 
-          <Card>
-            <CardContent className="pt-4">
               <DataTable<Envio>
                 data={envios}
                 columns={[
@@ -268,7 +266,7 @@ export default function LogisticaPage() {
                       <Button
                         size="sm"
                         variant="outline"
-                        className="h-7 text-xs bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border-emerald-300"
+                        className="h-7 text-xs bg-[var(--status-success-muted)] text-[var(--status-success)] border-[var(--status-success-border)]"
                         onClick={() => {
                           setEnvioParaPod(e)
                           setPodDialogOpen(true)
@@ -306,8 +304,6 @@ export default function LogisticaPage() {
                 emptyIcon={<EmptyStateIllustration type="generico" compact title="Sin envíos" description="Creá un nuevo envío para empezar." />}
                 defaultPageSize={25}
               />
-            </CardContent>
-          </Card>
         </TabsContent>
 
         <TabsContent value="transportistas">

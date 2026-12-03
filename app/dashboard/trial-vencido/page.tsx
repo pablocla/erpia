@@ -52,7 +52,7 @@ export default function TrialVencidoPage() {
 
   return (
     <div className="flex h-full min-h-[80vh] flex-col items-center justify-center p-4">
-      <Card className="mx-auto max-w-md text-center shadow-lg">
+      <Card className="mx-auto max-w-md text-center">
         <CardHeader className="space-y-2">
           <div className="mx-auto mb-2 flex h-16 w-16 items-center justify-center rounded-full bg-red-100 text-red-600 dark:bg-red-900/30 dark:text-red-400">
             <AlertTriangle className="h-8 w-8" />
@@ -68,39 +68,39 @@ export default function TrialVencidoPage() {
         </CardHeader>
         <CardContent className="space-y-4">
           {access?.ofertaLema && (
-            <div className="rounded-xl border border-primary/20 bg-primary/5 p-3 text-sm text-left flex gap-2">
-              <Sparkles className="h-4 w-4 text-primary shrink-0 mt-0.5" />
+            <div className="rounded-lg border border-primary/20 bg-primary/5 p-3 text-sm text-left flex gap-2">
+              <Sparkles className="h-4 w-4 text-muted-foreground shrink-0 mt-0.5" />
               <span>{access.ofertaLema}</span>
             </div>
           )}
-          <div className="rounded-xl border bg-muted/50 p-4 text-sm text-left">
+          <div className="rounded-lg border bg-muted/50 p-4 text-sm text-left">
             <h4 className="mb-2 font-medium">¿Qué pasa ahora?</h4>
             <ul className="space-y-2 text-muted-foreground">
               {tieneAncla ? (
                 <>
                   <li className="flex items-start gap-2">
-                    <ArrowRight className="h-4 w-4 shrink-0 mt-0.5 text-primary" />
+                    <ArrowRight className="h-4 w-4 shrink-0 mt-0.5 text-muted-foreground" />
                     <span>Seguís anotando fiado y viendo clientes.</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <ArrowRight className="h-4 w-4 shrink-0 mt-0.5 text-primary" />
+                    <ArrowRight className="h-4 w-4 shrink-0 mt-0.5 text-muted-foreground" />
                     <span>Caja, stock y ventas nuevas requieren suscripción.</span>
                   </li>
                 </>
               ) : (
                 <>
                   <li className="flex items-start gap-2">
-                    <ArrowRight className="h-4 w-4 shrink-0 mt-0.5 text-primary" />
+                    <ArrowRight className="h-4 w-4 shrink-0 mt-0.5 text-muted-foreground" />
                     <span>No podrás crear nuevos registros ni realizar cobros/ventas.</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <ArrowRight className="h-4 w-4 shrink-0 mt-0.5 text-primary" />
+                    <ArrowRight className="h-4 w-4 shrink-0 mt-0.5 text-muted-foreground" />
                     <span>Tus datos están a salvo y podrás seguir viéndolos.</span>
                   </li>
                 </>
               )}
               <li className="flex items-start gap-2">
-                <ArrowRight className="h-4 w-4 shrink-0 mt-0.5 text-primary" />
+                <ArrowRight className="h-4 w-4 shrink-0 mt-0.5 text-muted-foreground" />
                 <span>Podés regularizar tu cuenta activando una suscripción.</span>
               </li>
             </ul>

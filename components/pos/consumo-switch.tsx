@@ -16,7 +16,7 @@ export function ConsumoSwitch({ value, onChange }: ConsumoSwitchProps) {
   ]
 
   return (
-    <div className="flex p-1 bg-slate-100 dark:bg-slate-800 rounded-lg w-full max-w-md shadow-inner">
+    <div className="flex p-1 bg-muted rounded-lg w-full max-w-md">
       {options.map((opt) => (
         <button
           key={opt.id}
@@ -28,7 +28,7 @@ export function ConsumoSwitch({ value, onChange }: ConsumoSwitchProps) {
           {value === opt.id && (
             <motion.div
               layoutId="consumo-indicator"
-              className="absolute inset-0 bg-white dark:bg-slate-700 rounded-md shadow-sm border border-slate-200 dark:border-slate-600 -z-10"
+              className="absolute inset-0 bg-card rounded-md border border-slate-200 dark:border-slate-600 -z-10"
               transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
             />
           )}

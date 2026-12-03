@@ -162,13 +162,13 @@ export default function RemitosPage() {
 
   return (
     <div className="space-y-6">
-      <div className="dashboard-surface rounded-xl p-4 sm:p-5 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
           <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-xs font-medium text-primary mb-2">
             <Sparkles className="h-3.5 w-3.5" />
             Logística de despacho
           </div>
-          <h1 className="text-3xl font-bold tracking-tight">Remitos</h1>
+          <h1 className="text-lg sm:text-xl font-semibold tracking-tight">Remitos</h1>
           <p className="text-muted-foreground text-sm mt-1">Gestión de despachos y entrega de mercadería a clientes</p>
         </div>
         <div className="flex items-center gap-2">

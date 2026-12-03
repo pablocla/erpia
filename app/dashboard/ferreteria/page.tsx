@@ -187,18 +187,18 @@ export default function FerreteriaPage() {
             </Button>
 
             {resultadoCorte && (
-              <div className="p-3.5 rounded-xl border bg-muted/40 space-y-2.5">
+              <div className="p-3.5 rounded-lg border bg-muted/40 space-y-2.5">
                 <div className="grid grid-cols-3 gap-2 text-center">
                   <div className="bg-background rounded-lg p-2 border">
-                    <p className="text-[10px] text-muted-foreground uppercase">Barras a Comprar</p>
+                    <p className="text-[10px] text-muted-foreground ">Barras a Comprar</p>
                     <p className="text-base font-bold text-primary">{resultadoCorte.barrasNecesarias}</p>
                   </div>
                   <div className="bg-background rounded-lg p-2 border">
-                    <p className="text-[10px] text-muted-foreground uppercase">Costo Total</p>
-                    <p className="text-base font-bold text-emerald-600">${resultadoCorte.costoTotal.toLocaleString("es-AR")}</p>
+                    <p className="text-[10px] text-muted-foreground ">Costo Total</p>
+                    <p className="text-base font-bold text-[var(--status-success)]">${resultadoCorte.costoTotal.toLocaleString("es-AR")}</p>
                   </div>
                   <div className="bg-background rounded-lg p-2 border">
-                    <p className="text-[10px] text-muted-foreground uppercase">Desperdicio</p>
+                    <p className="text-[10px] text-muted-foreground ">Desperdicio</p>
                     <p className="text-base font-bold text-amber-600">{resultadoCorte.desperdicioPorcentaje}% ({resultadoCorte.desperdicioMetros}m)</p>
                   </div>
                 </div>
@@ -334,10 +334,10 @@ export default function FerreteriaPage() {
 
             <div className="flex items-center justify-between pt-2 border-t font-semibold">
               <span>Total Cotización:</span>
-              <span className="text-base text-emerald-600 font-bold">${totalPresupuesto.toLocaleString("es-AR")}</span>
+              <span className="text-base text-[var(--status-success)] font-bold">${totalPresupuesto.toLocaleString("es-AR")}</span>
             </div>
 
-            <Button onClick={handleCrearPresupuesto} disabled={guardandoPresupuesto || items.length === 0} className="w-full bg-emerald-600 hover:bg-emerald-500 text-white">
+            <Button onClick={handleCrearPresupuesto} disabled={guardandoPresupuesto || items.length === 0} className="w-full bg-primary hover:bg-primary/90 text-white">
               {guardandoPresupuesto ? <Loader2 className="h-4 w-4 animate-spin mr-1.5" /> : <CheckCircle2 className="h-4 w-4 mr-1.5" />}
               Generar Presupuesto de Obra
             </Button>

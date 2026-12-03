@@ -192,8 +192,8 @@ export default function CierrePOSPage() {
       {/* ── Header ── */}
       <div className="flex items-center justify-between print:hidden">
         <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2">
-            <BarChart3 className="h-6 w-6 text-primary" />
+          <h1 className="text-lg sm:text-xl font-semibold tracking-tight flex items-center gap-2">
+            <BarChart3 className="h-6 w-6 text-muted-foreground" />
             Cierre de Caja — Informe Fiscal
           </h1>
           <p className="text-sm text-muted-foreground">
@@ -286,7 +286,7 @@ export default function CierrePOSPage() {
             <Card>
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm flex items-center gap-2">
-                  <Receipt className="h-4 w-4 text-primary" />
+                  <Receipt className="h-4 w-4 text-muted-foreground" />
                   Desglose de IVA
                 </CardTitle>
               </CardHeader>
@@ -325,7 +325,7 @@ export default function CierrePOSPage() {
             <Card>
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm flex items-center gap-2">
-                  <Wallet className="h-4 w-4 text-primary" />
+                  <Wallet className="h-4 w-4 text-muted-foreground" />
                   Medios de Pago
                 </CardTitle>
               </CardHeader>
@@ -362,7 +362,7 @@ export default function CierrePOSPage() {
             <Card>
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm flex items-center gap-2">
-                  <Package className="h-4 w-4 text-primary" />
+                  <Package className="h-4 w-4 text-muted-foreground" />
                   Top Productos
                 </CardTitle>
               </CardHeader>
@@ -388,7 +388,7 @@ export default function CierrePOSPage() {
             <Card>
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm flex items-center gap-2">
-                  <Clock className="h-4 w-4 text-primary" />
+                  <Clock className="h-4 w-4 text-muted-foreground" />
                   Ventas por Hora
                 </CardTitle>
               </CardHeader>
@@ -421,7 +421,7 @@ export default function CierrePOSPage() {
             <Card>
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm flex items-center gap-2">
-                  <TrendingUp className="h-4 w-4 text-primary" />
+                  <TrendingUp className="h-4 w-4 text-muted-foreground" />
                   Comprobantes por Tipo
                 </CardTitle>
               </CardHeader>

@@ -350,14 +350,14 @@ export default function ContadorMultiEmpresaPage() {
       </Card>
 
       {resumen && (
-        <Card className="mt-4 border-emerald-200 bg-emerald-50/30">
+        <Card className="mt-4 border-[var(--status-success-border)] bg-[var(--status-success-muted)]">
           <CardHeader>
             <CardTitle className="text-base">
               Resumen empresa #{String((resumen as { clienteEmpresaId?: number }).clienteEmpresaId)}
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <pre className="overflow-x-auto rounded-lg bg-slate-950 p-3 text-xs text-emerald-100">
+            <pre className="overflow-x-auto rounded-lg bg-background p-3 text-xs text-[var(--status-success)]">
               {JSON.stringify((resumen as { resumen?: unknown }).resumen ?? resumen, null, 2)}
             </pre>
           </CardContent>

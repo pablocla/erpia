@@ -15,7 +15,7 @@ export function PageToolbar({ children, actions, className }: PageToolbarProps) 
   return (
     <div
       className={cn(
-        "flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-lg border bg-card/50 px-3 py-3 sm:px-4",
+        "flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between py-1",
         className,
       )}
     >

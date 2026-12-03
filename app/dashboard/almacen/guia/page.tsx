@@ -52,7 +52,7 @@ export default function AlmacenGuiaPage() {
           <ArrowLeft className="h-3 w-3" />
           Panel Almacén
         </Link>
-        <h1 className="text-2xl font-semibold flex items-center gap-2">
+        <h1 className="text-lg sm:text-xl font-semibold tracking-tight flex items-center gap-2">
           <BookOpen className="h-6 w-6" />
           Guía Pack Almacén Rosario
         </h1>

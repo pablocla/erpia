@@ -85,7 +85,7 @@ export function QuickPINDialog({
           size="sm"
           className={triggerClassName ?? "h-8 gap-1.5 text-xs border-dashed"}
         >
-          <UserCheck className="h-3.5 w-3.5 text-emerald-600" />
+          <UserCheck className="h-3.5 w-3.5 text-[var(--status-success)]" />
           <span className="truncate max-w-[120px]">{currentCashierName}</span>
         </Button>
       </DialogTrigger>
@@ -93,7 +93,7 @@ export function QuickPINDialog({
       <DialogContent className="sm:max-w-[360px] p-5 text-center">
         <DialogHeader>
           <DialogTitle className="text-center flex items-center justify-center gap-2">
-            <KeyRound className="h-5 w-5 text-primary" />
+            <KeyRound className="h-5 w-5 text-muted-foreground" />
             Cambio Rápido de Cajero
           </DialogTitle>
           <DialogDescription className="text-center text-xs">

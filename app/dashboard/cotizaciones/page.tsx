@@ -91,7 +91,7 @@ export default function CotizacionesPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Cotizaciones</h1>
+          <h1 className="text-lg sm:text-xl font-semibold tracking-tight">Cotizaciones</h1>
           <p className="text-muted-foreground">
             Tipo de cambio automático — Dólar, Euro, Real
           </p>
@@ -121,7 +121,7 @@ export default function CotizacionesPage() {
               <div className="grid grid-cols-2 gap-2 mt-2">
                 <div>
                   <p className="text-xs text-muted-foreground">Compra</p>
-                  <p className="font-bold text-emerald-600">${Number(cot.compra).toFixed(2)}</p>
+                  <p className="font-bold text-[var(--status-success)]">${Number(cot.compra).toFixed(2)}</p>
                 </div>
                 <div>
                   <p className="text-xs text-muted-foreground">Venta</p>
@@ -179,7 +179,7 @@ export default function CotizacionesPage() {
                           <div className="flex items-center gap-1">
                             <Badge variant="outline" className="text-xs">{h.fuente}</Badge>
                             {change > 0 && <TrendingUp className="h-3 w-3 text-red-500" />}
-                            {change < 0 && <TrendingDown className="h-3 w-3 text-emerald-500" />}
+                            {change < 0 && <TrendingDown className="h-3 w-3 text-[var(--status-success)]" />}
                           </div>
                         </td>
                       </tr>

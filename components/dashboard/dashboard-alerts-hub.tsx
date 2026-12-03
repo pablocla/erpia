@@ -214,19 +214,19 @@ export function DashboardAlertsHub() {
       return alert.tone === "destructive" ? (
         <Clock className="h-4 w-4 text-destructive" />
       ) : (
-        <Sparkles className="h-4 w-4 text-primary" />
+        <Sparkles className="h-4 w-4 text-muted-foreground" />
       )
     }
     if (alert.id === "cajas") return <AlertTriangle className="h-4 w-4 text-amber-600" />
-    if (alert.id === "draft") return <FileEdit className="h-4 w-4 text-primary" />
-    return <Sparkles className="h-4 w-4 text-primary" />
+    if (alert.id === "draft") return <FileEdit className="h-4 w-4 text-muted-foreground" />
+    return <Sparkles className="h-4 w-4 text-muted-foreground" />
   }
 
   return (
     <div className="space-y-2" role="status">
       <div
         className={cn(
-          "flex flex-col gap-3 rounded-xl border px-4 py-3 sm:flex-row sm:items-center sm:justify-between",
+          "flex flex-col gap-3 rounded-lg border px-4 py-3 sm:flex-row sm:items-center sm:justify-between",
           toneClass[primary.tone],
         )}
       >

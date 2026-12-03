@@ -349,7 +349,7 @@ function PacienteCard({
                 <Button
                   size="sm"
                   variant="outline"
-                  className="h-7 text-xs gap-1 text-emerald-600 border-emerald-500/30 hover:bg-emerald-50 dark:hover:bg-emerald-950/30"
+                  className="h-7 text-xs gap-1 text-[var(--status-success)] border-[var(--status-success-border)] hover:bg-accent"
                   onClick={async () => {
                     const token = typeof window !== "undefined" ? localStorage.getItem("token") : null
                     const res = await fetch("/api/veterinaria/vacunas/recordatorios", {
@@ -386,7 +386,7 @@ function PacienteCard({
 
         {expandido && (
           <div className="mt-4 pt-4 border-t">
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">Historia Clínica</p>
+            <p className="text-xs font-semibold text-muted-foreground mb-2">Historia Clínica</p>
             {loadingConsultas ? (
               <p className="text-xs text-muted-foreground">Cargando...</p>
             ) : consultas.length === 0 ? (
@@ -462,7 +462,7 @@ export default function VeterinariaPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2">
+          <h1 className="text-lg sm:text-xl font-semibold tracking-tight flex items-center gap-2">
             <PawPrint className="h-6 w-6 text-teal-600" />
             Veterinaria
           </h1>
@@ -500,7 +500,7 @@ export default function VeterinariaPage() {
       {/* Lista */}
       {loading ? (
         <div className="grid gap-3 md:grid-cols-2">
-          {[1,2,3,4].map(i => <div key={i} className="h-28 rounded-xl bg-muted animate-pulse" />)}
+          {[1,2,3,4].map(i => <div key={i} className="h-28 rounded-lg bg-muted animate-pulse" />)}
         </div>
       ) : pacientes.length === 0 ? (
         <div className="text-center py-16 text-muted-foreground">

@@ -69,8 +69,8 @@ function estadoBadge(estado: string) {
   if (estado === "Vence hoy")
     return "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300"
   if (estado === "Saldado")
-    return "bg-slate-100 text-slate-600 border-slate-200"
-  return "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300"
+    return "bg-muted text-slate-600 border-slate-200"
+  return "bg-[var(--status-success-muted)] text-[var(--status-success)] border-[var(--status-success-border)]"
 }
 
 export default function PrestamosPage() {
@@ -292,7 +292,7 @@ function PrestamosPageInner() {
         {/* Header simple */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-2xl font-extrabold tracking-tight">Libreta de cobros</h1>
+            <h1 className="text-lg sm:text-xl font-semibold tracking-tight">Libreta de cobros</h1>
             <p className="text-sm text-muted-foreground">
               Quién te debe, cobrá lo que te dieron, avisá por WhatsApp.
             </p>
@@ -302,7 +302,7 @@ function PrestamosPageInner() {
               <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
             </Button>
             <Button
-              className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold"
+              className="bg-primary hover:bg-primary/90 text-white font-semibold"
               onClick={() => setModalNuevo(true)}
             >
               <Plus className="mr-1.5 h-4 w-4" /> Prestar
@@ -319,10 +319,10 @@ function PrestamosPageInner() {
               <p className="text-[11px] text-muted-foreground">{prestamos.length} deudores</p>
             </CardContent>
           </Card>
-          <Card className="border-emerald-500/30 bg-emerald-50/50 dark:bg-emerald-950/20">
+          <Card className="border-[var(--status-success-border)] bg-[var(--status-success-muted)]">
             <CardContent className="p-3">
               <p className="text-xs text-muted-foreground">Hoy cobré</p>
-              <p className="text-xl font-bold tabular-nums text-emerald-700 dark:text-emerald-400">
+              <p className="text-xl font-bold tabular-nums text-[var(--status-success)]">
                 {fmtArs(cobradoHoy)}
               </p>
               <p className="text-[11px] text-muted-foreground">
@@ -333,7 +333,7 @@ function PrestamosPageInner() {
         </div>
 
         {/* Tabs */}
-        <div className="flex rounded-xl border p-1 bg-muted/40 gap-1">
+        <div className="flex rounded-lg border p-1 bg-muted/40 gap-1">
           <button
             type="button"
             onClick={() => setTab("cartera")}
@@ -366,7 +366,7 @@ function PrestamosPageInner() {
         </div>
 
         {lastCobro && (
-          <Card className="border-emerald-500/40 bg-emerald-50/80 dark:bg-emerald-950/30">
+          <Card className="border-[var(--status-success-border)] bg-[var(--status-success-muted)]">
             <CardContent className="p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <p className="text-sm">
                 Último cobro: <strong>{fmtArs(lastCobro.monto)}</strong> a {lastCobro.cliente}
@@ -374,7 +374,7 @@ function PrestamosPageInner() {
                   ? ` · queda ${fmtArs(lastCobro.saldo)}`
                   : " · saldado"}
               </p>
-              <Button size="sm" className="bg-emerald-600 hover:bg-emerald-700 text-white" onClick={openWaRecibo}>
+              <Button size="sm" className="bg-primary hover:bg-primary/90 text-white" onClick={openWaRecibo}>
                 <MessageSquare className="h-4 w-4 mr-1" /> Enviar recibo WA
               </Button>
             </CardContent>
@@ -395,7 +395,7 @@ function PrestamosPageInner() {
                     : "Todavía no hay deudas. Tocá Prestar para anotar el primero."}
               </p>
               {!q && tab === "cartera" && (
-                <Button className="bg-emerald-600 hover:bg-emerald-700" onClick={() => setModalNuevo(true)}>
+                <Button className="bg-primary hover:bg-primary/90" onClick={() => setModalNuevo(true)}>
                   <Plus className="h-4 w-4 mr-1" /> Prestar
                 </Button>
               )}
@@ -431,13 +431,13 @@ function PrestamosPageInner() {
 
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                       <Button
-                        className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold col-span-2 sm:col-span-1"
+                        className="bg-primary hover:bg-primary/90 text-white font-bold col-span-2 sm:col-span-1"
                         onClick={() => openCobrar(p)}
                       >
                         <Wallet className="h-4 w-4 mr-1" /> Cobrar
                       </Button>
                       <Button variant="outline" onClick={() => openWaRecordatorio(p)}>
-                        <MessageSquare className="h-4 w-4 mr-1 text-emerald-600" /> WA
+                        <MessageSquare className="h-4 w-4 mr-1 text-[var(--status-success)]" /> WA
                       </Button>
                       <Button variant="outline" onClick={() => openHistorial(p)}>
                         <History className="h-4 w-4 mr-1" /> Historial

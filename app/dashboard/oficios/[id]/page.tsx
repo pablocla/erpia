@@ -162,11 +162,11 @@ export default function TrabajoFichaPage({ params }: { params: Promise<{ id: str
           <div>
             <div className="flex items-center gap-2">
               <span className="text-xs font-mono text-muted-foreground">#{trabajo.numero}</span>
-              <Badge variant="outline" className="text-xs uppercase">
+              <Badge variant="outline" className="text-xs ">
                 {trabajo.estado}
               </Badge>
             </div>
-            <h1 className="text-2xl font-bold tracking-tight mt-0.5">{trabajo.titulo}</h1>
+            <h1 className="text-lg sm:text-xl font-semibold tracking-tight mt-0.5">{trabajo.titulo}</h1>
           </div>
         </div>
 
@@ -188,7 +188,7 @@ export default function TrabajoFichaPage({ params }: { params: Promise<{ id: str
                 "_blank",
               )
             }}
-            className="gap-2 text-emerald-600 border-emerald-500/30 hover:bg-emerald-500/10"
+            className="gap-2 text-[var(--status-success)] border-[var(--status-success-border)] hover:bg-primary/90"
           >
             <Share2 className="h-4 w-4" />
             Enviar WhatsApp
@@ -221,7 +221,7 @@ export default function TrabajoFichaPage({ params }: { params: Promise<{ id: str
             <Button
               size="sm"
               onClick={() => cambiarEstado("CONFIRMADO")}
-              className="bg-emerald-600 hover:bg-emerald-700 text-white"
+              className="bg-primary hover:bg-primary/90 text-white"
             >
               Marcar Señado (Manual)
             </Button>
@@ -241,7 +241,7 @@ export default function TrabajoFichaPage({ params }: { params: Promise<{ id: str
             <Button
               size="sm"
               onClick={() => cambiarEstado("FINALIZADO")}
-              className="bg-emerald-600 hover:bg-emerald-700 text-white"
+              className="bg-primary hover:bg-primary/90 text-white"
             >
               Finalizar Trabajo
             </Button>
@@ -268,7 +268,7 @@ export default function TrabajoFichaPage({ params }: { params: Promise<{ id: str
             <CardContent className="p-4 pt-0 space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2 text-sm">
-                  <MapPin className="h-4 w-4 text-emerald-600 shrink-0" />
+                  <MapPin className="h-4 w-4 text-[var(--status-success)] shrink-0" />
                   <span>{trabajo.direccion || "Sin dirección especificada"}</span>
                 </div>
                 {trabajo.direccion && (
@@ -393,7 +393,7 @@ export default function TrabajoFichaPage({ params }: { params: Promise<{ id: str
         {/* Columna 3: Finanzas, Cliente y Calificación */}
         <div className="space-y-6">
           {/* Balance Financiero */}
-          <Card className="border-l-4 border-l-emerald-500">
+          <Card className="">
             <CardHeader className="p-4 pb-2">
               <CardTitle className="text-sm font-semibold">Estado Financiero</CardTitle>
             </CardHeader>
@@ -405,13 +405,13 @@ export default function TrabajoFichaPage({ params }: { params: Promise<{ id: str
                 </div>
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Seña ({trabajo.porcentajeSena}%):</span>
-                  <Badge variant="outline" className={trabajo.senaPagada ? "bg-emerald-500/10 text-emerald-600" : ""}>
+                  <Badge variant="outline" className={trabajo.senaPagada ? "bg-[var(--status-success-muted)] text-[var(--status-success)]" : ""}>
                     {trabajo.senaPagada ? "Cobrada" : "Pendiente"}
                   </Badge>
                 </div>
                 <div className="flex justify-between border-t pt-1.5">
                   <span className="text-muted-foreground">Saldo Final:</span>
-                  <Badge variant="outline" className={trabajo.saldoPagado ? "bg-emerald-500/10 text-emerald-600" : ""}>
+                  <Badge variant="outline" className={trabajo.saldoPagado ? "bg-[var(--status-success-muted)] text-[var(--status-success)]" : ""}>
                     {trabajo.saldoPagado ? "Cobrado" : "A cobrar al terminar"}
                   </Badge>
                 </div>

@@ -128,8 +128,8 @@ export default function OnboardingPage() {
       {/* Header */}
       <div className="text-center space-y-2">
         <div className="flex items-center justify-center gap-2 mb-4">
-          <Sparkles className="h-6 w-6 text-primary" />
-          <h1 className="text-2xl font-bold">Configuración Inteligente</h1>
+          <Sparkles className="h-6 w-6 text-muted-foreground" />
+          <h1 className="text-lg sm:text-xl font-semibold tracking-tight">Configuración Inteligente</h1>
         </div>
         <p className="text-muted-foreground">
           Respondé {PASOS.length - 1} preguntas y tu sistema se configura solo en menos de 10 minutos.
@@ -185,7 +185,7 @@ export default function OnboardingPage() {
               ].map((p) => (
                 <button
                   key={p.value}
-                  className={`w-full p-4 border-2 rounded-xl text-left hover:border-primary transition-all flex items-center gap-4 ${
+                  className={`w-full p-4 border-2 rounded-lg text-left hover:border-primary transition-all flex items-center gap-4 ${
                     perfilImplementacion === p.value ? "border-primary bg-primary/5" : "border-muted"
                   }`}
                   onClick={() => {
@@ -209,7 +209,7 @@ export default function OnboardingPage() {
               {RUBROS.map(r => (
                 <button
                   key={r.value}
-                  className={`p-4 border-2 rounded-xl text-center hover:border-primary transition-all ${
+                  className={`p-4 border-2 rounded-lg text-center hover:border-primary transition-all ${
                     respuestas.rubro === r.value ? "border-primary bg-primary/5" : "border-muted"
                   }`}
                   onClick={() => {
@@ -234,7 +234,7 @@ export default function OnboardingPage() {
               ].map(t => (
                 <button
                   key={t.value}
-                  className={`w-full p-4 border-2 rounded-xl text-left hover:border-primary transition-all flex items-center gap-4 ${
+                  className={`w-full p-4 border-2 rounded-lg text-left hover:border-primary transition-all flex items-center gap-4 ${
                     respuestas.tamano === t.value ? "border-primary bg-primary/5" : "border-muted"
                   }`}
                   onClick={() => {
@@ -265,7 +265,7 @@ export default function OnboardingPage() {
                 ].map(c => (
                   <label
                     key={c.key}
-                    className={`flex items-center gap-4 p-4 border-2 rounded-xl cursor-pointer hover:border-primary/50 transition-all ${
+                    className={`flex items-center gap-4 p-4 border-2 rounded-lg cursor-pointer hover:border-primary/50 transition-all ${
                       respuestas[c.key as keyof RespuestasOnboarding] ? "border-primary bg-primary/5" : "border-muted"
                     }`}
                   >
@@ -301,7 +301,7 @@ export default function OnboardingPage() {
             <div className="space-y-4">
               <div className="grid gap-4">
                 <button
-                  className={`p-5 border-2 rounded-xl text-left hover:border-primary transition-all ${
+                  className={`p-5 border-2 rounded-lg text-left hover:border-primary transition-all ${
                     respuestas.condicionAfip === "responsable_inscripto" ? "border-primary bg-primary/5" : "border-muted"
                   }`}
                   onClick={() => {
@@ -315,7 +315,7 @@ export default function OnboardingPage() {
                   </p>
                 </button>
                 <button
-                  className={`p-5 border-2 rounded-xl text-left hover:border-primary transition-all ${
+                  className={`p-5 border-2 rounded-lg text-left hover:border-primary transition-all ${
                     respuestas.condicionAfip === "monotributista" ? "border-primary bg-primary/5" : "border-muted"
                   }`}
                   onClick={() => {
@@ -335,7 +335,7 @@ export default function OnboardingPage() {
           {/* Procesando */}
           {procesando && (
             <div className="flex flex-col items-center py-12 gap-4">
-              <Loader2 className="h-10 w-10 text-primary animate-spin" />
+              <Loader2 className="h-10 w-10 text-muted-foreground animate-spin" />
               <div className="text-center">
                 <p className="font-semibold">Configurando tu sistema...</p>
                 <p className="text-sm text-muted-foreground mt-1">Activando módulos, TES y plan de cuentas</p>
@@ -346,7 +346,7 @@ export default function OnboardingPage() {
           {/* Resultado */}
           {paso === "resultado" && configuracion && (
             <div className="space-y-6">
-              <div className={`p-4 border rounded-xl ${aplicado ? "bg-green-50 border-green-200 dark:bg-green-950/20 dark:border-green-800" : aplicandoError ? "bg-red-50 border-red-200" : "bg-blue-50 border-blue-200"}`}>
+              <div className={`p-4 border rounded-lg ${aplicado ? "bg-green-50 border-green-200 dark:bg-green-950/20 dark:border-green-800" : aplicandoError ? "bg-red-50 border-red-200" : "bg-blue-50 border-blue-200"}`}>
                 <div className="flex items-start gap-3">
                   <CheckCircle2 className={`h-5 w-5 mt-0.5 shrink-0 ${aplicado ? "text-green-600" : "text-blue-600"}`} />
                   <div>
@@ -367,7 +367,7 @@ export default function OnboardingPage() {
 
               <div>
                 <p className="font-semibold mb-2 flex items-center gap-2">
-                  <Zap className="h-4 w-4 text-primary" />
+                  <Zap className="h-4 w-4 text-muted-foreground" />
                   Módulos activados ({configuracion.modulosActivos.length})
                 </p>
                 <div className="flex flex-wrap gap-2">

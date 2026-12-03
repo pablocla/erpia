@@ -198,8 +198,8 @@ export default function DistribucionPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2">
-            <Route className="h-6 w-6 text-emerald-500" />
+          <h1 className="text-lg sm:text-xl font-semibold tracking-tight flex items-center gap-2">
+            <Route className="h-6 w-6 text-[var(--status-success)]" />
             Distribucion
           </h1>
           <p className="text-muted-foreground text-sm">Hojas de ruta, vehiculos y choferes</p>
@@ -217,8 +217,6 @@ export default function DistribucionPage() {
         </TabsList>
 
         <TabsContent value="hojas" className="space-y-4">
-          <Card>
-            <CardContent className="pt-4">
               <DataTable<HojaRuta>
                 data={hojas}
                 columns={[
@@ -238,8 +236,6 @@ export default function DistribucionPage() {
                 emptyIcon={<EmptyStateIllustration type="generico" compact title="Sin hojas de ruta" />}
                 compact
               />
-            </CardContent>
-          </Card>
         </TabsContent>
 
         <TabsContent value="vehiculos" className="space-y-4">
@@ -248,8 +244,6 @@ export default function DistribucionPage() {
               <Plus className="h-4 w-4" /> Agregar Vehiculo
             </Button>
           </div>
-          <Card>
-            <CardContent className="pt-4">
               <DataTable<Vehiculo>
                 data={vehiculos}
                 columns={[
@@ -265,8 +259,6 @@ export default function DistribucionPage() {
                 emptyMessage="Sin vehiculos"
                 compact
               />
-            </CardContent>
-          </Card>
         </TabsContent>
 
         <TabsContent value="choferes" className="space-y-4">
@@ -275,8 +267,6 @@ export default function DistribucionPage() {
               <Plus className="h-4 w-4" /> Agregar Chofer
             </Button>
           </div>
-          <Card>
-            <CardContent className="pt-4">
               <DataTable<Chofer>
                 data={choferes}
                 columns={[
@@ -292,8 +282,6 @@ export default function DistribucionPage() {
                 emptyMessage="Sin choferes"
                 compact
               />
-            </CardContent>
-          </Card>
         </TabsContent>
       </Tabs>
 

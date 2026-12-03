@@ -182,7 +182,7 @@ export default function OnboardingRetailPage() {
 
   return (
     <div className="min-h-screen bg-linear-to-b from-background to-muted/30 flex items-center justify-center p-4">
-      <Card className="w-full max-w-2xl border-primary/20 shadow-2xl relative overflow-hidden">
+      <Card className="w-full max-w-2xl border-primary/20 relative overflow-hidden">
         {/* Decorative background glow */}
         <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute bottom-0 left-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl pointer-events-none" />
@@ -227,9 +227,9 @@ export default function OnboardingRetailPage() {
                     <button
                       key={key}
                       onClick={() => setRubro(key as Rubro)}
-                      className={`p-4 rounded-xl border text-left transition-all flex gap-3 items-start ${
+                      className={`p-4 rounded-lg border text-left transition-all flex gap-3 items-start ${
                         isSelected
-                          ? "border-primary bg-primary/5 ring-2 ring-primary/20 shadow-md"
+                          ? "border-primary bg-primary/5 ring-2 ring-primary/20"
                           : "border-muted hover:border-primary/50 hover:bg-muted/50"
                       }`}
                     >
@@ -380,9 +380,9 @@ export default function OnboardingRetailPage() {
                     <button
                       key={m.key}
                       onClick={() => setModoLite(m.key as ModoLite)}
-                      className={`p-4 rounded-xl border text-left transition-all flex gap-3 items-center ${
+                      className={`p-4 rounded-lg border text-left transition-all flex gap-3 items-center ${
                         isSelected
-                          ? "border-primary bg-primary/5 ring-2 ring-primary/20 shadow-md"
+                          ? "border-primary bg-primary/5 ring-2 ring-primary/20"
                           : "border-muted hover:border-primary/50 hover:bg-muted/50"
                       }`}
                     >

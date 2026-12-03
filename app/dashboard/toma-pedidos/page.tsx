@@ -175,7 +175,7 @@ export default function TomaPedidosPage() {
   }, {})
 
   return (
-    <div className="flex h-[calc(100vh-80px)] gap-0 overflow-hidden rounded-xl border border-border bg-background">
+    <div className="flex h-[calc(100vh-80px)] gap-0 overflow-hidden rounded-lg border border-border bg-background">
       {/* ── Panel izquierdo: menú ── */}
       <div className="flex-1 flex flex-col border-r min-w-0">
         {/* Header */}
@@ -199,7 +199,7 @@ export default function TomaPedidosPage() {
         <div className="flex-1 overflow-y-auto p-4 space-y-6">
           {Object.entries(porCategoria).map(([cat, items]) => (
             <div key={cat}>
-              <h2 className="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-2">
+              <h2 className="text-xs font-semibold text-muted-foreground mb-2">
                 {cat}
               </h2>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -210,7 +210,7 @@ export default function TomaPedidosPage() {
                       key={p.id}
                       onClick={() => agregarItem(p)}
                       className={cn(
-                        "text-left rounded-xl border p-3 transition-all hover:border-primary hover:bg-primary/5 active:scale-[0.97]",
+                        "text-left rounded-lg border p-3 transition-all hover:border-primary hover:bg-primary/5 active:scale-[0.97]",
                         enCarrito ? "border-primary bg-primary/5" : "border-border bg-card"
                       )}
                     >
@@ -257,7 +257,7 @@ export default function TomaPedidosPage() {
                 key={m.id}
                 onClick={() => setMesaSeleccionada(m)}
                 className={cn(
-                  "w-12 h-12 rounded-xl border-2 text-sm font-bold transition-all",
+                  "w-12 h-12 rounded-lg border-2 text-sm font-bold transition-all",
                   mesaSeleccionada?.id === m.id
                     ? "border-primary bg-primary text-primary-foreground"
                     : m.estado === "ocupada"
@@ -294,7 +294,7 @@ export default function TomaPedidosPage() {
           )}
 
           {carrito.map((item) => (
-            <div key={item.productoId} className="bg-background rounded-xl border p-3 space-y-2">
+            <div key={item.productoId} className="bg-background rounded-lg border p-3 space-y-2">
               <div className="flex items-start gap-2">
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-semibold leading-tight">{item.nombre}</p>
@@ -358,7 +358,7 @@ export default function TomaPedidosPage() {
             <p className={cn(
               "text-xs text-center rounded-lg px-3 py-2 font-medium",
               mensaje.tipo === "ok"
-                ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400"
+                ? "bg-[var(--status-success-muted)] text-[var(--status-success)]"
                 : "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400"
             )}>
               {mensaje.texto}

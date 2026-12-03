@@ -91,7 +91,7 @@ export default function CobranzaAsAServicePage() {
         <Card>
           <CardHeader className="pb-2">
             <CardDescription>Recuperado {data?.periodo}</CardDescription>
-            <CardTitle className="text-xl text-emerald-700">
+            <CardTitle className="text-xl text-[var(--status-success)]">
               {fmt(data?.recuperadoMes ?? 0)}
             </CardTitle>
           </CardHeader>
@@ -136,7 +136,7 @@ export default function CobranzaAsAServicePage() {
               className="w-28"
             />
           </div>
-          <Button disabled={busy} className="bg-emerald-600 hover:bg-emerald-500" onClick={() => void activar()}>
+          <Button disabled={busy} className="bg-primary hover:bg-primary/90" onClick={() => void activar()}>
             {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             Activar servicio
           </Button>

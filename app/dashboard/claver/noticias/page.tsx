@@ -13,7 +13,7 @@ export default function NoticiasPage() {
       <div className="flex flex-col space-y-2 md:flex-row md:items-center md:justify-between md:space-y-0">
         <div>
           <h2 className="text-3xl font-bold tracking-tight flex items-center gap-2">
-            <Globe className="h-8 w-8 text-primary" />
+            <Globe className="h-8 w-8 text-muted-foreground" />
             Claver News & Markets
           </h2>
           <p className="text-muted-foreground mt-1 text-lg">

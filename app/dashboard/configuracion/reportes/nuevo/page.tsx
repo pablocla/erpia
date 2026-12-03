@@ -49,9 +49,9 @@ export default function NuevaPlantillaPage() {
 
   return (
     <div className="space-y-5">
-      <div className="dashboard-surface rounded-xl p-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Nueva plantilla de reporte</h1>
+          <h1 className="text-lg sm:text-xl font-semibold tracking-tight">Nueva plantilla de reporte</h1>
           <p className="text-sm text-muted-foreground mt-1">
             Creá un layout que pueda editarse o reutilizarse. Usá motor "html" para vista rápida o "jasper" para diseños avanzados.
           </p>

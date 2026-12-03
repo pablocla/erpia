@@ -29,7 +29,7 @@ export default function OperacionesPage() {
       <div className="flex flex-col items-center justify-center min-h-[50vh] gap-4 text-center">
         <Shield className="h-12 w-12 text-muted-foreground" />
         <div>
-          <h1 className="text-2xl font-bold">Acceso restringido</h1>
+          <h1 className="text-lg sm:text-xl font-semibold tracking-tight">Acceso restringido</h1>
           <p className="text-muted-foreground mt-1 max-w-md">
             El centro de operaciones está disponible para dueños, gerentes y administradores.
           </p>

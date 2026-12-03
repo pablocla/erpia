@@ -35,7 +35,7 @@ export function MobileQuickDock() {
             key={item.href}
             href={item.href}
             className={cn(
-              "flex flex-col items-center gap-1 min-w-[56px] py-1 px-2 rounded-xl transition-all touch-target text-xs font-medium",
+              "flex flex-col items-center gap-1 min-w-[56px] py-1 px-2 rounded-lg transition-all touch-target text-xs font-medium",
               isActive
                 ? "text-primary bg-primary/10 font-semibold"
                 : "text-muted-foreground hover:text-foreground hover:bg-muted/40"
@@ -49,7 +49,7 @@ export function MobileQuickDock() {
 
       <button
         onClick={() => toggleCommandPalette()}
-        className="flex flex-col items-center gap-1 min-w-[56px] py-1 px-2 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-all touch-target text-xs font-medium"
+        className="flex flex-col items-center gap-1 min-w-[56px] py-1 px-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-all touch-target text-xs font-medium"
       >
         <Search className="h-5 w-5 shrink-0" />
         <span className="text-[10px] leading-none">Buscar</span>

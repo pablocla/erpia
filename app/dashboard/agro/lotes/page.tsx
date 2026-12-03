@@ -95,7 +95,7 @@ export default function LotesPage() {
         description="Gestión y monitoreo georreferenciado de lotes de cultivo y parcelas productivas."
         badge={
           <span className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-xs font-medium text-primary">
-            <Wheat className="h-3.5 w-3.5 text-primary/80" />
+            <Wheat className="h-3.5 w-3.5 text-muted-foreground/80" />
             {(lotes ?? []).length} lotes · {NUM(totalHa)} ha totales
           </span>
         }
@@ -137,7 +137,7 @@ export default function LotesPage() {
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {lotes?.map(l => (
-            <Card key={l.id} className="hover:shadow-md transition-shadow backdrop-blur-sm bg-card/60 border-muted/40">
+            <Card key={l.id} className=" transition-shadow backdrop-blur-sm bg-card/60 border-muted/40">
               <CardHeader className="pb-2">
                 <div className="flex items-start justify-between gap-4">
                   <CardTitle className="text-base font-semibold">{l.nombre}</CardTitle>

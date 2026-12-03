@@ -496,7 +496,7 @@ export default function VentasPage() {
       />
       {/* Banner de Contingencia CAEA ante caídas de AFIP */}
       {afipStatus && (afipStatus.comprobantesSinCae > 0 || afipStatus.semaforo !== "ok" || !afipStatus.certificadosConfigurados) && (
-        <div className="flex items-center justify-between p-3.5 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-950 dark:text-amber-200 shadow-sm mb-4">
+        <div className="flex items-center justify-between p-3.5 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-950 dark:text-amber-200 mb-4">
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-lg bg-amber-500/20 text-amber-600 dark:text-amber-400 shrink-0">
               <Shield className="h-5 w-5" />
@@ -647,7 +647,7 @@ export default function VentasPage() {
             <Card className="border-primary/20 bg-primary/5">
               <CardContent className="pt-4 space-y-2">
                 <div className="flex items-center gap-2">
-                  <Tags className="h-4 w-4 text-primary" />
+                  <Tags className="h-4 w-4 text-muted-foreground" />
                   <span className="text-sm font-semibold text-primary">TES aplicado automáticamente</span>
                 </div>
                 <div className="space-y-1 text-sm">
@@ -844,7 +844,7 @@ export default function VentasPage() {
       {items.length > 0 && clienteSeleccionado && (
         <div className="lg:hidden fixed inset-x-3 z-40 bottom-[calc(4.5rem+env(safe-area-inset-bottom))]">
           <Button
-            className="w-full shadow-lg h-12 text-base"
+            className="w-full h-12 text-base"
             onClick={emitirFactura}
             disabled={loading}
           >
@@ -930,7 +930,7 @@ export default function VentasPage() {
               { key: "Del",     desc: "Enfocar campo para editar" },
             ].map(({ key, desc }) => (
               <div key={key} className="flex items-center justify-between gap-4">
-                <kbd className="inline-flex h-6 min-w-[2.5rem] items-center justify-center rounded border bg-muted px-2 font-mono text-xs font-semibold text-foreground shadow-sm">
+                <kbd className="inline-flex h-6 min-w-[2.5rem] items-center justify-center rounded border bg-muted px-2 font-mono text-xs font-semibold text-foreground">
                   {key}
                 </kbd>
                 <span className="flex-1 text-muted-foreground text-xs">{desc}</span>

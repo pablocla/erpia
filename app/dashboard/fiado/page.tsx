@@ -421,7 +421,7 @@ export default function LibretaFiadoPage() {
         <CardContent>
           {deudores.length === 0 ? (
             <div className="text-center py-12 space-y-4 max-w-sm mx-auto">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-lg bg-[var(--status-success-muted)] text-[var(--status-success)] border border-[var(--status-success-border)]">
                 <BookPlus className="h-6 w-6" />
               </div>
               <div>
@@ -433,7 +433,7 @@ export default function LibretaFiadoPage() {
               <Button
                 size="lg"
                 onClick={() => void abrirAnotarLibre()}
-                className="w-full bg-emerald-600 hover:bg-emerald-500 font-semibold text-white shadow-sm"
+                className="w-full bg-primary hover:bg-primary/90 font-semibold text-white"
               >
                 <Plus className="h-4 w-4 mr-2" />
                 Anotar fiado
@@ -467,12 +467,12 @@ export default function LibretaFiadoPage() {
                       d.limiteCredito > 0 ? d.deuda / d.limiteCredito : d.deuda > 0 ? 1 : 0
                     const semaforo =
                       d.deuda <= 0
-                        ? "bg-emerald-500"
+                        ? "bg-[var(--status-success)]"
                         : ratio >= 0.85
                           ? "bg-red-500"
                           : ratio >= 0.5
                             ? "bg-amber-500"
-                            : "bg-emerald-500"
+                            : "bg-[var(--status-success)]"
                     return (
                     <tr key={d.id} className="border-b last:border-0">
                       <td className="py-3 pr-4 font-medium">
@@ -517,7 +517,7 @@ export default function LibretaFiadoPage() {
                               )}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center justify-center min-h-10 px-2.5 rounded-md text-xs font-medium border border-emerald-500/30 text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/20"
+                              className="inline-flex items-center justify-center min-h-10 px-2.5 rounded-md text-xs font-medium border border-[var(--status-success-border)] text-[var(--status-success)] hover:bg-accent"
                               title="Enviar recordatorio por WhatsApp"
                             >
                               <MessageSquare className="h-4 w-4" />

@@ -109,7 +109,7 @@ export function PosPendientesPanel({
                   </p>
                   <p className="text-[9px] text-muted-foreground">{fmtHora(v.createdAt)}</p>
                 </div>
-                <RotateCcw className="h-3 w-3 shrink-0 text-primary" />
+                <RotateCcw className="h-3 w-3 shrink-0 text-muted-foreground" />
               </button>
             ))}
           </div>

@@ -1700,7 +1700,7 @@ export default function POSPage() {
       />
       {cajaOk === false && cajaMotivo === "cerrada" && (
         <div className="absolute inset-0 z-[100] flex items-center justify-center bg-background/85 backdrop-blur-md p-4">
-          <div className="p-6 sm:p-8 max-w-md w-full bg-card border rounded-2xl shadow-2xl space-y-5 text-left">
+          <div className="p-6 sm:p-8 max-w-md w-full bg-card border rounded-lg space-y-5 text-left">
             <div className="text-center space-y-1.5">
               <div className="h-14 w-14 bg-primary/10 text-primary rounded-full flex items-center justify-center mx-auto mb-2">
                 <Unlock className="h-7 w-7" />
@@ -1775,7 +1775,7 @@ export default function POSPage() {
 
             <Button
               size="lg"
-              className="w-full h-12 text-sm font-bold shadow-lg shadow-primary/20"
+              className="w-full h-12 text-sm font-bold"
               onClick={abrirCajaInSitu}
               disabled={abrirCajaLoading || (cajaTiposPos.length > 0 && !abrirCajaTipoId)}
             >
@@ -2117,11 +2117,11 @@ export default function POSPage() {
             <div className={`grid gap-2 p-3 ${posLayout.productos.scrollPaddingClass} ${posLayout.productos.gridClass}`}>
               {cargandoProductos ? (
                 Array.from({ length: 12 }).map((_, i) => (
-                  <div key={i} className="h-20 rounded-xl bg-muted animate-pulse" />
+                  <div key={i} className="h-20 rounded-lg bg-muted animate-pulse" />
                 ))
               ) : productosFiltrados.length === 0 ? (
                 <div className="col-span-full text-center py-12 text-muted-foreground space-y-3">
-                  <ScanLine className="h-10 w-10 mx-auto opacity-40 text-primary" />
+                  <ScanLine className="h-10 w-10 mx-auto opacity-40 text-muted-foreground" />
                   <p className="text-sm font-medium">Sin productos{busqueda ? ` para "${busqueda}"` : ""}</p>
                   <div className="flex items-center justify-center gap-2 pt-1">
                     <Link href="/dashboard/productos">
@@ -2139,7 +2139,7 @@ export default function POSPage() {
                     onClick={() => clicProducto(p)}
                     disabled={p.stock <= 0 && !p.esPlato}
                     className={`
-                      flex flex-col items-center justify-center rounded-xl border-2 transition-all
+                      flex flex-col items-center justify-center rounded-lg border-2 transition-all
                       text-center p-2 gap-1 select-none
                       ${posLayout.productos.cardMinHeightClass}
                       touch-manipulation active:scale-[0.97]
@@ -2386,7 +2386,7 @@ export default function POSPage() {
                   </Button>
                 )}
               <Button
-                className="w-full h-14 text-lg font-extrabold tracking-wide shadow-lg shadow-primary/20 touch-target"
+                className="w-full h-14 text-lg font-extrabold tracking-wide touch-target"
                 disabled={carrito.length === 0 || !cajaOk || afipBloqueaFiscal}
                 onClick={() => abrirCobro()}
               >
@@ -2405,14 +2405,14 @@ export default function POSPage() {
 
         {/* Barra inferior móvil / tablet */}
         {modo !== "kiosko" && posLayout.carrito.showBottomBar && (
-          <div className="fixed inset-x-0 bottom-0 z-50 border-t bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/90 px-2 py-1.5 pb-[max(0.35rem,env(safe-area-inset-bottom))] shadow-[0_-6px_24px_rgba(0,0,0,0.08)]">
+          <div className="fixed inset-x-0 bottom-0 z-50 border-t bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/90 px-2 py-1.5 pb-[max(0.35rem,env(safe-area-inset-bottom))]">
             <div className="flex items-center gap-1.5 max-w-lg mx-auto">
               <button
                 type="button"
                 onClick={() => setCartSheetOpen(true)}
-                className="flex items-center gap-2 min-h-[44px] px-2.5 rounded-xl border bg-card flex-1 touch-manipulation active:scale-[0.98]"
+                className="flex items-center gap-2 min-h-[44px] px-2.5 rounded-lg border bg-card flex-1 touch-manipulation active:scale-[0.98]"
               >
-                <ShoppingCart className="h-4 w-4 text-primary shrink-0" />
+                <ShoppingCart className="h-4 w-4 text-muted-foreground shrink-0" />
                 <div className="text-left min-w-0">
                   <p className="text-[10px] text-muted-foreground leading-none">
                     {carrito.length === 0 ? "Carrito" : `${carrito.reduce((s, i) => s + i.cantidad, 0)} ítems`}
@@ -2583,7 +2583,7 @@ export default function POSPage() {
                 )}
 
                 {promosHoy.length > 0 && (
-                  <Alert className="py-2 border-emerald-500/40 bg-emerald-500/10">
+                  <Alert className="py-2 border-[var(--status-success-border)] bg-[var(--status-success-muted)]">
                     <AlertDescription className="text-xs space-y-1">
                       {promosHoy.map((pr) => (
                         <p key={pr.id}>
@@ -2737,7 +2737,7 @@ export default function POSPage() {
                           onBlur={() => void validarVale(idx, pago.numeroVale ?? "")}
                         />
                         {valeInfo[idx] && (
-                          <span className="text-[10px] text-emerald-600 shrink-0">
+                          <span className="text-[10px] text-[var(--status-success)] shrink-0">
                             ${valeInfo[idx].saldo.toLocaleString("es-AR")}
                           </span>
                         )}
@@ -2823,7 +2823,7 @@ export default function POSPage() {
               <button
                 key={mesa.id}
                 onClick={() => cargarDesdemesa(mesa)}
-                className={`border-2 rounded-xl p-3 text-center transition-all hover:shadow-md ${
+                className={`border-2 rounded-lg p-3 text-center transition-all ${
                   mesa.estado === "ocupada"
                     ? "border-blue-300 bg-blue-50 dark:bg-blue-950/30"
                     : "border-green-300 bg-green-50 dark:bg-green-950/30"

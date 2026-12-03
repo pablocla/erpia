@@ -103,8 +103,8 @@ export default function PresentacionAFIPPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Receipt className="h-6 w-6 text-red-500" />
-          <div><h1 className="text-2xl font-bold">Presentación AFIP</h1><p className="text-sm text-muted-foreground">IVA mensual, DDJJ y exportaciones SIAP — últimos 6 períodos</p></div>
+          <Receipt className="h-6 w-6 text-muted-foreground" />
+          <div><h1 className="text-lg sm:text-xl font-semibold tracking-tight">Presentación AFIP</h1><p className="text-sm text-muted-foreground">IVA mensual, DDJJ y exportaciones SIAP — últimos 6 períodos</p></div>
         </div>
         <Button variant="outline" size="sm" className="gap-2" onClick={cargarPeriodos} disabled={loading}>
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />Actualizar
@@ -116,7 +116,7 @@ export default function PresentacionAFIPPage() {
       ) : (
         <div className="grid gap-4">
           {periodos.map(p => (
-            <Card key={`${p.mes}-${p.anio}`} className="dashboard-surface">
+            <Card key={`${p.mes}-${p.anio}`} >
               <CardContent className="p-4">
                 <div className="flex items-center justify-between">
                   <div>
@@ -163,7 +163,7 @@ export default function PresentacionAFIPPage() {
                     <div><p className="text-xs text-muted-foreground">IVA Crédito (Compras)</p><p className="font-bold text-green-600">{fmt(p.ivaCompras)}</p></div>
                     <div>
                       <p className="text-xs text-muted-foreground">Posición fiscal</p>
-                      <p className={`font-bold ${p.saldo > 0 ? "text-red-600" : "text-emerald-600"}`}>{p.saldo > 0 ? "" : "+"}{fmt(Math.abs(p.saldo))}</p>
+                      <p className={`font-bold ${p.saldo > 0 ? "text-red-600" : "text-[var(--status-success)]"}`}>{p.saldo > 0 ? "" : "+"}{fmt(Math.abs(p.saldo))}</p>
                       <p className="text-[10px] text-muted-foreground">{p.saldo > 0 ? "A pagar" : "A favor"}</p>
                     </div>
                   </div>

@@ -86,8 +86,8 @@ export default function InflacionPage() {
     <div className="flex flex-col gap-6 p-4 md:p-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2">
-            <TrendingDown className="h-7 w-7 text-primary" />
+          <h1 className="text-lg sm:text-xl font-semibold tracking-tight flex items-center gap-2">
+            <TrendingDown className="h-7 w-7 text-muted-foreground" />
             Ajuste por Inflación — RT6 / NIC29
           </h1>
           <p className="text-sm text-muted-foreground">Re-expresión de estados contables por inflación con RECPAM</p>

@@ -26,6 +26,15 @@ export interface PresupuestoObraInput {
   items: ItemPresupuestoObra[]
 }
 
+/** Recurso (cliente/producto) inexistente o de otra empresa. Las rutas lo mapean a 404. */
+export class RecursoNoEncontradoError extends Error {
+  readonly status = 404
+  constructor(message: string) {
+    super(message)
+    this.name = "RecursoNoEncontradoError"
+  }
+}
+
 export class FerreteriaService {
   /**
    * Calcula cortes de barras/perfiles con cálculo de merma y desperdicio
@@ -91,6 +100,30 @@ export class FerreteriaService {
   private otService = new OTService()
 
   async crearPresupuestoObra(empresaId: number, input: PresupuestoObraInput) {
+    // P0 multi-tenant: cliente y productos deben pertenecer a la empresa; si no, no se crea nada.
+    const cliente = await prisma.cliente.findFirst({
+      where: { id: input.clienteId, empresaId },
+      select: { id: true },
+    })
+    if (!cliente) throw new RecursoNoEncontradoError("Cliente no encontrado")
+
+    const productoIds = [
+      ...new Set(
+        input.items
+          .map((it) => it.productoId)
+          .filter((id): id is number => typeof id === "number"),
+      ),
+    ]
+    if (productoIds.length > 0) {
+      const propios = await prisma.producto.findMany({
+        where: { id: { in: productoIds }, empresaId },
+        select: { id: true },
+      })
+      if (propios.length !== productoIds.length) {
+        throw new RecursoNoEncontradoError("Producto no encontrado")
+      }
+    }
+
     const subtotal = input.items.reduce((acc, it) => {
       const desc = it.descuentoPorcentaje ? (1 - it.descuentoPorcentaje / 100) : 1
       return acc + (it.cantidad * it.precioUnitario * desc)

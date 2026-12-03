@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getAuthContext } from "@/lib/auth/empresa-guard"
-import { FerreteriaService, type PresupuestoObraInput } from "@/lib/ferreteria/ferreteria-service"
+import { FerreteriaService, RecursoNoEncontradoError, type PresupuestoObraInput } from "@/lib/ferreteria/ferreteria-service"
 
 const ferreteriaService = new FerreteriaService()
 
@@ -34,6 +34,9 @@ export async function POST(request: NextRequest) {
     const presupuesto = await ferreteriaService.crearPresupuestoObra(auth.auth.empresaId, input)
     return NextResponse.json({ ok: true, presupuesto }, { status: 201 })
   } catch (error) {
+    if (error instanceof RecursoNoEncontradoError) {
+      return NextResponse.json({ error: error.message }, { status: 404 })
+    }
     console.error("[POST /api/ferreteria/presupuestos] Error:", error)
     return NextResponse.json({ error: "Error procesando solicitud de ferretería" }, { status: 500 })
   }

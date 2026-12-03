@@ -51,7 +51,6 @@ export interface UpdateTrabajoDTO {
   opcionElegida?: string
   montoAcordado?: number
   porcentajeSena?: number
-  senaPagada?: boolean
   saldoPagado?: boolean
   medioPagoFinal?: string
   fotosAntes?: string[]
@@ -181,7 +180,6 @@ export async function updateTrabajo(empresaId: number, id: string, dto: UpdateTr
     ...(dto.opcionElegida !== undefined ? { opcionElegida: dto.opcionElegida } : {}),
     ...(dto.montoAcordado !== undefined ? { montoAcordado: dto.montoAcordado } : {}),
     ...(dto.porcentajeSena !== undefined ? { porcentajeSena: dto.porcentajeSena } : {}),
-    ...(dto.senaPagada !== undefined ? { senaPagada: dto.senaPagada } : {}),
     ...(dto.saldoPagado !== undefined ? { saldoPagado: dto.saldoPagado } : {}),
     ...(dto.medioPagoFinal !== undefined ? { medioPagoFinal: dto.medioPagoFinal } : {}),
     ...(dto.fotosAntes ? { fotosAntes: dto.fotosAntes } : {}),
@@ -197,9 +195,15 @@ export async function updateTrabajo(empresaId: number, id: string, dto: UpdateTr
       : {}),
   }
 
-  return prisma.oficioTrabajo.update({
-    where: { id },
+  // P0 multi-tenant: scope por empresa; 0 filas => no existe o es de otra empresa.
+  const res = await prisma.oficioTrabajo.updateMany({
+    where: { id, empresaId },
     data,
+  })
+  if (res.count === 0) return null
+
+  return prisma.oficioTrabajo.findFirst({
+    where: { id, empresaId },
     include: {
       cliente: true,
       asignaciones: { include: { operario: true } },

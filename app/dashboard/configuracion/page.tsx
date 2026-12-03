@@ -105,7 +105,7 @@ const defaultModulos: ToggleParam[] = [
   { label: "Hospitalidad (Mesas)", key: "hospitalidad", descripcion: "Sistema de mesas, comandas y KDS", value: false },
   { label: "Agenda de Turnos", key: "agenda", descripcion: "Gestión de citas para profesionales", value: false },
   { label: "Historia Clínica", key: "historia_clinica", descripcion: "Veterinarias y clínicas médicas", value: false },
-  { label: "Membresías", key: "membresias", descripcion: "Abonos y control de acceso (gimnasios)", value: false },
+  { label: "Membresías", key: "membresias", descripcion: "Abonos y cobro manual de cuotas (gimnasios)", value: false },
   { label: "Onboarding IA", key: "onboarding", descripcion: "Asistente de configuración con IA", value: true },
   { label: "Asistente IA", key: "ia", descripcion: "Chat IA, alertas inteligentes, proyecciones y mensajes WhatsApp automáticos", value: false },
 ]

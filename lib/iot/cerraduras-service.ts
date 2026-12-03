@@ -28,7 +28,6 @@ export class CerraduraIoTService {
     if (this.proveedor === "TTLock") {
       // Integración simulada con TTLock API
       pinCode = Math.floor(100000 + Math.random() * 900000).toString()
-      console.log(`[TTLock] Generando PIN temporal para cerradura ${cerraduraId}: ${pinCode}`)
     }
 
     const llave = await prisma.llaveDigital.create({
@@ -57,8 +56,7 @@ export class CerraduraIoTService {
     if (!llave) throw new Error("Llave no encontrada")
 
     if (this.proveedor === "TTLock") {
-      // API call a TTLock para borrar el PIN
-      console.log(`[TTLock] Revocando PIN ${llave.pinCode} de cerradura ${llave.cerraduraId}`)
+      // Integración simulada: no se llama al proveedor ni se registra el PIN.
     }
 
     return await prisma.llaveDigital.update({

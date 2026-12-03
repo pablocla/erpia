@@ -274,7 +274,7 @@ export const NICHE_APPS: NicheAppDefinition[] = [
     dolorResuelve: "Membresías en Excel y socios vencidos que entran igual",
     wowMoment: "Cuota vencida → WhatsApp con un botón",
     engine: "cuotas",
-    goldenPath: "/dashboard/nicho/gimnasio",
+    goldenPath: "/dashboard/membresias",
     precioArs: 10000,
     categorias: ["cuota", "membresia"],
     accionPrincipal: "Registrar cuota",

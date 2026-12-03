@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from "next/server"
-import { prisma } from "@/lib/prisma"
 import { getAuthContext } from "@/lib/auth/empresa-guard"
 import { iotService } from "@/lib/iot/iot-service"
 import { z } from "zod"
@@ -53,20 +52,12 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Dispositivo no encontrado" }, { status: 404 })
     }
 
-    const lectura = await prisma.lecturaIoT.create({
-      data: {
-        dispositivoId: parsed.data.dispositivoId,
-        valor: parsed.data.valor,
-        unidad: parsed.data.unidad,
-        calidad: parsed.data.calidad,
-        timestamp: parsed.data.timestamp ? new Date(parsed.data.timestamp) : new Date(),
-      },
-    })
-
-    // Actualizar última conexión del dispositivo
-    await prisma.dispositivoIoT.update({
-      where: { id: parsed.data.dispositivoId },
-      data: { ultimaConexion: new Date() },
+    const lectura = await iotService.registrarLectura(parsed.data.dispositivoId, {
+      tipo: dispositivo.tipo,
+      valor: parsed.data.valor,
+      unidad: parsed.data.unidad,
+      calidad: parsed.data.calidad,
+      timestamp: parsed.data.timestamp ? new Date(parsed.data.timestamp) : new Date(),
     })
 
     return NextResponse.json(lectura, { status: 201 })

@@ -28,6 +28,7 @@ const ESTADO_LABEL = {
   disponible: { text: "Disponible", className: "bg-emerald-600 text-white" },
   beta: { text: "Beta", className: "bg-blue-600 text-white" },
   proximamente: { text: "Próximamente", className: "bg-slate-500 text-white" },
+  oculto: { text: "No publicado", className: "bg-slate-500 text-white" },
 } as const
 
 const PLATAFORMA_LABEL = {
@@ -113,7 +114,13 @@ export function SubSaasLanding({ app, priceLabel, localeCopy }: SubSaasLandingPr
                 {plataformaText}
               </Badge>
               <Badge variant="outline" className="border-white/20 text-white/80">
+                {app.estado !== "oculto" ? (
+                <>
                 {app.listoPct}% {readyLabel}
+                </>
+              ) : (
+                "No publicado"
+              )}
               </Badge>
             </div>
             <p className="mt-4 text-sm font-medium text-emerald-300">{app.marca}</p>
@@ -124,7 +131,7 @@ export function SubSaasLanding({ app, priceLabel, localeCopy }: SubSaasLandingPr
             <p className="mt-3 max-w-2xl text-slate-400">{app.descripcion}</p>
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-              {app.estado !== "proximamente" ? (
+              {app.estado !== "proximamente" && app.estado !== "oculto" ? (
                 <Button
                   size="lg"
                   className="h-12 bg-emerald-500 px-8 font-semibold text-slate-950 hover:bg-emerald-400"
@@ -151,7 +158,9 @@ export function SubSaasLanding({ app, priceLabel, localeCopy }: SubSaasLandingPr
             </div>
 
             <p className="mt-6 text-sm text-slate-400">
-              <span className="font-semibold text-white">{precioLabel}</span>
+              {app.estado !== "oculto" && (
+                <span className="font-semibold text-white">{precioLabel}</span>
+              )}
               {app.sku && (
                 <span className="ml-2 text-slate-500">· SKU {app.sku}</span>
               )}
@@ -359,9 +368,9 @@ export function SubSaasLanding({ app, priceLabel, localeCopy }: SubSaasLandingPr
             Probá {app.marca} esta semana
           </h2>
           <p className="mt-3 text-slate-400">
-            {app.trialDias} días gratis · {precioLabel}
+            {app.estado === "oculto" ? "Este producto no está publicado." : `${app.trialDias} días gratis · ${precioLabel}`}
           </p>
-          {app.estado !== "proximamente" && (
+          {app.estado !== "proximamente" && app.estado !== "oculto" && (
             <Button
               size="lg"
               className="mt-6 h-12 bg-emerald-500 px-8 font-semibold text-slate-950 hover:bg-emerald-400"

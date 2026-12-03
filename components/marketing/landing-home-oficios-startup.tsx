@@ -73,7 +73,7 @@ export function LandingHomeOficiosStartup() {
                         Oficios & Obras
                         <span className="rounded bg-emerald-500/20 px-1.5 py-0.2 text-[10px] text-emerald-300">Principal</span>
                       </div>
-                      <div className="text-[11px] text-slate-400">Presupuestos por voz y señas online</div>
+                      <div className="text-[11px] text-slate-400">Presupuestos en 3 niveles y seña online</div>
                     </div>
                   </Link>
                   <Link href="/f" className="flex items-start gap-3 rounded-xl p-2.5 hover:bg-slate-800/80 transition group/item">
@@ -569,7 +569,7 @@ export function LandingHomeOficiosStartup() {
                   ¿Realmente es gratis para arrancar?
                 </AccordionTrigger>
                 <AccordionContent className="text-xs text-slate-300 leading-relaxed">
-                  Sí. Podés registrarte y armar presupuestos por voz en tu celular sin pagar nada ni ingresar tarjeta de crédito. Si decidís usar el cobro de seña online por Mercado Pago, se aplican las comisiones estándar del procesador de pagos.
+                  Sí. Podés registrarte y armar presupuestos en 3 niveles desde el celular sin pagar nada ni ingresar tarjeta de crédito. Si decidís usar el cobro de seña online por Mercado Pago, se aplican las comisiones estándar del procesador de pagos.
                 </AccordionContent>
               </AccordionItem>
 
@@ -584,10 +584,10 @@ export function LandingHomeOficiosStartup() {
 
               <AccordionItem value="item-3" className="rounded-xl border border-slate-800 bg-slate-900/80 px-4">
                 <AccordionTrigger className="text-sm font-semibold text-white hover:no-underline">
-                  ¿Cómo funciona la transcripción por voz con Inteligencia Artificial?
+                  ¿El presupuesto se arma solo con una nota de voz?
                 </AccordionTrigger>
                 <AccordionContent className="text-xs text-slate-300 leading-relaxed">
-                  Grabás o enviás una nota de voz detallando el trabajo. La IA procesa el audio, identifica los materiales y mano de obra mencionados y arma un borrador de presupuesto en 3 niveles. Vos mantenés el control total para ajustar precios y cantidades antes de enviarlo.
+                  No. El presupuesto se carga a mano en 3 niveles (básico, recomendado y premium). No hay dictado ni transcripción de audio.
                 </AccordionContent>
               </AccordionItem>
 

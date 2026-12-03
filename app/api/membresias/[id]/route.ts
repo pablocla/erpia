@@ -63,13 +63,13 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     let result
     switch (accion) {
       case "renovar":
-        result = await membresiasService.renovarMembresia(existing.id)
+        result = await membresiasService.renovarMembresia(ctx.auth.empresaId, existing.id)
         break
       case "suspender":
-        result = await membresiasService.suspenderMembresia(existing.id)
+        result = await membresiasService.suspenderMembresia(ctx.auth.empresaId, existing.id)
         break
       case "cancelar":
-        result = await membresiasService.cancelarMembresia(existing.id)
+        result = await membresiasService.cancelarMembresia(ctx.auth.empresaId, existing.id)
         break
       case "reactivar":
         result = await prisma.membresia.update({

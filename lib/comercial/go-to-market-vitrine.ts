@@ -102,7 +102,7 @@ export interface ProductEntryConfig {
 export const OFICIOS_ENTRY: ProductEntryConfig = {
   slug: "oficios",
   badge: "Claver Oficios & Obras · Presupuestos y Cobros en Obra",
-  h1: "Dejá el cuaderno sucio y las cotizaciones por audio. Manejá tus obras y cobros desde el celular.",
+  h1: "Dejá el cuaderno sucio. Manejá tus obras y cobros desde el celular.",
   subtitle:
     "Cotizaciones en 3 niveles en 30 segundos, cobro de seña con Mercado Pago, fotos antes/después y hoja de ruta para tu cuadrilla por WhatsApp.",
   ctaPrimary: "Probar Oficios gratis",
@@ -123,7 +123,7 @@ export const OFICIOS_ENTRY: ProductEntryConfig = {
     {
       step: 2,
       title: "Armá tu primer presupuesto",
-      description: "Dictalo por voz o tocalo en 3 niveles (Básico, Recomendado, Premium).",
+      description: "Armalo en 3 niveles (Básico, Recomendado, Premium).",
     },
     {
       step: 3,

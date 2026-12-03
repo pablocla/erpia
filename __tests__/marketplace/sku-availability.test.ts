@@ -26,6 +26,13 @@ describe("sku-availability", () => {
   })
 
 
+  it("ops.gps y flota enterprise no se pueden activar", () => {
+    expect(isSkuProvisionable("ops.gps")).toBe(false)
+    expect(isSkuProvisionable("logistics.fleet_enterprise")).toBe(false)
+    expect(isSkuProvisionable("mkt.reputacion_google")).toBe(false)
+    expect(effectiveSkuStatus("ops.gps", "disponible")).toBe("planned")
+  })
+
   it("ops.iot_kit no es provisionable y queda planned (T0 honest)", () => {
     expect(SKUS_PLANNED_ONLY.has("ops.iot_kit")).toBe(true)
     expect(isSkuProvisionable("ops.iot_kit")).toBe(false)

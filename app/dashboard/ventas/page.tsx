@@ -143,7 +143,10 @@ export default function VentasPage() {
         if (pvDefault) setPuntoVentaId(String(pvDefault.id))
 
         if (resAfip.ok) {
-          setAfipStatus(await resAfip.json())
+          const afip = await resAfip.json()
+          if (afip?.semaforo === "ok" || afip?.semaforo === "atencion" || afip?.semaforo === "error") {
+            setAfipStatus(afip)
+          }
         }
       } catch {
         setError("No se pudieron cargar clientes/productos. Revisá sesión o conexión.")

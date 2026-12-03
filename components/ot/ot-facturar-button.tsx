@@ -28,7 +28,7 @@ export function OTFacturarButton({
 
   const canBill =
     !["FACTURADA", "CANCELADO", "CANCELADA"].includes(estado) &&
-    ["FINALIZADO", "LISTO", "ENTREGADO", "EN_PROCESO", "PRESUPUESTADO"].includes(estado)
+    ["FINALIZADO", "LISTO", "ENTREGADO", "EN_PROCESO", "EN_REPARACION", "PRESUPUESTADO"].includes(estado)
 
   if (!canBill && estado !== "FACTURADA") return null
 

@@ -377,6 +377,23 @@ export class OTService {
         },
       })
 
+      if (Number(fac.total) > 0) {
+        const vence = new Date()
+        vence.setDate(vence.getDate() + 15)
+        await tx.cuentaCobrar.create({
+          data: {
+            clienteId: orden.clienteId,
+            facturaId: fac.id,
+            montoOriginal: fac.total,
+            saldo: fac.total,
+            fechaEmision: new Date(),
+            fechaVencimiento: vence,
+            estado: "pendiente",
+            observaciones: `Saldo OT #${orden.numero}`,
+          },
+        })
+      }
+
       return fac
     })
 

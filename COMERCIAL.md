@@ -44,19 +44,21 @@ Los siguientes módulos están **100% operativos, validados con pruebas automati
 
 ## ⚡ Claver AutoPool — Premium ERP 7 (Servicios Intangibles)
 
+> **Todos los precios se publican + IVA (decisión 3/12/2026).**
+
 Automatizaciones de **clase enterprise** (inspiradas en SAP, NetSuite, Salesforce, Odoo) adaptadas a Argentina. Se activan en minutos desde [Claver AutoPool](/claver/apps).
 
-| # | Servicio | Dolor que resuelve | Precio/mes |
+| # | Servicio | Dolor que resuelve | Precio/mes + IVA |
 |---|----------|-------------------|------------|
-| 1 | **Conciliador Liquidación MP y Tarjetas** | Comisiones fantasmas y plata retenida en procesadoras | $24.900 |
-| 2 | **Recuperador de Retenciones AFIP** | Percepciones olvidadas y proveedores apócrifos | $18.900 |
-| 3 | **Guardián de Caja POS** | Robo hormiga: anulaciones y egresos sospechosos | $14.900 |
-| 4 | **Reactivador B2B** | Cliente mayorista que deja de comprar — alerta temprana | $12.900 |
-| 5 | **Reponedor JIT** | Quiebres de stock y capital muerto en depósito | $16.900 |
-| 6 | **OCR Compras Proveedores** | Carga manual de facturas de compra (IA + mail) | $9.900 + uso |
-| 7 | **Ruteador de Entregas** | Rutas ineficientes y clientes preguntando horario | $19.900 |
+| 1 | **Conciliador Liquidación MP y Tarjetas** | Comisiones fantasmas y plata retenida en procesadoras | $24.900 + IVA |
+| 2 | **Recuperador de Retenciones AFIP** | Percepciones olvidadas y proveedores apócrifos | $18.900 + IVA |
+| 3 | **Guardián de Caja POS** | Robo hormiga: anulaciones y egresos sospechosos | $14.900 + IVA |
+| 4 | **Reactivador B2B** | Cliente mayorista que deja de comprar — alerta temprana | $12.900 + IVA |
+| 5 | **Reponedor JIT** | Quiebres de stock y capital muerto en depósito | $16.900 + IVA |
+| 6 | **OCR Compras Proveedores** | Carga manual de facturas de compra (IA + mail) | $9.900 + uso + IVA |
+| 7 | **Ruteador de Entregas** | Rutas ineficientes y clientes preguntando horario | $19.900 + IVA |
 
-**Pack Premium ERP 7:** los siete servicios por **$89.900/mes** (−22%). Documentación técnica: `docs/marketplace/13-servicios-intangibles-premium-7.md`.
+**Pack Premium ERP 7:** los siete servicios por **$89.900/mes + IVA** (−22%). Documentación técnica: `docs/marketplace/13-servicios-intangibles-premium-7.md`.
 
 ---
 
@@ -73,32 +75,32 @@ Automatizaciones POS para almacenes, kioscos y verdulerías de barrio. Inspirada
 | App Store | `/dashboard/apps` | Activar pack o SKU suelto (`?sku=pos.envases_gaseosas`) |
 | POS | `/dashboard/pos` | Envases, vales, promos, pánico y atajos retail |
 
-**Pack completo:** `pool-almacen-rosario` — **$34.900/mes** (−28% vs. SKUs sueltos). Incluye fiado barrio y Guardián POS como add-ons relacionados.
+**Pack completo:** `pool-almacen-rosario` — **$34.900/mes + IVA** (−28% vs. SKUs sueltos). Incluye fiado barrio y Guardián POS como add-ons relacionados.
 
 ### Módulos incluidos (18 SKUs POS)
 
-| # | Nombre | Dolor que resuelve | Precio/mes |
+| # | Nombre | Dolor que resuelve | Precio/mes + IVA |
 |---|--------|-------------------|------------|
-| 1 | Guardián de Margen | Vendés debajo del costo cuando sube la lista | $3.990 |
-| 2 | Zero Waste | Mercadería por vencer sin plan de descuento | $5.990 |
-| 3 | Alerta Stock Cero | Vendés con stock 0 y el dueño se entera tarde | $2.990 |
-| 4 | Promos Medios de Pago | El cajero no recuerda reintegros MODO/BSF/MP | $2.990 |
-| 5 | Importador Listas | Actualizás precios a mano desde Excel distribuidora | $4.990 |
-| 6 | Pánico Vecinal | Sin botón discreto de alerta en el local | $1.990 |
-| 7 | Envases de Gaseosas | Cajones retornables en cuaderno que no cierra | $2.490 |
-| 8 | Vale de Dinero | Vales en papel sin control de saldo | $1.990 |
-| 9 | Recargas y Servicios | SUBE/celular fuera de la caja del día | $2.990 |
-| 10 | Venta por Peso | Peso × precio en calculadora en verdulería | $2.490 |
-| 11 | Promos por Cantidad (2×1) | 2×1 aplicado a mano con errores | $1.990 |
-| 12 | Ticket Regalo | Devoluciones sin crédito trazable en tienda | $1.490 |
-| 13 | Pedido Distribuidora | Pedido urgente al reparto a las corridas | $3.490 |
-| 14 | Mermas y Roturas | Roturas que no bajan stock | $1.990 |
-| 15 | Arqueo Ciego | Cajero ve saldo sistema antes de contar | $2.490 |
-| 16 | Lista Mayorista POS | Precio bulto en otra lista o de memoria | $2.990 |
-| 17 | Cheques en Cartera | Cheques que vencen sin aviso | $2.490 |
-| 18 | Inventario Express | Inventario completo que frena el mostrador | $3.490 |
+| 1 | Guardián de Margen | Vendés debajo del costo cuando sube la lista | $3.990 + IVA |
+| 2 | Zero Waste | Mercadería por vencer sin plan de descuento | $5.990 + IVA |
+| 3 | Alerta Stock Cero | Vendés con stock 0 y el dueño se entera tarde | $2.990 + IVA |
+| 4 | Promos Medios de Pago | El cajero no recuerda reintegros MODO/BSF/MP | $2.990 + IVA |
+| 5 | Importador Listas | Actualizás precios a mano desde Excel distribuidora | $4.990 + IVA |
+| 6 | Pánico Vecinal | Sin botón discreto de alerta en el local | $1.990 + IVA |
+| 7 | Envases de Gaseosas | Cajones retornables en cuaderno que no cierra | $2.490 + IVA |
+| 8 | Vale de Dinero | Vales en papel sin control de saldo | $1.990 + IVA |
+| 9 | Recargas y Servicios | SUBE/celular fuera de la caja del día | $2.990 + IVA |
+| 10 | Venta por Peso | Peso × precio en calculadora en verdulería | $2.490 + IVA |
+| 11 | Promos por Cantidad (2×1) | 2×1 aplicado a mano con errores | $1.990 + IVA |
+| 12 | Ticket Regalo | Devoluciones sin crédito trazable en tienda | $1.490 + IVA |
+| 13 | Pedido Distribuidora | Pedido urgente al reparto a las corridas | $3.490 + IVA |
+| 14 | Mermas y Roturas | Roturas que no bajan stock | $1.990 + IVA |
+| 15 | Arqueo Ciego | Cajero ve saldo sistema antes de contar | $2.490 + IVA |
+| 16 | Lista Mayorista POS | Precio bulto en otra lista o de memoria | $2.990 + IVA |
+| 17 | Cheques en Cartera | Cheques que vencen sin aviso | $2.490 + IVA |
+| 18 | Inventario Express | Inventario completo que frena el mostrador | $3.490 + IVA |
 
-**Referencia de precio total:** Claver Core $39.900/mes + Pack $34.900/mes = **$74.800/mes** (ERP + retail barrio).
+**Referencia de precio total:** Claver Core $39.900/mes + IVA + Pack $34.900/mes + IVA = **$74.800/mes + IVA** (ERP + retail barrio).
 
 **Vitrina pública:** [/claver/almacen-rosario](/claver/almacen-rosario) · **In-app:** `/dashboard/almacen` y `/dashboard/almacen/guia`
 
@@ -124,9 +126,9 @@ Flujos funcionales **comercial → implementación CCA → postventa** documenta
 ```mermaid
 flowchart LR
   subgraph planes [Planes]
-    ST[Starter $29.900]
-    PR[Pro $49.900]
-    EN[Enterprise $89.900]
+    ST[Starter $29.900 + IVA]
+    PR[Pro $49.900 + IVA]
+    EN[Enterprise $89.900 + IVA]
   end
   subgraph journey [Journey típico]
     ENG[Enganche Fiado / Cobranzas]
@@ -145,11 +147,24 @@ flowchart LR
 
 El modelo de cobro es de suscripción recurrente mensual (SaaS) sin contratos de permanencia mínima, e incluye soporte por correo electrónico y actualizaciones fiscales automáticas.
 
-| Plan | Tarifa Mensual | Usuarios Incluidos | Características Principales |
+| Plan | Tarifa Mensual + IVA | Usuarios Incluidos | Características Principales |
 | :--- | :--- | :--- | :--- |
-| **Starter** | **$29.900** | Hasta 3 usuarios | POS local, Facturación AFIP básica, Gestión de stock e inventario elemental. |
-| **Pro** | **$49.900** | Hasta 10 usuarios | Todo lo de Starter + E-commerce integrado, Onboarding asistido con IA, y KPIs visuales avanzados. |
-| **Enterprise** | **$89.900** | Ilimitados | Todo lo de Pro + Módulo Agro, Control de Industria/MRP, Multi-sucursal, y acuerdo de nivel de servicio (SLA). |
+| **Starter** | **$29.900 + IVA** | Hasta 3 usuarios | POS local, Facturación AFIP básica, Gestión de stock e inventario elemental. |
+| **Pro** | **$49.900 + IVA** | Hasta 10 usuarios | Todo lo de Starter + E-commerce integrado, Onboarding asistido con IA, y KPIs visuales avanzados. |
+| **Enterprise** | **$89.900 + IVA** | Ilimitados | Todo lo de Pro + Módulo Agro, Control de Industria/MRP, Multi-sucursal, y acuerdo de nivel de servicio (SLA). |
+
+---
+
+## 🍺 Pack Bar (piloto §3.2, borrador)
+
+Piloto con alcance escrito ([`docs/GO_LIVE_PRD.md`](docs/GO_LIVE_PRD.md) §3.2, Bar / resto / KDS). Borrador hasta el reporte del CTO.
+
+- **Precio:** $34.900/mes + IVA (validado por Finanzas).
+- **Prueba:** 30 días sin cargo.
+- **Setup presencial:** $50.000 + IVA. Gratis solo para las primeras 5 cuentas de Rosario, a cambio de testimonio, datos de uso y 1 referido.
+- **Tablet:** la pone el bar.
+- **Incluye (real hoy):** mapa de mesas + comanda + facturar → KDS (`/dashboard/hospitalidad`), cobro QR Mercado Pago, caja, AFIP con contingencia CAEA, cola offline del POS.
+- **NO incluye hasta que confirme el CTO:** carta QR con pedido, tablet del mozo, ruteo barra/cocina ni dividir la cuenta.
 
 ---
 

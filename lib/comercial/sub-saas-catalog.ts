@@ -19,7 +19,7 @@ export const fmtPrecioArs = (n: number) =>
     maximumFractionDigits: 0,
   }).format(n)
 
-export type SubSaasEstado = "disponible" | "beta" | "proximamente"
+export type SubSaasEstado = "disponible" | "beta" | "proximamente" | "oculto"
 export type SubSaasPlataforma = "celular" | "pc" | "ambos"
 
 export interface SubSaasApp {
@@ -892,7 +892,7 @@ export const SUB_SAAS_APPS: SubSaasApp[] = [
     nombre: "Cuotas de socio / gym",
     lema: "Socios, planes y morosos sin cuaderno.",
     descripcion:
-      "Planes, membresías y cobro de cuotas para gym de barrio, pilates y clubes. Freemium: Claver Cuota.",
+      "Planes, socios y cobro manual de la cuota en caja. Sin molinete, sin débito CBU y sin app del socio.",
     sku: "niche.gimnasio_barrio",
     skusAdicionales: ["com.whatsapp", "intang.cobranzas_wa"],
     precioArs: 19900,
@@ -906,7 +906,7 @@ export const SUB_SAAS_APPS: SubSaasApp[] = [
       "app/api/membresias/route.ts",
       "lib/niche/niche-apps-catalog.ts",
     ],
-    listoPct: 78,
+    listoPct: 60,
     estado: "disponible",
     plataforma: "ambos",
     redesScore: 8,
@@ -927,8 +927,8 @@ export const SUB_SAAS_APPS: SubSaasApp[] = [
     slug: "health",
     marca: "Claver Health ERP",
     nombre: "Sistema Médico & Clínicas",
-    lema: "Turnos, Historias Clínicas y Facturación a Obras Sociales.",
-    descripcion: "Gestión integral para clínicas y centros médicos: fichas médicas, turnero y facturación AFIP a obras sociales.",
+    lema: "Turnos e Historias Clínicas.",
+    descripcion: "Gestión de clínicas y centros médicos: fichas médicas y turnero. Sin facturación a obras sociales ni nomenclador.",
     sku: "health.enterprise",
     precioArs: 350000,
     trialDias: 14,
@@ -936,8 +936,8 @@ export const SUB_SAAS_APPS: SubSaasApp[] = [
     dashboardPath: "/dashboard/historia-clinica",
     procesosReciclados: ["historia-clinica", "afip-ws", "pacientes"],
     serviciosBackend: ["AFIPWS", "HistoriaClinicaService"],
-    listoPct: 95,
-    estado: "disponible",
+    listoPct: 60,
+    estado: "beta",
     plataforma: "ambos",
     redesScore: 8,
     impactoScore: 10,
@@ -999,8 +999,8 @@ export const SUB_SAAS_APPS: SubSaasApp[] = [
     slug: "logistica-fleet",
     marca: "Claver Logistics & Fleet",
     nombre: "Control de Flotas & Carta de Porte",
-    lema: "Gestión de camiones, combustible y remitos POD.",
-    descripcion: "Control total de transporte pesado, telemetría por km, remito digital y Carta de Porte AFIP/SISA.",
+    lema: "Remitos, envíos y hojas de ruta.",
+    descripcion: "Alta de envíos y transportistas, remito asociado y hojas de ruta (chofer, vehículo, paradas). Sin telemetría GPS ni Carta de Porte AFIP/SISA.",
     sku: "logistics.fleet_enterprise",
     precioArs: 480000,
     trialDias: 14,
@@ -1008,15 +1008,15 @@ export const SUB_SAAS_APPS: SubSaasApp[] = [
     dashboardPath: "/dashboard/logistica",
     procesosReciclados: ["logistica", "carta-de-porte", "remitos"],
     serviciosBackend: ["LogisticsService", "AFIPSisaService"],
-    listoPct: 90,
-    estado: "disponible",
+    listoPct: 45,
+    estado: "proximamente",
     plataforma: "ambos",
     redesScore: 7,
     impactoScore: 10,
     rubros: ["transporte", "logistica", "agro"],
     reelHook: "¿No sabés cuánto te cuesta cada km recorrido?",
     pains: ["Gasto de combustible descontrolado", "Remitos perdidos"],
-    outcomes: ["Control de choferes en vivo y Carta de Porte AFIP"],
+    outcomes: ["Registrar envíos y hojas de ruta de la flota"],
     pasosActivacion: ["Alta de flota de camiones", "Emite primer remito POD"],
   },
   {
@@ -1119,8 +1119,8 @@ export const SUB_SAAS_APPS: SubSaasApp[] = [
     slug: "reputacion-google",
     marca: "Claver Reputación Google",
     nombre: "Captador de Reseñas 5 Estrellas",
-    lema: "Multiplicá tus opiniones en Google Maps en automático.",
-    descripcion: "Post-venta por WhatsApp que redirige las buenas calificaciones a Google Maps y filtra reclamos en privado.",
+    lema: "Reseñas de Google Maps — no publicado.",
+    descripcion: "No hay motor de reseñas ni vínculo con Google Maps. No vender ni activar en producción.",
     sku: "mkt.reputacion_google",
     precioArs: 12500,
     trialDias: 14,
@@ -1128,8 +1128,8 @@ export const SUB_SAAS_APPS: SubSaasApp[] = [
     dashboardPath: "/dashboard/pos",
     procesosReciclados: ["eventbus", "sentiment-ai", "whatsapp"],
     serviciosBackend: ["EventBusService", "SentimentAIService"],
-    listoPct: 95,
-    estado: "disponible",
+    listoPct: 0,
+    estado: "oculto",
     plataforma: "ambos",
     redesScore: 10,
     impactoScore: 9,
@@ -1143,8 +1143,8 @@ export const SUB_SAAS_APPS: SubSaasApp[] = [
     slug: "franchise-hub",
     marca: "Claver Franchise Hub",
     nombre: "Consola de Franquicias & Regalías",
-    lema: "Control centralizado de sucursales y cobro de regalías.",
-    descripcion: "Monitoreo en vivo de ventas de franquiciados, liquidación de % de regalías y catálogo unificado.",
+    lema: "Consola de franquicias — no publicado.",
+    descripcion: "No hay motor de liquidación de regalías ni consola de franquiciados. No vender ni activar en producción.",
     sku: "franchise.enterprise",
     precioArs: 550000,
     trialDias: 14,
@@ -1152,8 +1152,8 @@ export const SUB_SAAS_APPS: SubSaasApp[] = [
     dashboardPath: "/dashboard/claver-cloud",
     procesosReciclados: ["multi-tenant", "claver-cloud-ops"],
     serviciosBackend: ["ClaverCloudService", "FranchiseBillingEngine"],
-    listoPct: 90,
-    estado: "disponible",
+    listoPct: 0,
+    estado: "oculto",
     plataforma: "pc",
     redesScore: 8,
     impactoScore: 10,
@@ -1259,7 +1259,7 @@ export function subSaasMarketplaceGroups(): {
 } {
   const ordered = sortSubSaasForMarketplace(SUB_SAAS_APPS)
   return {
-    activas: ordered.filter(isSubSaasFuncionalActiva),
+    activas: ordered.filter((a) => a.estado !== "oculto" && isSubSaasFuncionalActiva(a)),
     beta: ordered.filter((a) => a.estado === "beta"),
     proximamente: ordered.filter((a) => a.estado === "proximamente"),
   }
@@ -1283,7 +1283,7 @@ export function subSaasHrefBySku(sku: string): string | null {
 }
 
 export function subSaasDestacadas(): SubSaasApp[] {
-  return SUB_SAAS_DESTACADOS.map((slug) => getSubSaasApp(slug)).filter(Boolean) as SubSaasApp[]
+  return SUB_SAAS_DESTACADOS.map((slug) => getSubSaasApp(slug)).filter((a): a is SubSaasApp => Boolean(a) && a.estado !== "oculto")
 }
 
 export function formatPublicPath(app: SubSaasApp, ids: { empresaId?: number; slug?: string }): string | null {

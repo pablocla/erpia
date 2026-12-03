@@ -33,7 +33,7 @@ export function AfipStatusBadge({
   showLink = true,
   compact = false,
 }: AfipStatusBadgeProps) {
-  if (!status) return null
+  if (!status?.semaforo || !(status.semaforo in STYLES)) return null
 
   const style = STYLES[status.semaforo]
   const Icon = style.icon

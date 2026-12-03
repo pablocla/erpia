@@ -22,6 +22,7 @@ import { getCuotaExperience } from "@/lib/comercial/app-experience"
 import { isCuotaProductShell } from "@/lib/comercial/product-shell"
 import { useDashboardShell } from "@/hooks/use-dashboard-shell"
 import { useToast } from "@/hooks/use-toast"
+import { authFetch } from "@/lib/stores/auth-store"
 import { buildWaMeUrl, messageCuotaVencida } from "@/lib/comercial/whatsapp-copy"
 import { CobrarDialog, type CobrarDialogDeudor } from "@/components/prestamos/cobrar-dialog"
 import type { MedioCobro } from "@/lib/prestamos/prestamos-meta"
@@ -204,18 +205,35 @@ export default function MembresiasPage() {
     if (!deudorActivo) return
     setCobrando(true)
     try {
-      // Simular pegada al backend para cobrar
-      await new Promise((r) => setTimeout(r, 600))
-      toast({ title: "¡Cobro registrado!", description: "La cuota quedó al día." })
-      setDeudorActivo(null)
-      
-      // Simular cambio de estado localmente para wow-moment
-      const mToUpdate = membresias.find(m => m.id === deudorActivo.id)
-      setMembresias(prev => prev.map(m => m.id === deudorActivo.id ? { ...m, estado: payload.monto < deudorActivo.total ? "parcial" : "activa", saldoDeuda: deudorActivo.total - payload.monto } : m))
-      
-      if (mToUpdate && payload.monto >= deudorActivo.total) {
-        void avisarRecibo(mToUpdate, payload.monto)
+      const res = await authFetch(`/api/membresias/${deudorActivo.id}/cobrar`, {
+        method: "POST",
+        body: JSON.stringify({ monto: payload.monto, medio: payload.medio }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        toast({
+          title: "No se cobró la cuota",
+          description: typeof data.error === "string" ? data.error : "Abrí la caja e intentá de nuevo.",
+          variant: "destructive",
+        })
+        return
       }
+      const mToUpdate = membresias.find((m) => m.id === deudorActivo.id)
+      toast({
+        title: data.alDia ? "Cuota al día" : "Pago parcial registrado",
+        description: data.alDia
+          ? "Quedó en la caja y el vencimiento se renovó."
+          : "El saldo sigue pendiente. No se movió el vencimiento.",
+      })
+      setDeudorActivo(null)
+      await cargarDatos()
+      if (mToUpdate && data.alDia) void avisarRecibo(mToUpdate, payload.monto)
+    } catch {
+      toast({
+        title: "No se cobró la cuota",
+        description: "Revisá la conexión y que haya una caja abierta.",
+        variant: "destructive",
+      })
     } finally {
       setCobrando(false)
     }

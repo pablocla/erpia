@@ -1,6 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { getAuthContext } from "@/lib/auth/empresa-guard"
-import { OTService, type CreateOTInput } from "@/lib/ot/ot-service"
+import { OTService, OTRecursoNoEncontradoError, type CreateOTInput } from "@/lib/ot/ot-service"
 
 export async function GET(request: NextRequest) {
   const auth = await getAuthContext(request)
@@ -31,6 +31,9 @@ export async function POST(request: NextRequest) {
     const ot = await new OTService().crearOrden(auth.auth.empresaId, input)
     return NextResponse.json(ot, { status: 201 })
   } catch (error: any) {
+    if (error instanceof OTRecursoNoEncontradoError) {
+      return NextResponse.json({ error: error.message }, { status: 404 })
+    }
     console.error("[POST /api/ot]", error)
     return NextResponse.json({ error: error.message || "Error al crear la OT" }, { status: 500 })
   }

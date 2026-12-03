@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { verificarToken } from "@/lib/auth/middleware"
 import { prisma } from "@/lib/prisma"
+import { membresiasService } from "@/lib/membresias/membresias-service"
 import { z } from "zod"
 
 const crearPlanSchema = z.object({
@@ -29,7 +30,7 @@ export async function GET(request: NextRequest) {
         orderBy: { nombre: "asc" },
       }),
       prisma.membresia.findMany({
-        where: { plan: { empresaId: usuario.empresaId } },
+        where: { plan: { empresaId: usuario.empresaId }, cliente: { empresaId: usuario.empresaId } },
         include: {
           plan: { select: { id: true, nombre: true, precio: true, periodicidad: true } },
           cliente: { select: { id: true, nombre: true, email: true, telefono: true } },
@@ -38,15 +39,17 @@ export async function GET(request: NextRequest) {
       }),
     ])
 
-    const activas = membresias.filter(m => m.estado === "activa").length
-    const vencidas = membresias.filter(m => m.estado === "vencida").length
-    const ingresoMensual = membresias
+    const membresiasConSaldo = await membresiasService.conSaldos(usuario.empresaId, membresias)
+
+    const activas = membresiasConSaldo.filter(m => m.estado === "activa").length
+    const vencidas = membresiasConSaldo.filter(m => m.estado === "vencida").length
+    const ingresoMensual = membresiasConSaldo
       .filter(m => m.estado === "activa")
       .reduce((sum, m) => sum + Number(m.plan.precio), 0)
 
-    const resumen = { totalPlanes: planes.length, totalMembresias: membresias.length, activas, vencidas, ingresoMensual }
+    const resumen = { totalPlanes: planes.length, totalMembresias: membresiasConSaldo.length, activas, vencidas, ingresoMensual }
 
-    return NextResponse.json({ success: true, planes, membresias, resumen })
+    return NextResponse.json({ success: true, planes, membresias: membresiasConSaldo, resumen })
   } catch (error) {
     console.error("Error al obtener membresías:", error)
     return NextResponse.json({ error: "Error al obtener membresías" }, { status: 500 })
@@ -71,8 +74,16 @@ export async function POST(request: NextRequest) {
 
     // Creating a membership
     const data = crearMembresiaSchema.parse(body)
-    const plan = await prisma.planMembresia.findUnique({ where: { id: data.planId } })
+    const plan = await prisma.planMembresia.findFirst({
+      where: { id: data.planId, empresaId: usuario.empresaId },
+    })
     if (!plan) return NextResponse.json({ error: "Plan no encontrado" }, { status: 404 })
+
+    const cliente = await prisma.cliente.findFirst({
+      where: { id: data.clienteId, empresaId: usuario.empresaId },
+      select: { id: true },
+    })
+    if (!cliente) return NextResponse.json({ error: "Cliente no encontrado" }, { status: 404 })
 
     const fechaInicio = new Date(data.fechaInicio)
     const fechaFin = new Date(fechaInicio)

@@ -382,7 +382,7 @@ export const MICRO_SAAS_PORTFOLIO: MicroSaasProducto[] = [
     nombre: "Cuotas de socio / gym",
     lema: "Socios, planes y morosos sin cuaderno.",
     descripcion:
-      "Planes, membresías y cobro de cuotas para gym de barrio, pilates y clubes.",
+      "Planes, socios y cobro manual de la cuota en caja. Sin molinete, sin débito CBU y sin app del socio.",
     sku: "niche.gimnasio_barrio",
     skusAdicionales: ["com.whatsapp", "intang.cobranzas_wa"],
     precioArs: 19900,
@@ -391,7 +391,7 @@ export const MICRO_SAAS_PORTFOLIO: MicroSaasProducto[] = [
     modoLite: "niche",
     dashboardPath: "/dashboard/membresias",
     estado: "disponible",
-    listoPct: 78,
+    listoPct: 60,
     tier: "implementado",
     nichos: ["horizontal", "marketing"],
     rubros: ["gimnasio", "pilates", "club", "cafetería"],

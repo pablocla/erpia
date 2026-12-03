@@ -23,6 +23,10 @@ export const SKUS_PLANNED_ONLY = new Set([
   "releva.formulario_web",
   // T0: kit IoT sin ingest device-token vendible (session-only lecturas)
   "ops.iot_kit",
+  // Sin GPS real, sin Carta de Porte y sin motor de reseñas
+  "ops.gps",
+  "logistics.fleet_enterprise",
+  "mkt.reputacion_google",
 ])
 
 export function isSkuProvisionable(sku: string): boolean {

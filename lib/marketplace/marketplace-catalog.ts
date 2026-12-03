@@ -459,10 +459,10 @@ export const MARKETPLACE_CATALOG: MarketplaceSku[] = [
     tipoCobro: "recurrente",
     autoCertLevel: "REGION_AUTO",
     paisesHabilitados: ["AR", "MX", "US"],
-    i18n: { "es-AR": { nombre: "GPS Flota", descripcion: "Seguimiento de vehículos", packOnboardSubject: "Panel de control GPS" } },
+    i18n: { "es-AR": { nombre: "GPS Flota", descripcion: "Sin telemetría GPS. No disponible para compra.", packOnboardSubject: "Avisame cuando el GPS esté listo" } },
     segmentoAds: ["distribuidora", "agro"],
     playbookId: "playbook.ops.gps",
-    status: "disponible",
+    status: "planned",
   },
   {
     sku: "ops.iot_kit",

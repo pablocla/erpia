@@ -19,6 +19,15 @@ export type CreateOTInput = {
   }[]
 }
 
+/** Cliente o producto inexistente o de otra empresa. Las rutas lo mapean a 404. */
+export class OTRecursoNoEncontradoError extends Error {
+  readonly status = 404
+  constructor(message: string) {
+    super(message)
+    this.name = "OTRecursoNoEncontradoError"
+  }
+}
+
 export class OTService {
   async nextNumero(empresaId: number, tx?: Prisma.TransactionClient): Promise<string> {
     const db = tx ?? prisma
@@ -41,6 +50,27 @@ export class OTService {
           : new Date(input.fechaPrometida)
 
     return await prisma.$transaction(async (tx) => {
+      // P0 multi-tenant: cliente y productos deben ser de la empresa; si no, no se crea nada.
+      const cliente = await tx.cliente.findFirst({
+        where: { id: input.clienteId, empresaId },
+        select: { id: true },
+      })
+      if (!cliente) throw new OTRecursoNoEncontradoError("Cliente no encontrado")
+
+      const productoIds = [
+        ...new Set(items.map((i) => i.productoId).filter((id): id is number => typeof id === "number")),
+      ]
+      const productos =
+        productoIds.length > 0
+          ? await tx.producto.findMany({
+              where: { id: { in: productoIds }, empresaId },
+              select: { id: true, tipoProducto: true },
+            })
+          : []
+      if (productos.length !== productoIds.length) {
+        throw new OTRecursoNoEncontradoError("Producto no encontrado")
+      }
+
       const numero = input.numero?.trim() || (await this.nextNumero(empresaId, tx))
 
       const orden = await tx.ordenServicio.create({
@@ -75,10 +105,10 @@ export class OTService {
 
       for (const item of items) {
         if (item.tipo === "REPUESTO" && item.productoId) {
-          const prod = await tx.producto.findUnique({ where: { id: item.productoId } })
+          const prod = productos.find((p) => p.id === item.productoId)
           if (prod && prod.tipoProducto !== "servicio") {
-            await tx.producto.update({
-              where: { id: prod.id },
+            await tx.producto.updateMany({
+              where: { id: prod.id, empresaId },
               data: { stock: { decrement: item.cantidad } },
             })
           }
@@ -346,6 +376,23 @@ export class OTService {
           },
         },
       })
+
+      if (Number(fac.total) > 0) {
+        const vence = new Date()
+        vence.setDate(vence.getDate() + 15)
+        await tx.cuentaCobrar.create({
+          data: {
+            clienteId: orden.clienteId,
+            facturaId: fac.id,
+            montoOriginal: fac.total,
+            saldo: fac.total,
+            fechaEmision: new Date(),
+            fechaVencimiento: vence,
+            estado: "pendiente",
+            observaciones: `Saldo OT #${orden.numero}`,
+          },
+        })
+      }
 
       return fac
     })

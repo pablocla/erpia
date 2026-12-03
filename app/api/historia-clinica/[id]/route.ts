@@ -1,8 +1,10 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { getAuthContext } from "@/lib/auth/empresa-guard"
-import { historiaClinicaService } from "@/lib/historia-clinica/historia-clinica-service"
+import {
+  historiaClinicaService,
+  actualizarPacienteSchema,
+} from "@/lib/historia-clinica/historia-clinica-service"
 import { prisma } from "@/lib/prisma"
-
 /**
  * GET /api/historia-clinica/[id] — Get patient detail + full history
  * PATCH /api/historia-clinica/[id] — Update patient data
@@ -57,8 +59,18 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     })
     if (!existing) return NextResponse.json({ error: "Paciente no encontrado" }, { status: 404 })
 
-    const body = await request.json()
-    const paciente = await historiaClinicaService.actualizarPaciente(existing.id, body)
+    let body: unknown
+    try {
+      body = await request.json()
+    } catch {
+      return NextResponse.json({ error: "Body inválido" }, { status: 400 })
+    }
+    const parsed = actualizarPacienteSchema.safeParse(body)
+    if (!parsed.success) {
+      return NextResponse.json({ error: "Body inválido" }, { status: 400 })
+    }
+
+    const paciente = await historiaClinicaService.actualizarPaciente(existing.id, parsed.data)
     return NextResponse.json(paciente)
   } catch (error: any) {
     if (error.message?.includes("no encontrado")) {

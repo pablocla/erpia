@@ -124,7 +124,7 @@ const TODOS_LOS_MODULOS: ModuloERP[] = [
   { id: "historia_clinica", nombre: "Historia Clínica", descripcion: "Fichas de pacientes/mascotas, recetas digitales", activo: false, requerido: false },
   { id: "usuarios", nombre: "Usuarios y Permisos", descripcion: "9 roles configurables, auditoría completa", activo: false, requerido: false },
   { id: "rrhh", nombre: "RRHH / Comisiones", descripcion: "Horarios, liquidación de sueldos, comisiones", activo: false, requerido: false },
-  { id: "membresías", nombre: "Membresías", descripcion: "Socios con vencimiento, control de acceso, renovación", activo: false, requerido: false },
+  { id: "membresías", nombre: "Membresías", descripcion: "Socios con vencimiento y cobro manual de la cuota", activo: false, requerido: false },
   { id: "configuracion", nombre: "Configuración", descripcion: "Parámetros del sistema, tablas, auditoría", activo: false, requerido: false },
   { id: "reportes", nombre: "Reportes e Inteligencia", descripcion: "Dashboard ejecutivo, insights automáticos, pronósticos", activo: false, requerido: false },
   { id: "onboarding", nombre: "Onboarding IA", descripcion: "Configuración guiada < 10 minutos", activo: false, requerido: false },
@@ -522,7 +522,7 @@ function getMensajeBienvenida(rubro: Rubro): string {
     estacion_servicio: "Estación de servicio lista: despacho de combustible, tienda de conveniencia y caja por turno integrados en un mismo sistema.",
     distribuidora: "Distribuidora configurada: rutas de vendedores, listas de precios, cobranza y depósitos múltiples.",
     salon_belleza: "¡Tu salón está listo! Agenda por profesional, fidelidad con sellos, comisiones automáticas y recordatorio de turnos.",
-    gimnasio: "Gimnasio configurado: membresías con vencimiento, control de acceso, clases con cupo y retención automática de socios.",
+    gimnasio: "Gimnasio configurado: socios, planes, morosos y cobro manual de la cuota en caja. Sin molinete ni débito automático.",
     agro_acopio: "¡Tu acopio ya está listo! Pizarra BCR en el dashboard, balanza digital, contratos de cereales y liquidaciones con retenciones AFIP correctas. El productor puede ver su saldo desde el celular.",
     agro_cannabis: "¡Tu ONG de cannabis medicinal está lista! Trazabilidad REPROCANN, ciclos de cultivo, insumos, aplicaciones y análisis de suelo en un solo lugar.",
     prestamista: "¡Tu gestor de prestamos listo! Controlá tus cuotas, calculá intereses, imprimí pagarés e identificá tu cobranza diaria.",
@@ -929,7 +929,7 @@ const RUBRO_UX: any = {
   gimnasio: {
     nombre: "Gimnasio",
     foco: ["Membresias activas", "Renovaciones", "Asistencia", "Deuda"],
-    alertas: ["Membresias vencidas", "Debitos fallidos", "Baja asistencia"],
+    alertas: ["Membresias vencidas", "Cuotas sin cobrar en caja"],
     quickActions: [
       { label: "Membresias", href: "/dashboard/membresias" },
       { label: "Agenda", href: "/dashboard/agenda" },
@@ -942,7 +942,7 @@ const RUBRO_UX: any = {
       { tabla: "tipos-contacto", label: "Tipos de contacto", descripcion: "WhatsApp, email, telefono." },
       { tabla: "rubros", label: "Rubros", descripcion: "Planes y servicios." },
     ],
-    flujosCriticos: ["Alta socio -> membresia -> cobro", "Renovacion -> control de acceso"],
+    flujosCriticos: ["Alta socio -> membresia -> cobro en caja"],
   },
   canchas: {
     nombre: "Canchas / Complejo Deportivo",

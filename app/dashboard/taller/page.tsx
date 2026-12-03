@@ -42,6 +42,7 @@ import {
 } from "lucide-react"
 import { authFetch } from "@/lib/stores/auth-store"
 import { useToast } from "@/hooks/use-toast"
+import { OTFacturarButton } from "@/components/ot/ot-facturar-button"
 
 interface OrdenItem {
   descripcion: string
@@ -86,6 +87,7 @@ const ESTADOS = [
   { id: "EN_REPARACION", label: "En Reparación", variant: "info" as const },
   { id: "LISTO", label: "Auto Listo", variant: "success" as const },
   { id: "ENTREGADO", label: "Entregado", variant: "neutral" as const },
+  { id: "FACTURADA", label: "Facturada", variant: "success" as const },
 ]
 
 export default function TallerMecanicoPage() {
@@ -392,6 +394,12 @@ export default function TallerMecanicoPage() {
                       <MessageSquare className="h-3.5 w-3.5 mr-1" />
                       {esListo ? "Avisar por WhatsApp: Auto Listo 🚗" : "Enviar WhatsApp al Cliente"}
                     </Button>
+                    <OTFacturarButton
+                      otId={rep.id}
+                      estado={rep.estado}
+                      onSuccess={() => void cargarDatos()}
+                      className="h-8 text-xs"
+                    />
                   </div>
                 </CardContent>
               </Card>

@@ -42,6 +42,8 @@ export class IoTService {
     tipo: string
     valor: number
     unidad?: string
+    calidad?: string
+    timestamp?: Date
     metadata?: Record<string, unknown>
   }) {
     const lectura = await prisma.lecturaIoT.create({
@@ -49,6 +51,8 @@ export class IoTService {
         dispositivoId,
         valor: data.valor,
         unidad: data.unidad ?? "u",
+        calidad: data.calidad ?? "ok",
+        ...(data.timestamp ? { timestamp: data.timestamp } : {}),
       },
     })
 

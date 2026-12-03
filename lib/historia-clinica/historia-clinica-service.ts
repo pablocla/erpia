@@ -3,6 +3,31 @@
  */
 
 import { prisma } from "@/lib/prisma"
+import { z } from "zod"
+
+/**
+ * Lista blanca de campos editables del paciente (runtime). `.strict()` rechaza cualquier otra clave
+ * (clienteId, id, consultas, relaciones...) => error 400, sin escribir.
+ */
+export const actualizarPacienteSchema = z
+  .object({
+    nombre: z.string().min(1).max(200).optional(),
+    especie: z.string().max(100).optional(),
+    raza: z.string().max(100).optional(),
+    sexo: z.string().max(20).optional(),
+    peso: z.number().nonnegative().optional(),
+    notas: z.string().max(5000).optional(),
+    activo: z.boolean().optional(),
+  })
+  .strict()
+
+export class PacienteDatosInvalidosError extends Error {
+  readonly status = 400
+  constructor() {
+    super("Datos de paciente inválidos")
+    this.name = "PacienteDatosInvalidosError"
+  }
+}
 
 export class HistoriaClinicaService {
   async listarPacientes(empresaId: number, filters: {
@@ -82,9 +107,12 @@ export class HistoriaClinicaService {
     notas: string
     activo: boolean
   }>) {
+    const parsed = actualizarPacienteSchema.safeParse(data)
+    if (!parsed.success) throw new PacienteDatosInvalidosError()
+
     return prisma.paciente.update({
       where: { id: pacienteId },
-      data,
+      data: parsed.data,
     })
   }
 

@@ -3,8 +3,7 @@
  * Dominios: Venta Fraccionada (metro, kg, m²), Calculadora de Cortes con Mermas y Presupuestos de Obra con Seña.
  */
 
-import { prisma } from "@/lib/prisma"
-import { OTService } from "@/lib/ot/ot-service"
+import { OTService, OTRecursoNoEncontradoError } from "@/lib/ot/ot-service"
 
 export interface ItemPresupuestoObra {
   productoId?: number
@@ -25,6 +24,9 @@ export interface PresupuestoObraInput {
   senaAbonada?: number
   items: ItemPresupuestoObra[]
 }
+
+/** Recurso (cliente/producto) inexistente o de otra empresa. Alias del error de OTService (las rutas lo mapean a 404). */
+export const RecursoNoEncontradoError = OTRecursoNoEncontradoError
 
 export class FerreteriaService {
   /**
@@ -91,6 +93,8 @@ export class FerreteriaService {
   private otService = new OTService()
 
   async crearPresupuestoObra(empresaId: number, input: PresupuestoObraInput) {
+    // P0 multi-tenant: cliente y productos se validan en OTService.crearOrden (una sola vez).
+
     const subtotal = input.items.reduce((acc, it) => {
       const desc = it.descuentoPorcentaje ? (1 - it.descuentoPorcentaje / 100) : 1
       return acc + (it.cantidad * it.precioUnitario * desc)

@@ -152,7 +152,7 @@ export const INDUSTRY_TEMPLATES: IndustryTemplate[] = [
     emoji: "🧱",
     group: "Comercio de calle",
     tagline: "Mostrador, mayorista y stock crítico.",
-    wowMoment: "Presupuesto por voz con stock en vivo.",
+    wowMoment: "Presupuesto de obra con el stock del mostrador.",
     isRetail: true,
     engancheId: "pos.core",
     goldenPath: "/dashboard/ventas",

@@ -39,7 +39,6 @@ export interface CreateTrabajoDTO {
 }
 
 export interface UpdateTrabajoDTO {
-  clienteId?: number
   tipoOficio?: TipoOficio
   titulo?: string
   descripcion?: string
@@ -51,9 +50,6 @@ export interface UpdateTrabajoDTO {
   opcionElegida?: string
   montoAcordado?: number
   porcentajeSena?: number
-  senaPagada?: boolean
-  saldoPagado?: boolean
-  medioPagoFinal?: string
   fotosAntes?: string[]
   fotosDespues?: string[]
   calificacionEstrellas?: number
@@ -142,7 +138,25 @@ export async function getTrabajoByTokenPublico(tokenPublico: string) {
   })
 }
 
+/** Cliente inexistente o de otra empresa al crear un trabajo. La ruta lo mapea a 404. */
+export class OficioClienteNoEncontradoError extends Error {
+  readonly status = 404
+  constructor() {
+    super("Cliente no encontrado")
+    this.name = "OficioClienteNoEncontradoError"
+  }
+}
+
 export async function createTrabajo(empresaId: number, dto: CreateTrabajoDTO) {
+  // P0 multi-tenant: el cliente debe pertenecer a la empresa.
+  if (dto.clienteId != null) {
+    const cliente = await prisma.cliente.findFirst({
+      where: { id: dto.clienteId, empresaId },
+      select: { id: true },
+    })
+    if (!cliente) throw new OficioClienteNoEncontradoError()
+  }
+
   return prisma.oficioTrabajo.create({
     data: {
       empresaId,
@@ -181,9 +195,6 @@ export async function updateTrabajo(empresaId: number, id: string, dto: UpdateTr
     ...(dto.opcionElegida !== undefined ? { opcionElegida: dto.opcionElegida } : {}),
     ...(dto.montoAcordado !== undefined ? { montoAcordado: dto.montoAcordado } : {}),
     ...(dto.porcentajeSena !== undefined ? { porcentajeSena: dto.porcentajeSena } : {}),
-    ...(dto.senaPagada !== undefined ? { senaPagada: dto.senaPagada } : {}),
-    ...(dto.saldoPagado !== undefined ? { saldoPagado: dto.saldoPagado } : {}),
-    ...(dto.medioPagoFinal !== undefined ? { medioPagoFinal: dto.medioPagoFinal } : {}),
     ...(dto.fotosAntes ? { fotosAntes: dto.fotosAntes } : {}),
     ...(dto.fotosDespues ? { fotosDespues: dto.fotosDespues } : {}),
     ...(dto.calificacionEstrellas !== undefined ? { calificacionEstrellas: dto.calificacionEstrellas } : {}),
@@ -197,9 +208,15 @@ export async function updateTrabajo(empresaId: number, id: string, dto: UpdateTr
       : {}),
   }
 
-  return prisma.oficioTrabajo.update({
-    where: { id },
+  // P0 multi-tenant: scope por empresa; 0 filas => no existe o es de otra empresa.
+  const res = await prisma.oficioTrabajo.updateMany({
+    where: { id, empresaId },
     data,
+  })
+  if (res.count === 0) return null
+
+  return prisma.oficioTrabajo.findFirst({
+    where: { id, empresaId },
     include: {
       cliente: true,
       asignaciones: { include: { operario: true } },

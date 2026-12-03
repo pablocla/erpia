@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getAuthContext } from "@/lib/auth/empresa-guard"
-import { getTrabajos, createTrabajo } from "@/lib/oficios/oficios-service"
+import { getTrabajos, createTrabajo, OficioClienteNoEncontradoError } from "@/lib/oficios/oficios-service"
 import type { EstadoTrabajoOficio } from "@prisma/client"
 
 export async function GET(request: NextRequest) {
@@ -31,6 +31,9 @@ export async function POST(request: NextRequest) {
     const nuevoTrabajo = await createTrabajo(auth.auth.empresaId, body)
     return NextResponse.json({ ok: true, data: nuevoTrabajo }, { status: 201 })
   } catch (error: any) {
+    if (error instanceof OficioClienteNoEncontradoError) {
+      return NextResponse.json({ ok: false, error: error.message }, { status: 404 })
+    }
     return NextResponse.json({ ok: false, error: error.message }, { status: 400 })
   }
 }

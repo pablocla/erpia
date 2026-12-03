@@ -62,11 +62,12 @@ describe("MembresiasService", () => {
   })
 
   it("crearMembresia calcula fechaFin según duracionDias del plan", async () => {
-    mockPrismaClient.planMembresia.findUnique.mockResolvedValue({
+    mockPrismaClient.planMembresia.findFirst.mockResolvedValue({
       id: 1,
       duracionDias: 30,
       nombre: "Mensual",
     })
+    mockPrismaClient.cliente.findFirst.mockResolvedValue({ id: 3 })
     mockPrismaClient.membresia.create.mockResolvedValue({
       id: 10,
       estado: "activa",
@@ -74,7 +75,7 @@ describe("MembresiasService", () => {
       cliente: { id: 3, nombre: "Juan" },
     })
 
-    const membresia = await membresiasService.crearMembresia({
+    const membresia = await membresiasService.crearMembresia(1, {
       planId: 1,
       clienteId: 3,
       fechaInicio: "2026-06-01",
@@ -88,21 +89,36 @@ describe("MembresiasService", () => {
     expect(diffDays).toBe(30)
   })
 
-  it("crearMembresia lanza PLAN_NO_ENCONTRADO si el plan no existe", async () => {
-    mockPrismaClient.planMembresia.findUnique.mockResolvedValue(null)
+  it("crearMembresia lanza PLAN_NO_ENCONTRADO si el plan no es de la empresa", async () => {
+    mockPrismaClient.planMembresia.findFirst.mockResolvedValue(null)
 
     await expect(
-      membresiasService.crearMembresia({
+      membresiasService.crearMembresia(1, {
         planId: 99,
         clienteId: 1,
         fechaInicio: "2026-06-01",
       })
     ).rejects.toThrow("PLAN_NO_ENCONTRADO")
+    expect(mockPrismaClient.membresia.create).not.toHaveBeenCalled()
+  })
+
+  it("crearMembresia lanza CLIENTE_NO_ENCONTRADO si el cliente es de otra empresa", async () => {
+    mockPrismaClient.planMembresia.findFirst.mockResolvedValue({ id: 1, duracionDias: 30 })
+    mockPrismaClient.cliente.findFirst.mockResolvedValue(null)
+
+    await expect(
+      membresiasService.crearMembresia(1, {
+        planId: 1,
+        clienteId: 9,
+        fechaInicio: "2026-06-01",
+      })
+    ).rejects.toThrow("CLIENTE_NO_ENCONTRADO")
+    expect(mockPrismaClient.membresia.create).not.toHaveBeenCalled()
   })
 
   it("renovarMembresia extiende fechaFin desde la fecha actual de fin", async () => {
     const fechaFinActual = new Date("2026-07-01")
-    mockPrismaClient.membresia.findUnique.mockResolvedValue({
+    mockPrismaClient.membresia.findFirst.mockResolvedValue({
       id: 5,
       fechaFin: fechaFinActual,
       plan: { duracionDias: 30 },
@@ -113,7 +129,7 @@ describe("MembresiasService", () => {
       fechaFin: new Date("2026-07-31"),
     })
 
-    await membresiasService.renovarMembresia(5)
+    await membresiasService.renovarMembresia(1, 5)
 
     expect(mockPrismaClient.membresia.update).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -124,17 +140,18 @@ describe("MembresiasService", () => {
   })
 
   it("renovarMembresia lanza MEMBRESIA_NO_ENCONTRADA", async () => {
-    mockPrismaClient.membresia.findUnique.mockResolvedValue(null)
+    mockPrismaClient.membresia.findFirst.mockResolvedValue(null)
 
-    await expect(membresiasService.renovarMembresia(999)).rejects.toThrow(
+    await expect(membresiasService.renovarMembresia(1, 999)).rejects.toThrow(
       "MEMBRESIA_NO_ENCONTRADA"
     )
   })
 
   it("suspenderMembresia actualiza estado a suspendida", async () => {
+    mockPrismaClient.membresia.findFirst.mockResolvedValue({ id: 1 })
     mockPrismaClient.membresia.update.mockResolvedValue({ id: 1, estado: "suspendida" })
 
-    const result = await membresiasService.suspenderMembresia(1)
+    const result = await membresiasService.suspenderMembresia(1, 1)
 
     expect(result.estado).toBe("suspendida")
     expect(mockPrismaClient.membresia.update).toHaveBeenCalledWith({
@@ -144,9 +161,10 @@ describe("MembresiasService", () => {
   })
 
   it("cancelarMembresia actualiza estado a cancelada", async () => {
+    mockPrismaClient.membresia.findFirst.mockResolvedValue({ id: 1 })
     mockPrismaClient.membresia.update.mockResolvedValue({ id: 1, estado: "cancelada" })
 
-    const result = await membresiasService.cancelarMembresia(1)
+    const result = await membresiasService.cancelarMembresia(1, 1)
 
     expect(result.estado).toBe("cancelada")
   })

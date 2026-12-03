@@ -110,6 +110,11 @@ export default function ContabilidadPage() {
       if (hasta) params.set("hasta", hasta)
       if (tipo === "mayor" && cuentaCodigo) params.set("cuenta", cuentaCodigo)
       const res = await authFetch(`/api/contabilidad/exportar-csv?${params}`)
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}))
+        console.error(data.error ?? "No se pudo exportar")
+        return
+      }
       const blob = await res.blob()
       const url = window.URL.createObjectURL(blob)
       const a = document.createElement("a")
@@ -137,7 +142,7 @@ export default function ContabilidadPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold">Contabilidad</h1>
+        <h1 className="text-lg sm:text-xl font-semibold tracking-tight">Contabilidad</h1>
         <p className="text-muted-foreground">Gestión contable y libros obligatorios</p>
       </div>
 

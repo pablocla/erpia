@@ -6,32 +6,16 @@
  */
 
 import { prisma } from "@/lib/prisma"
+import { extraerCodigoCuenta } from "@/lib/contabilidad/movimiento-builder"
+import {
+  armarBalanceGeneral,
+  armarEstadoResultados,
+  type BalanceGeneral,
+  type EstadoResultados,
+  type MovimientoClasificable,
+} from "@/lib/contabilidad/armar-estados"
 
-interface LineaBalance {
-  codigo: string
-  nombre: string
-  categoria: string
-  tipo: string
-  saldo: number
-}
-
-interface BalanceGeneral {
-  fechaCorte: Date
-  activo: { total: number; detalle: LineaBalance[] }
-  pasivo: { total: number; detalle: LineaBalance[] }
-  patrimonioNeto: { total: number; detalle: LineaBalance[] }
-  resultadoEjercicio: number
-  cuadra: boolean
-}
-
-interface EstadoResultados {
-  fechaDesde: Date
-  fechaHasta: Date
-  ingresos: { total: number; detalle: LineaBalance[] }
-  egresos: { total: number; detalle: LineaBalance[] }
-  resultadoBruto: number
-  resultadoNeto: number
-}
+export type { BalanceGeneral, EstadoResultados }
 
 export class EstadosFinancierosService {
   /**
@@ -39,158 +23,44 @@ export class EstadosFinancierosService {
    * Activo = Pasivo + Patrimonio Neto + Resultado del Ejercicio
    */
   async generarBalanceGeneral(fechaCorte: Date, empresaId: number): Promise<BalanceGeneral> {
-    // Get all movements up to fechaCorte
-    const movimientos = await prisma.movimientoContable.findMany({
-      where: {
-        asiento: {
-          fecha: { lte: fechaCorte },
-          empresaId,
-        },
-      },
-      include: {
-        asiento: { select: { fecha: true, empresaId: true } },
-      },
-    })
-
-    // Get plan de cuentas for classification
-    const cuentasContables = await prisma.cuentaContable.findMany({
-      where: { empresaId, activo: true, imputable: true },
-    })
-    const cuentaMap = new Map(cuentasContables.map((c) => [c.codigo, c]))
-
-    // Aggregate saldos by cuenta
-    const saldos = new Map<string, number>()
-    for (const m of movimientos) {
-      const actual = saldos.get(m.cuenta) ?? 0
-      saldos.set(m.cuenta, actual + Number(m.debe) - Number(m.haber))
-    }
-
-    // Classify by tipo
-    const activo: LineaBalance[] = []
-    const pasivo: LineaBalance[] = []
-    const patrimonioNeto: LineaBalance[] = []
-    const ingresos: LineaBalance[] = []
-    const egresos: LineaBalance[] = []
-
-    for (const [codigo, saldo] of saldos) {
-      if (Math.abs(saldo) < 0.01) continue
-
-      const cuenta = cuentaMap.get(codigo)
-      const linea: LineaBalance = {
-        codigo,
-        nombre: cuenta?.nombre ?? codigo,
-        categoria: cuenta?.categoria ?? "",
-        tipo: cuenta?.tipo ?? "activo",
-        saldo,
-      }
-
-      switch (cuenta?.tipo) {
-        case "activo":
-          activo.push(linea)
-          break
-        case "pasivo":
-          pasivo.push({ ...linea, saldo: Math.abs(saldo) })
-          break
-        case "patrimonio":
-          patrimonioNeto.push({ ...linea, saldo: Math.abs(saldo) })
-          break
-        case "ingreso":
-          ingresos.push(linea)
-          break
-        case "egreso":
-          egresos.push(linea)
-          break
-        default:
-          // Cuentas sin clasificar van a activo si saldo deudor, pasivo si acreedor
-          if (saldo > 0) activo.push(linea)
-          else pasivo.push({ ...linea, saldo: Math.abs(saldo) })
-      }
-    }
-
-    // Sort by codigo
-    const sortByCodigo = (a: LineaBalance, b: LineaBalance) => a.codigo.localeCompare(b.codigo)
-    activo.sort(sortByCodigo)
-    pasivo.sort(sortByCodigo)
-    patrimonioNeto.sort(sortByCodigo)
-
-    const totalActivo = activo.reduce((s, l) => s + l.saldo, 0)
-    const totalPasivo = pasivo.reduce((s, l) => s + l.saldo, 0)
-    const totalPN = patrimonioNeto.reduce((s, l) => s + l.saldo, 0)
-    const totalIngresos = ingresos.reduce((s, l) => s + Math.abs(l.saldo), 0)
-    const totalEgresos = egresos.reduce((s, l) => s + Math.abs(l.saldo), 0)
-    const resultadoEjercicio = totalIngresos - totalEgresos
-
-    return {
-      fechaCorte,
-      activo: { total: totalActivo, detalle: activo },
-      pasivo: { total: totalPasivo, detalle: pasivo },
-      patrimonioNeto: { total: totalPN, detalle: patrimonioNeto },
-      resultadoEjercicio,
-      cuadra: Math.abs(totalActivo - (totalPasivo + totalPN + resultadoEjercicio)) < 0.01,
-    }
+    const movimientos = await this.cargarMovimientos(empresaId, { lte: fechaCorte })
+    return armarBalanceGeneral(movimientos, fechaCorte)
   }
 
   /**
    * Estado de Resultados (P&L) — Ingresos vs Egresos en un período
    */
   async generarEstadoResultados(fechaDesde: Date, fechaHasta: Date, empresaId: number): Promise<EstadoResultados> {
+    const movimientos = await this.cargarMovimientos(empresaId, { gte: fechaDesde, lte: fechaHasta })
+    return armarEstadoResultados(movimientos, fechaDesde, fechaHasta)
+  }
+
+  private async cargarMovimientos(
+    empresaId: number,
+    fecha: { gte?: Date; lte?: Date },
+  ): Promise<MovimientoClasificable[]> {
     const movimientos = await prisma.movimientoContable.findMany({
-      where: {
-        asiento: {
-          fecha: { gte: fechaDesde, lte: fechaHasta },
-          empresaId,
-        },
-      },
+      where: { asiento: { fecha, empresaId } },
       include: {
-        asiento: { select: { fecha: true, empresaId: true } },
+        cuentaContable: { select: { codigo: true, nombre: true, tipo: true, categoria: true } },
       },
     })
 
-    const cuentasContables = await prisma.cuentaContable.findMany({
-      where: { empresaId, activo: true, imputable: true, tipo: { in: ["ingreso", "egreso"] } },
+    const cuentas = await prisma.cuentaContable.findMany({
+      where: { empresaId, activo: true },
+      select: { codigo: true, nombre: true, tipo: true, categoria: true },
     })
-    const cuentaMap = new Map(cuentasContables.map((c) => [c.codigo, c]))
+    const porCodigo = new Map(cuentas.map((c) => [c.codigo, c]))
 
-    const saldos = new Map<string, number>()
-    for (const m of movimientos) {
-      const actual = saldos.get(m.cuenta) ?? 0
-      saldos.set(m.cuenta, actual + Number(m.debe) - Number(m.haber))
-    }
-
-    const ingresos: LineaBalance[] = []
-    const egresos: LineaBalance[] = []
-
-    for (const [codigo, saldo] of saldos) {
-      const cuenta = cuentaMap.get(codigo)
-      if (!cuenta) continue
-
-      const linea: LineaBalance = {
-        codigo,
-        nombre: cuenta.nombre,
-        categoria: cuenta.categoria,
-        tipo: cuenta.tipo,
-        saldo: Math.abs(saldo),
+    return movimientos.map((m) => {
+      const porLabel = porCodigo.get(extraerCodigoCuenta(m.cuenta))
+      return {
+        cuenta: m.cuenta,
+        debe: Number(m.debe),
+        haber: Number(m.haber),
+        cuentaContable: m.cuentaContable ?? porLabel ?? null,
       }
-
-      if (cuenta.tipo === "ingreso") ingresos.push(linea)
-      else if (cuenta.tipo === "egreso") egresos.push(linea)
-    }
-
-    const sortByCodigo = (a: LineaBalance, b: LineaBalance) => a.codigo.localeCompare(b.codigo)
-    ingresos.sort(sortByCodigo)
-    egresos.sort(sortByCodigo)
-
-    const totalIngresos = ingresos.reduce((s, l) => s + l.saldo, 0)
-    const totalEgresos = egresos.reduce((s, l) => s + l.saldo, 0)
-
-    return {
-      fechaDesde,
-      fechaHasta,
-      ingresos: { total: totalIngresos, detalle: ingresos },
-      egresos: { total: totalEgresos, detalle: egresos },
-      resultadoBruto: totalIngresos - totalEgresos,
-      resultadoNeto: totalIngresos - totalEgresos,
-    }
+    })
   }
 
   /**
@@ -202,31 +72,34 @@ export class EstadosFinancierosService {
     const ejercicio = await prisma.ejercicioContable.findUnique({
       where: { id: ejercicioId },
     })
-    if (!ejercicio) throw new Error("Ejercicio no encontrado")
+    if (!ejercicio || ejercicio.empresaId !== empresaId) throw new Error("Ejercicio no encontrado")
     if (ejercicio.estado === "cerrado") throw new Error("El ejercicio ya está cerrado")
 
     // Get P&L for the exercise period
-    const eerr = await this.generarEstadoResultados(ejercicio.fechaInicio, ejercicio.fechaFin, empresaId)
+    const inicio = new Date(ejercicio.fechaInicio)
+    inicio.setHours(0, 0, 0, 0)
+    const fin = new Date(ejercicio.fechaFin)
+    fin.setHours(23, 59, 59, 999)
+    const eerr = await this.generarEstadoResultados(inicio, fin, empresaId)
 
     // Build refundición movements
     const movimientos: { cuenta: string; debe: number; haber: number }[] = []
 
-    // Close income accounts (debit to zero them)
+    const etiqueta = (codigo: string, nombre: string) => (nombre && nombre !== codigo ? `${codigo} ${nombre}` : codigo)
+
     for (const ingreso of eerr.ingresos.detalle) {
-      if (ingreso.saldo > 0) {
-        movimientos.push({ cuenta: ingreso.codigo, debe: ingreso.saldo, haber: 0 })
-      }
+      const cuenta = etiqueta(ingreso.codigo, ingreso.nombre)
+      if (ingreso.saldo > 0) movimientos.push({ cuenta, debe: ingreso.saldo, haber: 0 })
+      else if (ingreso.saldo < 0) movimientos.push({ cuenta, debe: 0, haber: Math.abs(ingreso.saldo) })
     }
 
-    // Close expense accounts (credit to zero them)
     for (const egreso of eerr.egresos.detalle) {
-      if (egreso.saldo > 0) {
-        movimientos.push({ cuenta: egreso.codigo, debe: 0, haber: egreso.saldo })
-      }
+      const cuenta = etiqueta(egreso.codigo, egreso.nombre)
+      if (egreso.saldo > 0) movimientos.push({ cuenta, debe: 0, haber: egreso.saldo })
+      else if (egreso.saldo < 0) movimientos.push({ cuenta, debe: Math.abs(egreso.saldo), haber: 0 })
     }
 
-    // Net result to "Resultados del Ejercicio" account
-    const ctaResultado = "3.3" // Patrimonio → Resultados del Ejercicio
+    const ctaResultado = "3.3 Resultados del ejercicio"
     if (eerr.resultadoNeto > 0) {
       movimientos.push({ cuenta: ctaResultado, debe: 0, haber: eerr.resultadoNeto })
     } else if (eerr.resultadoNeto < 0) {

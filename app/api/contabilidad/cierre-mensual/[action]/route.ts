@@ -1,6 +1,7 @@
 ﻿import { type NextRequest, NextResponse } from "next/server"
 import { getAuthContext } from "@/lib/auth/empresa-guard"
 import { prisma } from "@/lib/prisma"
+import { estadosFinancierosService } from "@/lib/contabilidad/estados-financieros-service"
 
 export async function POST(
   request: NextRequest,
@@ -11,6 +12,24 @@ export async function POST(
     if (!auth.ok) return auth.response
 
     const { action } = await params
+
+    if (action === "refundicion") {
+      const ejercicioAbierto = await prisma.ejercicioContable.findFirst({
+        where: { empresaId: auth.auth.empresaId, estado: "abierto" },
+        orderBy: { fechaInicio: "desc" },
+      })
+      if (!ejercicioAbierto) {
+        return NextResponse.json(
+          { error: "No hay un ejercicio abierto para refundir. Creá el ejercicio antes de cerrar." },
+          { status: 400 },
+        )
+      }
+      const resultado = await estadosFinancierosService.cerrarEjercicio(
+        ejercicioAbierto.id,
+        auth.auth.empresaId,
+      )
+      return NextResponse.json({ success: true, result: resultado })
+    }
 
     const result = await prisma.$transaction(async (tx) => {
       // Obtenemos el último número de asiento
@@ -46,42 +65,14 @@ export async function POST(
         })
       } 
       
-      if (action === "refundicion") {
-        // En un caso real: cerrar cuentas de resultado y transferir a patrimonio neto
-        const asientoRefundicion = await tx.asientoContable.create({
-          data: {
-            empresaId: auth.auth.empresaId,
-            numero: nroAsiento,
-            fecha: new Date(),
-            descripcion: "Asiento de Refundición de Resultados (Cierre)",
-            tipo: "manual"
-          }
-        })
-
-        // Buscar el ejercicio abierto y cerrarlo
-        const ejercicioAbierto = await tx.ejercicioContable.findFirst({
-          where: { empresaId: auth.auth.empresaId, estado: "abierto" }
-        })
-
-        if (ejercicioAbierto) {
-          await tx.ejercicioContable.update({
-            where: { id: ejercicioAbierto.id },
-            data: { 
-              estado: "cerrado", 
-              fechaCierre: new Date(),
-              asientoCierreId: asientoRefundicion.id
-            }
-          })
-        }
-        return asientoRefundicion
-      }
-
       throw new Error("Acción de cierre no reconocida")
     })
 
     return NextResponse.json({ success: true, result })
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : "Error interno"
     console.error("Error en cierre mensual:", error)
-    return NextResponse.json({ error: error.message || "Error interno" }, { status: 500 })
+    const negocio = /no encontrado|ya está cerrado|No hay movimientos|no reconocida|ejercicio abierto/i.test(message)
+    return NextResponse.json({ error: message }, { status: negocio ? 400 : 500 })
   }
 }

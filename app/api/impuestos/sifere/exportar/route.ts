@@ -2,9 +2,8 @@ import { NextRequest, NextResponse } from "next/server"
 import { getAuthContext } from "@/lib/auth/empresa-guard"
 import { prisma } from "@/lib/prisma"
 import {
+  cargarRegistrosSifere,
   generarArchivoPlanoSIFERE_CM03,
-  JURISDICCIONES_CONVENIO,
-  type SifereJurisdiccionRecord,
 } from "@/lib/impuestos/sifere-export-service"
 
 export async function POST(request: NextRequest) {
@@ -13,47 +12,39 @@ export async function POST(request: NextRequest) {
 
   try {
     const body = await request.json()
-    const { periodo } = body // YYYYMM
+    const periodo = typeof body?.periodo === "string" ? body.periodo : ""
 
-    if (!periodo) {
+    if (!/^\d{6}$/.test(periodo)) {
       return NextResponse.json({ ok: false, error: "El periodo YYYYMM es requerido" }, { status: 400 })
     }
 
     const empresa = await prisma.empresa.findUnique({
       where: { id: auth.auth.empresaId },
+      select: { cuit: true },
     })
 
     if (!empresa) {
       return NextResponse.json({ ok: false, error: "Empresa no encontrada" }, { status: 404 })
     }
 
-    // Datos simulados / reales del periodo de facturación multi-jurisdicción
-    const registros: SifereJurisdiccionRecord[] = [
-      {
-        codigoJurisdiccion: "901",
-        nombreJurisdiccion: "CABA",
-        coeficienteUnificado: 0.6,
-        baseImponible: 1500000.0,
-        alicuota: 3.0,
-        impuestoDeterminado: 45000.0,
-        retencionesSufridas: 12000.0,
-        percepcionesSufridas: 5000.0,
-        saldoAFavorAnterior: 0,
-        saldoFinal: 28000.0,
-      },
-      {
-        codigoJurisdiccion: "902",
-        nombreJurisdiccion: "Buenos Aires (ARBA)",
-        coeficienteUnificado: 0.4,
-        baseImponible: 1000000.0,
-        alicuota: 3.5,
-        impuestoDeterminado: 35000.0,
-        retencionesSufridas: 8000.0,
-        percepcionesSufridas: 3500.0,
-        saldoAFavorAnterior: 0,
-        saldoFinal: 23500.0,
-      },
-    ]
+    const { registros, sinCodigo } = await cargarRegistrosSifere(auth.auth.empresaId, periodo)
+
+    if (sinCodigo.length > 0) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error: `Hay jurisdicciones sin código SIFERE: ${sinCodigo.join(", ")}. No se armó el archivo para no mezclar datos.`,
+        },
+        { status: 422 },
+      )
+    }
+
+    if (registros.length === 0) {
+      return NextResponse.json(
+        { ok: false, error: "No hay liquidación de IIBB de esta empresa para ese período." },
+        { status: 404 },
+      )
+    }
 
     const contenidoTxt = generarArchivoPlanoSIFERE_CM03(empresa.cuit, periodo, registros)
 
@@ -61,10 +52,11 @@ export async function POST(request: NextRequest) {
       status: 200,
       headers: {
         "Content-Type": "text/plain; charset=utf-8",
-        "Content-Disposition": `attachment; filename="SIFERE_CM03_${empresa.cuit}_${periodo}.txt"`,
+        "Content-Disposition": `attachment; filename="SIFERE_CM03_${empresa.cuit.replace(/\D/g, "")}_${periodo}.txt"`,
       },
     })
-  } catch (error: any) {
-    return NextResponse.json({ ok: false, error: error.message }, { status: 500 })
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : "Error al exportar SIFERE"
+    return NextResponse.json({ ok: false, error: message }, { status: 500 })
   }
 }

@@ -23,7 +23,8 @@ export async function GET(request: NextRequest) {
 
     const { searchParams } = new URL(request.url)
     const anio = searchParams.get("anio")
-    const empresaId = (usuario as any).empresaId ?? 1
+    const empresaId = (usuario as { empresaId?: number }).empresaId
+    if (!empresaId) return NextResponse.json({ error: "Token sin empresaId" }, { status: 403 })
 
     if (anio) {
       const meses = await periodoFiscalService.getAnioCompleto(empresaId, parseInt(anio, 10))
@@ -58,7 +59,8 @@ export async function POST(request: NextRequest) {
     }
 
     const { mes, anio, observaciones } = validacion.data
-    const empresaId = (usuario as any).empresaId ?? 1
+    const empresaId = (usuario as { empresaId?: number }).empresaId
+    if (!empresaId) return NextResponse.json({ error: "Token sin empresaId" }, { status: 403 })
     const usuarioId = (usuario as any).id ?? 1
 
     const result = await periodoFiscalService.cerrarPeriodo(mes, anio, empresaId, usuarioId, observaciones)
@@ -89,7 +91,8 @@ export async function PATCH(request: NextRequest) {
     }
 
     const { mes, anio } = validacion.data
-    const empresaId = (usuario as any).empresaId ?? 1
+    const empresaId = (usuario as { empresaId?: number }).empresaId
+    if (!empresaId) return NextResponse.json({ error: "Token sin empresaId" }, { status: 403 })
     const usuarioId = (usuario as any).id ?? 1
 
     const result = await periodoFiscalService.reabrirPeriodo(mes, anio, empresaId, usuarioId)

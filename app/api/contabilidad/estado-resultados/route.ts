@@ -1,26 +1,32 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { estadosFinancierosService } from "@/lib/contabilidad/estados-financieros-service"
-import { verificarToken } from "@/lib/auth/middleware"
+import { parseFechaDia } from "@/lib/contabilidad/fechas"
+import { getAuthContext } from "@/lib/auth/empresa-guard"
 
 export async function GET(request: NextRequest) {
   try {
-    const usuario = await verificarToken(request)
-    if (!usuario) return NextResponse.json({ error: "No autorizado" }, { status: 401 })
+    const ctx = await getAuthContext(request)
+    if (!ctx.ok) return ctx.response
 
-    const { searchParams } = new URL(request.url)
-    const empresaId = usuario.empresaId ?? 1
-
+    const { searchParams } = request.nextUrl
     const hoy = new Date()
-    const fechaDesde = searchParams.get("fechaDesde")
-      ? new Date(searchParams.get("fechaDesde")!)
-      : new Date(hoy.getFullYear(), 0, 1) // 1 de enero del año actual
-    const fechaHasta = searchParams.get("fechaHasta")
-      ? new Date(searchParams.get("fechaHasta")!)
-      : hoy
+    const desdeRaw = searchParams.get("fechaDesde")
+    const hastaRaw = searchParams.get("fechaHasta")
+    const fechaDesde = desdeRaw
+      ? parseFechaDia(desdeRaw, false)
+      : new Date(hoy.getFullYear(), 0, 1)
+    const fechaHasta = hastaRaw ? parseFechaDia(hastaRaw, true) : hoy
 
-    const eerr = await estadosFinancierosService.generarEstadoResultados(fechaDesde, fechaHasta, empresaId)
+    if (!fechaDesde || !fechaHasta) {
+      return NextResponse.json({ error: "Fecha invalida. Usá YYYY-MM-DD." }, { status: 400 })
+    }
 
-    return NextResponse.json({ success: true, ...eerr })
+    const estado = await estadosFinancierosService.generarEstadoResultados(
+      fechaDesde,
+      fechaHasta,
+      ctx.auth.empresaId,
+    )
+    return NextResponse.json({ success: true, ...estado })
   } catch (error) {
     console.error("Error al generar estado de resultados:", error)
     return NextResponse.json({ error: "Error al generar estado de resultados" }, { status: 500 })

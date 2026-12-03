@@ -4,6 +4,7 @@ import { getCuentaLabel } from "@/lib/config/parametro-service"
 import { resolveCuentaCobro, resolveCuentaPago } from "@/lib/contabilidad/medio-pago-cuentas"
 import { periodoFiscalService } from "@/lib/contabilidad/periodo-fiscal-service"
 import { buildMovimientosConCentro } from "@/lib/contabilidad/movimiento-builder"
+import { filasACsv } from "@/lib/contabilidad/informe-csv"
 import { notificarEjecucionPresupuesto } from "@/lib/contabilidad/presupuesto-ejecucion-hook"
 import {
   snapshotCostosEnFactura,
@@ -273,19 +274,39 @@ export class AsientoService {
     }))
   }
 
-  async exportarAsientosCSV(fechaDesde: Date, fechaHasta: Date): Promise<string> {
-    const asientos = await this.obtenerLibroDiario(fechaDesde, fechaHasta)
+  async exportarAsientosCSV(fechaDesde: Date, fechaHasta: Date, empresaId: number): Promise<string> {
+    const asientos = await this.obtenerLibroDiario(fechaDesde, fechaHasta, empresaId)
+    const rows = asientos.flatMap((asiento) =>
+      asiento.movimientos.map((mov) => [
+        asiento.numero,
+        asiento.fecha.toISOString().split("T")[0],
+        asiento.descripcion,
+        mov.cuenta,
+        Number(mov.debe),
+        Number(mov.haber),
+      ]),
+    )
+    return filasACsv(["Numero", "Fecha", "Descripcion", "Cuenta", "Debe", "Haber"], rows)
+  }
 
-    let csv = "Número,Fecha,Descripción,Cuenta,Debe,Haber\n"
+  async exportarLibroMayorCSV(cuenta: string, fechaDesde: Date, fechaHasta: Date, empresaId: number): Promise<string> {
+    const movimientos = await this.obtenerLibroMayor(cuenta, fechaDesde, fechaHasta, empresaId)
+    const rows = movimientos.map((mov) => [
+      mov.asiento.fecha.toISOString().split("T")[0],
+      mov.asiento.numero,
+      mov.asiento.descripcion,
+      mov.cuenta,
+      mov.debe,
+      mov.haber,
+      mov.saldo,
+    ])
+    return filasACsv(["Fecha", "Numero", "Descripcion", "Cuenta", "Debe", "Haber", "Saldo"], rows)
+  }
 
-    asientos.forEach((asiento) => {
-      asiento.movimientos.forEach((mov) => {
-        const fecha = asiento.fecha.toISOString().split("T")[0]
-        csv += `${asiento.numero},"${fecha}","${asiento.descripcion}","${mov.cuenta}",${Number(mov.debe)},${Number(mov.haber)}\n`
-      })
-    })
-
-    return csv
+  async exportarBalanceSumasCSV(empresaId: number): Promise<string> {
+    const lineas = await this.obtenerBalanceSumas(empresaId)
+    const rows = lineas.map((l) => [l.cuenta, l.debe, l.haber, l.saldo])
+    return filasACsv(["Cuenta", "Debe", "Haber", "Saldo"], rows)
   }
 
   async generarAsientoNC(ncId: number, empresaId?: number): Promise<void> {

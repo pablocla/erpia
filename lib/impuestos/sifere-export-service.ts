@@ -13,6 +13,108 @@ export interface SifereJurisdiccionRecord {
   saldoFinal: number
 }
 
+const JURISDICCION_INTERNA: Record<string, string> = {
+  CABA: "901",
+  PBA: "902",
+  CAT: "903",
+  CBA: "904",
+  COR: "904",
+  CTES: "905",
+  CHA: "906",
+  CHU: "907",
+  ER: "908",
+  FOR: "909",
+  JUJ: "910",
+  LPA: "911",
+  LR: "912",
+  MZA: "913",
+  MIS: "914",
+  NQN: "915",
+  RN: "916",
+  SAL: "917",
+  SJ: "918",
+  SL: "919",
+  SC: "920",
+  SF: "921",
+  SDE: "922",
+  TFU: "923",
+  TUC: "924",
+}
+
+export interface PeriodoSifereInput {
+  jurisdiccion: string
+  baseImponible: number
+  alicuota: number
+  montoDevengado: number
+  montoPercibido: number
+  saldo: number
+}
+
+export function codigoSifere(jurisdiccion: string): { codigo: string; nombre: string } | null {
+  const limpia = jurisdiccion.trim().toUpperCase()
+  const porNombre = JURISDICCIONES_CONVENIO.find(
+    (j) => j.codigo === limpia || j.nombre.toUpperCase() === limpia,
+  )
+  if (porNombre) return { codigo: porNombre.codigo, nombre: porNombre.nombre }
+  const codigo = JURISDICCION_INTERNA[limpia]
+  if (!codigo) return null
+  const oficial = JURISDICCIONES_CONVENIO.find((j) => j.codigo === codigo)
+  return oficial ? { codigo: oficial.codigo, nombre: oficial.nombre } : { codigo, nombre: jurisdiccion }
+}
+
+/**
+ * Arma el CM03 con los períodos IIBB guardados.
+ * Retenciones: el período no las guarda, así que van en 0.
+ * Coeficiente: participación de la base del período. No es el coeficiente unificado de CM05.
+ */
+export function periodosARegistrosSifere(periodos: PeriodoSifereInput[]): {
+  registros: SifereJurisdiccionRecord[]
+  sinCodigo: string[]
+} {
+  const sinCodigo: string[] = []
+  const mapeados: { periodo: PeriodoSifereInput; codigo: string; nombre: string }[] = []
+  for (const periodo of periodos) {
+    const codigo = codigoSifere(periodo.jurisdiccion)
+    if (!codigo) {
+      sinCodigo.push(periodo.jurisdiccion)
+      continue
+    }
+    mapeados.push({ periodo, ...codigo })
+  }
+
+  const totalBase = mapeados.reduce((s, item) => s + item.periodo.baseImponible, 0)
+  const registros = mapeados.map(({ periodo, codigo, nombre }) => ({
+    codigoJurisdiccion: codigo,
+    nombreJurisdiccion: nombre,
+    coeficienteUnificado: totalBase > 0 ? periodo.baseImponible / totalBase : 0,
+    baseImponible: periodo.baseImponible,
+    alicuota: periodo.alicuota,
+    impuestoDeterminado: periodo.montoDevengado,
+    retencionesSufridas: 0,
+    percepcionesSufridas: periodo.montoPercibido,
+    saldoAFavorAnterior: 0,
+    saldoFinal: periodo.saldo,
+  }))
+
+  return { registros, sinCodigo }
+}
+
+export async function cargarRegistrosSifere(empresaId: number, periodo: string) {
+  if (!/^\d{6}$/.test(periodo)) {
+    throw new Error("Periodo invalido. Usá YYYYMM.")
+  }
+  const anio = Number(periodo.slice(0, 4))
+  const mes = Number(periodo.slice(4, 6))
+  if (mes < 1 || mes > 12) throw new Error("Mes invalido")
+
+  const periodos = await prisma.periodoIIBB.findMany({
+    where: { empresaId, mes, anio },
+    orderBy: { jurisdiccion: "asc" },
+  })
+
+  return periodosARegistrosSifere(periodos)
+}
+
 export const JURISDICCIONES_CONVENIO = [
   { codigo: "901", nombre: "CABA" },
   { codigo: "902", nombre: "Buenos Aires (ARBA)" },

@@ -18,14 +18,21 @@ export default function CierreMensualPage() {
     setIsProcessing(true)
     try {
       const res = await authFetch(`/api/contabilidad/cierre-mensual/${actionEndpoint}`, { method: "POST" })
-      if (!res.ok) throw new Error("Fallo en la ejecución")
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}))
+        throw new Error(data.error ?? "Fallo en la ejecución")
+      }
       
       setCompletedSteps(prev => [...prev, currentStep])
       if (currentStep < 3) setStep(currentStep + 1)
       
       toast({ title: "Completado", description: "Proceso ejecutado exitosamente." })
     } catch (error) {
-      toast({ title: "Error", description: "Hubo un problema al ejecutar el proceso.", variant: "destructive" })
+      toast({
+        title: "Error",
+        description: error instanceof Error ? error.message : "Hubo un problema al ejecutar el proceso.",
+        variant: "destructive",
+      })
     } finally {
       setIsProcessing(false)
     }
@@ -49,8 +56,8 @@ export default function CierreMensualPage() {
     {
       id: 3,
       title: "Refundición de Resultados",
-      description: "Lleva las cuentas de resultados (ingresos y egresos) a cero y transfiere el neto a Resultado del Ejercicio.",
-      icon: <BookOpen className="w-6 h-6 text-emerald-500" />,
+      description: "Cierra el ejercicio abierto: lleva ingresos y egresos a cero y transfiere el neto a Resultados del ejercicio. Si no hay ejercicio abierto, no genera asiento.",
+      icon: <BookOpen className="w-6 h-6 text-[var(--status-success)]" />,
       endpoint: "refundicion"
     }
   ]
@@ -59,7 +66,7 @@ export default function CierreMensualPage() {
     <div className="p-6 space-y-6 max-w-4xl mx-auto">
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Cierre de Ejercicio</h1>
+          <h1 className="text-lg sm:text-xl font-semibold tracking-tight">Cierre de Ejercicio</h1>
           <p className="text-muted-foreground">Asistente para la ejecución de procesos contables de fin de período.</p>
         </div>
       </div>
@@ -80,14 +87,14 @@ export default function CierreMensualPage() {
           const isLocked = s.id > step && !completedSteps.includes(s.id - 1)
 
           return (
-            <Card key={s.id} className={`${isActive ? "border-primary shadow-sm" : ""} ${isLocked ? "opacity-60" : ""}`}>
+            <Card key={s.id} className={`${isActive ? "border-primary" : ""} ${isLocked ? "opacity-60" : ""}`}>
               <CardContent className="flex items-center p-6 gap-6">
                 <div className="shrink-0">
                   {isCompleted ? (
-                    <CheckCircle2 className="w-8 h-8 text-emerald-500" />
+                    <CheckCircle2 className="w-8 h-8 text-[var(--status-success)]" />
                   ) : isActive ? (
                     <div className="relative">
-                      <Circle className="w-8 h-8 text-primary animate-pulse" />
+                      <Circle className="w-8 h-8 text-muted-foreground animate-pulse" />
                       <div className="absolute inset-0 flex items-center justify-center text-xs font-bold text-primary">{s.id}</div>
                     </div>
                   ) : (
@@ -122,12 +129,12 @@ export default function CierreMensualPage() {
       </div>
       
       {completedSteps.length === 3 && (
-        <Card className="bg-emerald-50 border-emerald-200">
+        <Card className="bg-[var(--status-success-muted)] border-[var(--status-success-border)]">
           <CardContent className="flex flex-col items-center p-8 text-center space-y-4">
-            <CheckCircle2 className="w-12 h-12 text-emerald-600" />
+            <CheckCircle2 className="w-12 h-12 text-[var(--status-success)]" />
             <div>
-              <h2 className="text-xl font-bold text-emerald-900">¡Cierre Contable Finalizado!</h2>
-              <p className="text-emerald-700">Todos los asientos automáticos fueron generados correctamente. Ya puede emitir el Balance de Sumas y Saldos final.</p>
+              <h2 className="text-xl font-bold text-[var(--status-success-foreground)]">¡Cierre Contable Finalizado!</h2>
+              <p className="text-[var(--status-success)]">Todos los asientos automáticos fueron generados correctamente. Ya puede emitir el Balance de Sumas y Saldos final.</p>
             </div>
           </CardContent>
         </Card>

@@ -112,7 +112,8 @@ const ROUTES: RouteItem[] = [
   // Contabilidad
   { href: "/dashboard/contabilidad", label: "Asientos Contables", icon: BookOpen, section: "Contabilidad", keywords: ["asiento", "diario"] },
   { href: "/dashboard/contabilidad/plan-cuentas", label: "Plan de Cuentas", icon: BookOpen, section: "Contabilidad", keywords: ["cuenta", "plan"] },
-  { href: "/dashboard/contabilidad/balance", label: "Balances", icon: BarChart3, section: "Contabilidad", keywords: ["balance", "EERR", "patrimonio"] },
+  { href: "/dashboard/contabilidad/balance", label: "Balance general", icon: BarChart3, section: "Contabilidad", keywords: ["balance", "patrimonio", "situacion"] },
+  { href: "/dashboard/contabilidad/estado-resultados", label: "Estado de resultados", icon: BarChart3, section: "Contabilidad", keywords: ["EERR", "resultados", "perdidas", "ganancias"] },
   { href: "/dashboard/contabilidad/periodos", label: "Períodos Fiscales", icon: Clock, section: "Contabilidad", keywords: ["periodo", "ejercicio"] },
   // Impuestos
   { href: "/dashboard/impuestos", label: "IVA / Libros Fiscales", icon: FileText, section: "Fiscal", keywords: ["iva", "libro", "fiscal"] },

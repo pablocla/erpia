@@ -1,14 +1,14 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { estadosFinancierosService } from "@/lib/contabilidad/estados-financieros-service"
-import { verificarToken } from "@/lib/auth/middleware"
+import { getAuthContext } from "@/lib/auth/empresa-guard"
 import { prisma } from "@/lib/prisma"
 
 export async function GET(request: NextRequest) {
   try {
-    const usuario = await verificarToken(request)
-    if (!usuario) return NextResponse.json({ error: "No autorizado" }, { status: 401 })
+    const ctx = await getAuthContext(request)
+    if (!ctx.ok) return ctx.response
 
-    const empresaId = usuario.empresaId ?? 1
+    const empresaId = ctx.auth.empresaId
 
     const ejercicios = await prisma.ejercicioContable.findMany({
       where: { empresaId },
@@ -24,10 +24,10 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const usuario = await verificarToken(request)
-    if (!usuario) return NextResponse.json({ error: "No autorizado" }, { status: 401 })
+    const ctx = await getAuthContext(request)
+    if (!ctx.ok) return ctx.response
 
-    const empresaId = usuario.empresaId ?? 1
+    const empresaId = ctx.auth.empresaId
     const body = await request.json()
 
     if (body.accion === "cerrar") {

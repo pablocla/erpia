@@ -33,6 +33,9 @@ export async function PUT(
   try {
     const body = await request.json()
     const actualizado = await updateTrabajo(auth.auth.empresaId, params.id, body)
+    if (!actualizado) {
+      return NextResponse.json({ ok: false, error: "Trabajo no encontrado" }, { status: 404 })
+    }
     return NextResponse.json({ ok: true, data: actualizado })
   } catch (error: any) {
     return NextResponse.json({ ok: false, error: error.message }, { status: 400 })

@@ -23,7 +23,7 @@ export default function CerradurasPage() {
   return (
     <PageShell>
       <div>
-        <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
+        <h1 className="text-lg sm:text-xl font-semibold tracking-tight flex items-center gap-2">
           <Key className="h-6 w-6" /> Cerraduras Inteligentes
         </h1>
         <p className="text-muted-foreground">Supervisión de cerraduras IoT y vinculación de habitaciones</p>

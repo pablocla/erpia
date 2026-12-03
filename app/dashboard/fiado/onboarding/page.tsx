@@ -17,10 +17,10 @@ export default function FiadoOnboardingPage() {
 
   return (
     <div className="flex min-h-[80vh] items-center justify-center p-4">
-      <Card className="max-w-2xl border-primary/20 shadow-xl bg-gradient-to-br from-background to-primary/5">
+      <Card className="max-w-2xl border-primary/20">
         <CardHeader className="text-center pb-8">
           <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
-            <BookOpen className="h-8 w-8 text-primary" />
+            <BookOpen className="h-8 w-8 text-muted-foreground" />
           </div>
           <CardTitle className="text-3xl font-extrabold tracking-tight text-gradient">
             Tu libreta digital ya está lista
@@ -33,7 +33,7 @@ export default function FiadoOnboardingPage() {
         <CardContent className="space-y-6">
           <div className="grid gap-4 md:grid-cols-2">
             <div className="flex items-start gap-3 rounded-lg border p-4 bg-card/50">
-              <CheckCircle2 className="mt-0.5 h-5 w-5 text-emerald-500 shrink-0" />
+              <CheckCircle2 className="mt-0.5 h-5 w-5 text-[var(--status-success)] shrink-0" />
               <div>
                 <h4 className="font-semibold text-sm">Cobro Inmediato</h4>
                 <p className="text-xs text-muted-foreground mt-1">
@@ -43,7 +43,7 @@ export default function FiadoOnboardingPage() {
             </div>
 
             <div className="flex items-start gap-3 rounded-lg border p-4 bg-card/50">
-              <MessageCircle className="mt-0.5 h-5 w-5 text-emerald-500 shrink-0" />
+              <MessageCircle className="mt-0.5 h-5 w-5 text-[var(--status-success)] shrink-0" />
               <div>
                 <h4 className="font-semibold text-sm">Notificaciones WhatsApp</h4>
                 <p className="text-xs text-muted-foreground mt-1">
@@ -53,7 +53,7 @@ export default function FiadoOnboardingPage() {
             </div>
 
             <div className="flex items-start gap-3 rounded-lg border p-4 bg-card/50">
-              <Wallet className="mt-0.5 h-5 w-5 text-emerald-500 shrink-0" />
+              <Wallet className="mt-0.5 h-5 w-5 text-[var(--status-success)] shrink-0" />
               <div>
                 <h4 className="font-semibold text-sm">Límites de Crédito</h4>
                 <p className="text-xs text-muted-foreground mt-1">
@@ -63,7 +63,7 @@ export default function FiadoOnboardingPage() {
             </div>
 
             <div className="flex items-start gap-3 rounded-lg border p-4 bg-card/50">
-              <BookOpen className="mt-0.5 h-5 w-5 text-emerald-500 shrink-0" />
+              <BookOpen className="mt-0.5 h-5 w-5 text-[var(--status-success)] shrink-0" />
               <div>
                 <h4 className="font-semibold text-sm">Integrado al POS</h4>
                 <p className="text-xs text-muted-foreground mt-1">

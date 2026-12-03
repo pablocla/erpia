@@ -130,10 +130,10 @@ export default function CiberseguridadPage() {
             <CardTitle className="text-sm font-medium">
               Puntuación de Seguridad
             </CardTitle>
-            <ShieldCheck className="h-4 w-4 text-emerald-500" />
+            <ShieldCheck className="h-4 w-4 text-[var(--status-success)]" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-emerald-500">92/100</div>
+            <div className="text-2xl font-bold text-[var(--status-success)]">92/100</div>
             <p className="text-xs text-muted-foreground mt-1">
               +2 puntos desde la última semana
             </p>
@@ -145,12 +145,12 @@ export default function CiberseguridadPage() {
             <CardTitle className="text-sm font-medium">
               Estado Base de Datos
             </CardTitle>
-            <Database className="h-4 w-4 text-emerald-500" />
+            <Database className="h-4 w-4 text-[var(--status-success)]" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">Conectada</div>
             <div className="flex items-center mt-1">
-              <Badge variant="outline" className="bg-emerald-500/10 text-emerald-500 hover:bg-emerald-500/20 border-emerald-500/20">
+              <Badge variant="outline" className="bg-[var(--status-success-muted)] text-[var(--status-success)] hover:bg-primary/90 border-[var(--status-success-border)]">
                 Segura
               </Badge>
               <p className="text-xs text-muted-foreground ml-2">Latencia: 12ms</p>
@@ -163,7 +163,7 @@ export default function CiberseguridadPage() {
             <CardTitle className="text-sm font-medium">
               Variables de Entorno
             </CardTitle>
-            <KeyRound className="h-4 w-4 text-emerald-500" />
+            <KeyRound className="h-4 w-4 text-[var(--status-success)]" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">Protegidas</div>
@@ -264,36 +264,36 @@ export default function CiberseguridadPage() {
           <CardContent className="flex-1">
             <div className="space-y-6">
               <div className="flex items-center">
-                <div className="w-9 h-9 rounded-full bg-emerald-500/20 flex items-center justify-center mr-4">
-                  <ShieldCheck className="w-5 h-5 text-emerald-500" />
+                <div className="w-9 h-9 rounded-full bg-[var(--status-success-muted)] flex items-center justify-center mr-4">
+                  <ShieldCheck className="w-5 h-5 text-[var(--status-success)]" />
                 </div>
                 <div className="flex-1 space-y-1">
                   <p className="text-sm font-medium leading-none">WAF (Web Application Firewall)</p>
                   <p className="text-sm text-muted-foreground">Activo y filtrando tráfico malicioso.</p>
                 </div>
-                <Badge variant="outline" className="text-emerald-500 border-emerald-500/50">Online</Badge>
+                <Badge variant="outline" className="text-[var(--status-success)] border-[var(--status-success-border)]">Online</Badge>
               </div>
               
               <div className="flex items-center">
-                <div className="w-9 h-9 rounded-full bg-emerald-500/20 flex items-center justify-center mr-4">
-                  <KeyRound className="w-5 h-5 text-emerald-500" />
+                <div className="w-9 h-9 rounded-full bg-[var(--status-success-muted)] flex items-center justify-center mr-4">
+                  <KeyRound className="w-5 h-5 text-[var(--status-success)]" />
                 </div>
                 <div className="flex-1 space-y-1">
                   <p className="text-sm font-medium leading-none">Rotación JWT</p>
                   <p className="text-sm text-muted-foreground">Última rotación hace 2 horas.</p>
                 </div>
-                <Badge variant="outline" className="text-emerald-500 border-emerald-500/50">Correcto</Badge>
+                <Badge variant="outline" className="text-[var(--status-success)] border-[var(--status-success-border)]">Correcto</Badge>
               </div>
 
               <div className="flex items-center">
-                <div className="w-9 h-9 rounded-full bg-emerald-500/20 flex items-center justify-center mr-4">
-                  <Users className="w-5 h-5 text-emerald-500" />
+                <div className="w-9 h-9 rounded-full bg-[var(--status-success-muted)] flex items-center justify-center mr-4">
+                  <Users className="w-5 h-5 text-[var(--status-success)]" />
                 </div>
                 <div className="flex-1 space-y-1">
                   <p className="text-sm font-medium leading-none">Sesiones Activas</p>
                   <p className="text-sm text-muted-foreground">42 usuarios conectados ahora.</p>
                 </div>
-                <Badge variant="outline" className="text-emerald-500 border-emerald-500/50">Normal</Badge>
+                <Badge variant="outline" className="text-[var(--status-success)] border-[var(--status-success-border)]">Normal</Badge>
               </div>
 
               <div className="flex items-center">

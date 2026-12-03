@@ -176,10 +176,10 @@ export default function CannabisDashboardPage() {
       <KpiStrip items={kpiItems} columns={4} />
 
       {/* Compliance REPROCANN */}
-      <Card className="border-emerald-200/60 bg-emerald-50/30 dark:bg-emerald-950/20">
+      <Card className="border-[var(--status-success-border)] bg-[var(--status-success-muted)]">
         <CardHeader className="pb-2">
           <CardTitle className="text-sm flex items-center gap-2">
-            <ShieldCheck className="h-4 w-4 text-emerald-600" />
+            <ShieldCheck className="h-4 w-4 text-[var(--status-success)]" />
             Cumplimiento y cupos
           </CardTitle>
         </CardHeader>
@@ -294,7 +294,7 @@ export default function CannabisDashboardPage() {
             href={item.href}
             className="flex items-center gap-3 rounded-lg border p-4 hover:bg-accent transition-colors"
           >
-            <item.icon className="h-8 w-8 text-emerald-600 flex-shrink-0" />
+            <item.icon className="h-8 w-8 text-[var(--status-success)] flex-shrink-0" />
             <div>
               <p className="font-medium text-sm">{item.label}</p>
               <p className="text-xs text-muted-foreground">{item.desc}</p>

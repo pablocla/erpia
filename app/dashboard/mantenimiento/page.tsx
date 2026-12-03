@@ -304,7 +304,7 @@ export default function MantenimientoPage() {
             <div><p className="text-2xl font-bold">{resumen.enProceso}</p><p className="text-xs text-muted-foreground">En proceso</p></div>
           </CardContent></Card>
           <Card><CardContent className="pt-4 flex items-center gap-3">
-            <div className="rounded-lg bg-emerald-500/10 p-2"><CheckCircle className="h-5 w-5 text-emerald-500" /></div>
+            <div className="rounded-lg bg-[var(--status-success-muted)] p-2"><CheckCircle className="h-5 w-5 text-[var(--status-success)]" /></div>
             <div><p className="text-2xl font-bold">{resumen.completadas}</p><p className="text-xs text-muted-foreground">Completadas</p></div>
           </CardContent></Card>
           <Card><CardContent className="pt-4 flex items-center gap-3">
@@ -368,7 +368,7 @@ export default function MantenimientoPage() {
                           </Button>
                         )}
                         {ot.estado === "en_proceso" && (
-                          <Button size="sm" className="bg-emerald-600 hover:bg-emerald-700 text-white" onClick={() => handleCambiarEstado(ot.id, "completada")}>
+                          <Button size="sm" className="bg-primary hover:bg-primary/90 text-white" onClick={() => handleCambiarEstado(ot.id, "completada")}>
                             Finalizar
                           </Button>
                         )}

@@ -107,15 +107,15 @@ type Payload = {
 
 const WAVE_STYLES: Record<string, string> = {
   W0: "from-slate-500/20 via-slate-500/5 to-transparent border-slate-500/30",
-  W1: "from-emerald-500/25 via-emerald-500/5 to-transparent border-emerald-500/40",
+  W1: " to-transparent border-[var(--status-success-border)]",
   W2: "from-sky-500/25 via-sky-500/5 to-transparent border-sky-500/40",
-  W3: "from-violet-500/25 via-violet-500/5 to-transparent border-violet-500/40",
-  W4: "from-amber-500/20 via-amber-500/5 to-transparent border-amber-500/30",
+  W3: " to-transparent border-violet-500/40",
+  W4: " to-transparent border-amber-500/30",
 }
 
 const WAVE_DOT: Record<string, string> = {
-  W0: "bg-slate-400",
-  W1: "bg-emerald-500",
+  W0: "bg-muted",
+  W1: "bg-[var(--status-success)]",
   W2: "bg-sky-500",
   W3: "bg-violet-500",
   W4: "bg-amber-500",
@@ -144,7 +144,7 @@ const GEMINI_PROMPT = `Sos Gemini trabajando el monorepo Claver (solo lectura de
 5) Criterio: docs, copy es-AR, auditorías, playbooks, matrices QA, runbooks — no runtime TypeScript de producción.`
 
 const ASSIGNEE_STYLE: Record<string, string> = {
-  grok: "bg-emerald-500/15 text-emerald-800 border-emerald-500/40 dark:text-emerald-300",
+  grok: "bg-[var(--status-success-muted)] text-[var(--status-success-foreground)] border-[var(--status-success-border)]",
   gemini: "bg-violet-500/15 text-violet-800 border-violet-500/40 dark:text-violet-300",
   pair: "bg-sky-500/15 text-sky-800 border-sky-500/40 dark:text-sky-300",
   human: "bg-amber-500/15 text-amber-900 border-amber-500/40 dark:text-amber-200",
@@ -261,8 +261,8 @@ export default function EngineeringBacklogPage() {
 
   return (
     <PageShell>
-      <div className="relative overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/10 via-background to-violet-500/5 p-6 mb-6">
-        <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-emerald-500/10 blur-3xl" />
+      <div className="relative overflow-hidden rounded-lg border border-primary/20 p-6 mb-6">
+        <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-[var(--status-success-muted)] blur-3xl" />
         <div className="pointer-events-none absolute -bottom-12 left-1/3 h-40 w-40 rounded-full bg-sky-500/10 blur-3xl" />
         <PageHeader
           title="Engineering Cascade"
@@ -288,7 +288,7 @@ export default function EngineeringBacklogPage() {
               <Button variant="outline" size="sm" onClick={() => void load()}>
                 <RefreshCw className="mr-1 h-4 w-4" />
               </Button>
-              <Button size="sm" variant="secondary" className="bg-emerald-600 text-white hover:bg-emerald-500" onClick={() => void copyPrompt("grok")}>
+              <Button size="sm" variant="secondary" className="bg-primary text-white hover:bg-primary/90" onClick={() => void copyPrompt("grok")}>
                 <Copy className="mr-1 h-4 w-4" />
                 Prompt Grok
               </Button>
@@ -337,7 +337,7 @@ export default function EngineeringBacklogPage() {
               type="button"
               onClick={() => setWaveFilter(waveFilter === w.id ? "all" : w.id)}
               className={cn(
-                "group relative overflow-hidden rounded-xl border bg-gradient-to-br p-4 text-left transition-all hover:scale-[1.02]",
+                "group relative overflow-hidden rounded-lg border p-4 text-left transition-all hover:scale-[1.02]",
                 WAVE_STYLES[w.id],
                 waveFilter === w.id && "ring-2 ring-primary",
               )}
@@ -371,12 +371,12 @@ export default function EngineeringBacklogPage() {
       {/* Dual agent queues */}
       {data && (
         <div className="mb-4 grid gap-3 lg:grid-cols-2">
-          <Card className="overflow-hidden border-emerald-500/40">
-            <div className="bg-gradient-to-r from-emerald-500/20 to-transparent px-4 py-2">
+          <Card className="overflow-hidden border-[var(--status-success-border)]">
+            <div className=" to-transparent px-4 py-2">
               <CardTitle className="flex items-center gap-2 text-sm">
-                <Rocket className="h-4 w-4 text-emerald-600" />
+                <Rocket className="h-4 w-4 text-[var(--status-success)]" />
                 Cola GROK Build
-                <Badge className="bg-emerald-600 text-[10px]">{data.counts.grokOpen ?? 0} abiertos</Badge>
+                <Badge className="bg-[var(--status-success)] text-[10px]">{data.counts.grokOpen ?? 0} abiertos</Badge>
               </CardTitle>
               <CardDescription className="text-[11px]">Código, APIs, tests, runtime</CardDescription>
             </div>
@@ -394,7 +394,7 @@ export default function EngineeringBacklogPage() {
             </CardContent>
           </Card>
           <Card className="overflow-hidden border-violet-500/40">
-            <div className="bg-gradient-to-r from-violet-500/20 to-transparent px-4 py-2">
+            <div className=" px-4 py-2">
               <CardTitle className="flex items-center gap-2 text-sm">
                 <Zap className="h-4 w-4 text-violet-600" />
                 Cola GEMINI
@@ -430,7 +430,7 @@ export default function EngineeringBacklogPage() {
                 lifecycleFilter === lc.id ? "border-primary bg-primary/10" : "border-border/60 hover:bg-muted/40",
               )}
             >
-              <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">{lc.label}</p>
+              <p className="text-[10px] font-semibold text-muted-foreground">{lc.label}</p>
               <p className="text-lg font-bold tabular-nums">{lc.percent}%</p>
               <p className="text-[10px] text-muted-foreground">{lc.done}/{lc.total}</p>
             </button>
@@ -548,11 +548,11 @@ export default function EngineeringBacklogPage() {
               <section key={waveId} className="space-y-3">
                 <div
                   className={cn(
-                    "flex flex-wrap items-center gap-3 rounded-xl border bg-gradient-to-r px-4 py-3",
+                    "flex flex-wrap items-center gap-3 rounded-lg border px-4 py-3",
                     WAVE_STYLES[waveId],
                   )}
                 >
-                  <span className={cn("h-3 w-3 rounded-full shadow-lg", WAVE_DOT[waveId])} />
+                  <span className={cn("h-3 w-3 rounded-full", WAVE_DOT[waveId])} />
                   <div>
                     <h2 className="text-sm font-bold tracking-tight">{meta.name}</h2>
                     <p className="text-[11px] text-muted-foreground">
@@ -575,7 +575,7 @@ export default function EngineeringBacklogPage() {
                     if (col.length === 0) return null
                     return (
                       <div key={depth} className="min-w-[280px] max-w-[320px] flex-shrink-0 space-y-2">
-                        <div className="sticky top-0 z-10 flex items-center gap-2 px-1 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+                        <div className="sticky top-0 z-10 flex items-center gap-2 px-1 text-[10px] font-semibold text-muted-foreground">
                           <GitBranch className="h-3 w-3" />
                           Depth {depth}
                           {depth > 0 && (
@@ -649,8 +649,8 @@ function TicketCard({
   return (
     <Card
       className={cn(
-        "relative overflow-hidden border transition-shadow hover:shadow-md",
-        t.onCriticalPath && "border-amber-500/40 shadow-amber-500/5",
+        "relative overflow-hidden border transition-shadow",
+        t.onCriticalPath && "border-amber-500/40",
         t.status === "done" && "opacity-70",
         t.cascadeBlocked && t.status !== "done" && "border-dashed",
         wide && "w-full",
@@ -666,7 +666,7 @@ function TicketCard({
           <span className="font-mono text-xs font-bold text-primary">{t.id}</span>
           <span
             className={cn(
-              "rounded border px-1 py-0 text-[9px] font-bold uppercase",
+              "rounded border px-1 py-0 text-[9px] font-bold ",
               ASSIGNEE_STYLE[t.assignee] ?? ASSIGNEE_STYLE.grok,
             )}
           >
@@ -704,7 +704,7 @@ function TicketCard({
         <CardTitle className="text-sm font-semibold leading-snug">{t.title}</CardTitle>
         <CardDescription className="line-clamp-2 text-[11px]">{t.description}</CardDescription>
         {t.valueNote && (
-          <p className="text-[10px] font-medium text-emerald-700 dark:text-emerald-400">
+          <p className="text-[10px] font-medium text-[var(--status-success)]">
             → {t.valueNote}
           </p>
         )}

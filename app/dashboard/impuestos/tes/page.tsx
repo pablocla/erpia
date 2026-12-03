@@ -116,7 +116,7 @@ export default function TESPage() {
                   { key: "codigo", header: "Código", sortable: true, cell: (t) => <span className="font-mono font-bold text-sm">{t.codigo}</span> },
                   { key: "nombre", header: "Nombre", cell: (t) => <span className="font-medium">{t.nombre}</span> },
                   { key: "tipo", header: "Tipo", cell: (t) => <StatusBadge variant={tesTipoVariant(t.tipo)} label={tesTipoLabel(t.tipo)} /> },
-                  { key: "operacion", header: "Oper.", cell: (t) => t.operacion === "E" ? <span title="Entrada"><ArrowUpCircle className="h-4 w-4 text-green-600" /></span> : <span title="Salida"><ArrowDownCircle className="h-4 w-4 text-red-600" /></span> },
+                  { key: "operacion", header: "Oper.", cell: (t) => t.operacion === "E" ? <span title="Entrada"><ArrowUpCircle className="h-4 w-4 text-muted-foreground" /></span> : <span title="Salida"><ArrowDownCircle className="h-4 w-4 text-muted-foreground" /></span> },
                   { key: "afectaStock", header: "Stock", cell: (t) => <StatusBadge variant={activoVariant(t.afectaStock)} label={t.afectaStock ? "Sí" : "No"} /> },
                   { key: "requiereCAE", header: "CAE", cell: (t) => t.requiereCAE ? <StatusBadge variant="error" label="AFIP" /> : <span className="text-muted-foreground text-sm">—</span> },
                   { key: "detalle" as any, header: "", cell: () => <ChevronRight className="h-4 w-4 text-muted-foreground" /> },

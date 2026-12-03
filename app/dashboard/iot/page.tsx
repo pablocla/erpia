@@ -455,8 +455,6 @@ export default function IoTPage() {
  
         {/* Tab Lecturas */}
         <TabsContent value="lecturas">
-          <Card className="mt-4">
-            <CardContent className="pt-4">
               <DataTable<LecturaIoT>
                 data={lecturas}
                 columns={[
@@ -473,14 +471,10 @@ export default function IoTPage() {
                 emptyMessage="No hay lecturas registradas"
                 compact
               />
-            </CardContent>
-          </Card>
         </TabsContent>
  
         {/* Tab Alertas */}
         <TabsContent value="alertas">
-          <Card className="mt-4">
-            <CardContent className="pt-4">
               <DataTable<AlertaIoT>
                 data={alertas}
                 columns={[
@@ -498,8 +492,6 @@ export default function IoTPage() {
                 emptyMessage="No hay alertas activas"
                 compact
               />
-            </CardContent>
-          </Card>
         </TabsContent>
       </Tabs>
  

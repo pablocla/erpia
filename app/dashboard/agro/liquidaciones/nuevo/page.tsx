@@ -102,7 +102,7 @@ export default function NuevaLiquidacionPage() {
             <ChevronLeft className="h-4 w-4 mr-1" /> Liquidaciones
           </Link>
         </Button>
-        <h1 className="text-2xl font-semibold">Nueva liquidación</h1>
+        <h1 className="text-lg sm:text-xl font-semibold tracking-tight">Nueva liquidación</h1>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">

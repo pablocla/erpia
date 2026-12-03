@@ -315,8 +315,6 @@ export default function ComprasPage() {
         {/* ── Tab: Órdenes de Compra ──────────────────────────────────── */}
         <TabsContent value="ordenes" className="space-y-4">
           <FilterPanel fields={filterFields} values={filters} onChange={setFilters} />
-          <Card>
-            <CardContent className="pt-4">
               <DataTable<OrdenCompra>
                 data={ordenesFiltradas}
                 columns={[
@@ -377,8 +375,6 @@ export default function ComprasPage() {
                 defaultPageSize={25}
                 compact
               />
-            </CardContent>
-          </Card>
         </TabsContent>
 
         {/* ── Tab: Registrar Factura Proveedor ────────────────────────── */}

@@ -134,7 +134,7 @@ export default function CuentaPartidaPage() {
   }
 
   return (
-    <MotionPage className="flex h-full flex-col bg-slate-50">
+    <MotionPage className="flex h-full flex-col bg-muted">
       <Topbar />
       <div className="flex-1 p-6 space-y-6 overflow-y-auto max-w-7xl mx-auto w-full">
         
@@ -147,8 +147,8 @@ export default function CuentaPartidaPage() {
         {/* Tarjetas de Socios */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {socios.map(s => (
-            <Card key={s.id} className="border-slate-200 shadow-sm relative overflow-hidden">
-              <div className="absolute top-0 right-0 w-24 h-24 bg-slate-50 rounded-bl-full flex items-center justify-center">
+            <Card key={s.id} className="border-slate-200 relative overflow-hidden">
+              <div className="absolute top-0 right-0 w-24 h-24 bg-muted rounded-bl-full flex items-center justify-center">
                 <span className="text-xl font-black text-slate-300">{s.porcentaje}%</span>
               </div>
               <CardHeader className="pb-2">
@@ -160,7 +160,7 @@ export default function CuentaPartidaPage() {
               <CardContent className="space-y-4">
                 <div className="flex justify-between items-center pt-2">
                   <span className="text-sm text-slate-500">Saldo compensatorio:</span>
-                  <Badge className={s.balance >= 0 ? "bg-emerald-50 text-emerald-700 border-emerald-200" : "bg-rose-50 text-rose-700 border-rose-200"}>
+                  <Badge className={s.balance >= 0 ? "bg-[var(--status-success-muted)] text-[var(--status-success)] border-[var(--status-success-border)]" : "bg-rose-50 text-rose-700 border-rose-200"}>
                     {s.balance >= 0 ? `A favor: +$${s.balance.toLocaleString("es-AR")}` : `Debe: -$${Math.abs(s.balance).toLocaleString("es-AR")}`}
                   </Badge>
                 </div>
@@ -178,7 +178,7 @@ export default function CuentaPartidaPage() {
           
           {/* Carga de Transacciones (5 cols) */}
           <div className="lg:col-span-5 space-y-6">
-            <Card className="border-slate-200/80 shadow-sm">
+            <Card className="border-slate-200/80">
               <CardHeader>
                 <CardTitle className="text-lg">Cargar Gasto / Aporte de Socio</CardTitle>
                 <CardDescription>Los balances cruzados se calculan dinámicamente según el porcentaje accionario.</CardDescription>
@@ -234,7 +234,7 @@ export default function CuentaPartidaPage() {
             </Card>
 
             {/* Simulador de Split de Ganancias */}
-            <Card className="border-slate-200/80 shadow-sm bg-gradient-to-br from-blue-50/50 to-slate-50">
+            <Card className="border-slate-200/80">
               <CardHeader className="pb-3">
                 <CardTitle className="text-lg flex items-center gap-2">
                   <Scale className="h-5 w-5 text-blue-600" /> Liquidar Ganancias Netas
@@ -267,14 +267,14 @@ export default function CuentaPartidaPage() {
 
           {/* Historial de Movimientos de Socios (7 cols) */}
           <div className="lg:col-span-7">
-            <Card className="border-slate-200/80 shadow-sm h-full flex flex-col">
+            <Card className="border-slate-200/80 h-full flex flex-col">
               <CardHeader>
                 <CardTitle className="text-lg">Libro Diario de Caja de Socios</CardTitle>
                 <CardDescription>Detalle cronológico de los gastos e inversiones de cada socio.</CardDescription>
               </CardHeader>
               <CardContent className="flex-1 overflow-y-auto max-h-[550px]">
                 <Table>
-                  <TableHeader className="bg-slate-100/50">
+                  <TableHeader className="bg-muted/50">
                     <TableRow>
                       <TableHead>Fecha</TableHead>
                       <TableHead>Socio</TableHead>
@@ -294,7 +294,7 @@ export default function CuentaPartidaPage() {
                             t.tipo === "Gasto"
                               ? "bg-amber-100 text-amber-800"
                               : t.tipo === "Aporte"
-                                ? "bg-emerald-100 text-emerald-800"
+                                ? "bg-[var(--status-success-muted)] text-[var(--status-success-foreground)]"
                                 : "bg-rose-100 text-rose-800"
                           }`}>
                             {t.tipo}

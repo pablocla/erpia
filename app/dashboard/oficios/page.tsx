@@ -123,10 +123,10 @@ export default function OficiosDashboardPage() {
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="p-2 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+            <span className="p-2 rounded-lg bg-[var(--status-success-muted)] text-[var(--status-success)]">
               <Wrench className="h-6 w-6" />
             </span>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Claver Oficios & Obras</h1>
+            <h1 className="text-lg sm:text-xl font-semibold tracking-tight">Claver Oficios & Obras</h1>
           </div>
           <p className="text-sm text-muted-foreground mt-1">
             Presupuestos en 3 niveles, señas con Mercado Pago y cuadrilla en tiempo real.
@@ -141,7 +141,7 @@ export default function OficiosDashboardPage() {
             </Button>
           </Link>
           <Link href="/dashboard/oficios/nuevo">
-            <Button className="gap-2 bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm">
+            <Button className="gap-2 bg-primary hover:bg-primary/90 text-white">
               <Plus className="h-4 w-4" />
               Nuevo Presupuesto
             </Button>
@@ -163,9 +163,9 @@ export default function OficiosDashboardPage() {
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <Card className="border-l-4 border-l-amber-500">
+        <Card className="">
           <CardHeader className="p-4 pb-2">
-            <CardTitle className="text-xs font-medium text-muted-foreground uppercase flex items-center justify-between">
+            <CardTitle className="text-xs font-medium text-muted-foreground flex items-center justify-between">
               Presupuestos Enviados
               <Clock className="h-4 w-4 text-amber-500" />
             </CardTitle>
@@ -178,15 +178,15 @@ export default function OficiosDashboardPage() {
           </CardContent>
         </Card>
 
-        <Card className="border-l-4 border-l-emerald-500">
+        <Card className="">
           <CardHeader className="p-4 pb-2">
-            <CardTitle className="text-xs font-medium text-muted-foreground uppercase flex items-center justify-between">
+            <CardTitle className="text-xs font-medium text-muted-foreground flex items-center justify-between">
               Señas Cobradas (MP / Efectivo)
-              <DollarSign className="h-4 w-4 text-emerald-500" />
+              <DollarSign className="h-4 w-4 text-[var(--status-success)]" />
             </CardTitle>
           </CardHeader>
           <CardContent className="p-4 pt-0">
-            <div className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">
+            <div className="text-2xl font-bold text-[var(--status-success)]">
               {fmt(totalCobradoSena)}
             </div>
             <p className="text-xs text-muted-foreground mt-1">
@@ -195,9 +195,9 @@ export default function OficiosDashboardPage() {
           </CardContent>
         </Card>
 
-        <Card className="border-l-4 border-l-blue-500">
+        <Card className="">
           <CardHeader className="p-4 pb-2">
-            <CardTitle className="text-xs font-medium text-muted-foreground uppercase flex items-center justify-between">
+            <CardTitle className="text-xs font-medium text-muted-foreground flex items-center justify-between">
               Obras en Ejecución
               <CheckCircle2 className="h-4 w-4 text-blue-500" />
             </CardTitle>
@@ -251,7 +251,7 @@ export default function OficiosDashboardPage() {
         <div className="p-12 text-center text-muted-foreground">Cargando trabajos...</div>
       ) : filtrados.length === 0 ? (
         <Card className="border-dashed p-12 text-center space-y-4">
-          <div className="w-12 h-12 rounded-full bg-emerald-500/10 text-emerald-600 flex items-center justify-center mx-auto">
+          <div className="w-12 h-12 rounded-full bg-[var(--status-success-muted)] text-[var(--status-success)] flex items-center justify-center mx-auto">
             <Sparkles className="h-6 w-6" />
           </div>
           <div>
@@ -261,7 +261,7 @@ export default function OficiosDashboardPage() {
             </p>
           </div>
           <Link href="/dashboard/oficios/nuevo">
-            <Button className="bg-emerald-600 hover:bg-emerald-700 text-white">
+            <Button className="bg-primary hover:bg-primary/90 text-white">
               <Plus className="h-4 w-4 mr-2" />
               Crear Presupuesto Express
             </Button>
@@ -280,10 +280,10 @@ export default function OficiosDashboardPage() {
                 : "destructive"
 
             return (
-              <Card key={t.id} className="hover:border-emerald-500/50 transition-all flex flex-col justify-between">
+              <Card key={t.id} className="hover:border-border transition-all flex flex-col justify-between">
                 <CardHeader className="p-4 pb-2 space-y-2">
                   <div className="flex items-center justify-between">
-                    <Badge variant={badgeVariant} className="text-[11px] uppercase">
+                    <Badge variant={badgeVariant} className="text-[11px] ">
                       {t.estado}
                     </Badge>
                     <span className="text-xs text-muted-foreground font-mono">#{t.numero}</span>
@@ -321,7 +321,7 @@ export default function OficiosDashboardPage() {
                     <div className="text-right">
                       <Badge
                         variant="outline"
-                        className={t.senaPagada ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/30" : ""}
+                        className={t.senaPagada ? "bg-[var(--status-success-muted)] text-[var(--status-success)] border-[var(--status-success-border)]" : ""}
                       >
                         {t.senaPagada ? "Seña Paga" : `${t.porcentajeSena}% Seña Pendiente`}
                       </Badge>
@@ -340,7 +340,7 @@ export default function OficiosDashboardPage() {
                       size="sm"
                       onClick={() => copiarLinkPublico(t.tokenPublico)}
                       title="Copiar link interactivo para WhatsApp"
-                      className="px-2.5 text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 dark:hover:bg-emerald-950/30"
+                      className="px-2.5 text-[var(--status-success)] hover:text-foreground hover:bg-accent"
                     >
                       <Share2 className="h-4 w-4" />
                     </Button>

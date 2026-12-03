@@ -84,7 +84,7 @@ export default function CITIPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">CITI Ventas / Compras</h1>
+          <h1 className="text-lg sm:text-xl font-semibold tracking-tight">CITI Ventas / Compras</h1>
           <p className="text-muted-foreground">
             Generación de archivos CITI formato RG 3685 para AFIP
           </p>
@@ -153,7 +153,7 @@ export default function CITIPage() {
                   </div>
                   <div className="flex items-center gap-2">
                     <Badge className={
-                      g.estado === "presentado" ? "bg-emerald-500/15 text-emerald-600"
+                      g.estado === "presentado" ? "bg-[var(--status-success-muted)] text-[var(--status-success)]"
                         : g.estado === "error" ? "bg-red-500/15 text-red-600"
                         : "bg-blue-500/15 text-blue-600"
                     }>

@@ -8,11 +8,11 @@ description: >
 
 colors:
   # Semantic (default palette — Premium Corporate). Always prefer CSS vars in code.
-  background: "oklch(0.968 0.004 245)"
+  background: "oklch(0.975 0.004 245)"
   foreground: "oklch(0.14 0.01 245)"
   card: "oklch(0.995 0 0)"
   card-foreground: "oklch(0.14 0.01 245)"
-  primary: "oklch(0.25 0.02 245)"
+  primary: "oklch(0.38 0.07 255)"
   primary-foreground: "oklch(0.98 0 0)"
   secondary: "oklch(0.96 0.005 245)"
   secondary-foreground: "oklch(0.20 0.01 245)"
@@ -22,20 +22,20 @@ colors:
   accent-foreground: "oklch(0.20 0.01 245)"
   destructive: "oklch(0.45 0.16 27)"
   destructive-foreground: "oklch(0.98 0.01 27)"
-  border: "oklch(0.92 0.005 245)"
-  input: "oklch(0.92 0.005 245)"
-  ring: "oklch(0.70 0.01 245)"
-  canvas: "oklch(0.985 0.002 245)"
+  border: "oklch(0.9 0.006 245)"
+  input: "oklch(0.9 0.006 245)"
+  ring: "oklch(0.55 0.08 255)"
+  canvas: "oklch(0.975 0.004 245)"
   surface: "oklch(0.995 0 0)"
   surface-elev: "oklch(0.98 0.005 245)"
-  surface-border: "oklch(0.92 0.005 245)"
+  surface-border: "oklch(0.9 0.006 245)"
   sidebar: "oklch(0.99 0.002 245)"
-  sidebar-primary: "oklch(0.25 0.02 245)"
+  sidebar-primary: "oklch(0.38 0.07 255)"
   # Status semantic
-  status-success: "oklch(0.55 0.14 155)"
-  status-warning: "oklch(0.72 0.14 75)"
-  status-error: "oklch(0.55 0.18 25)"
-  status-info: "oklch(0.55 0.12 245)"
+  status-success: "oklch(0.55 0.105 155)"
+  status-warning: "oklch(0.72 0.105 75)"
+  status-error: "oklch(0.55 0.135 25)"
+  status-info: "oklch(0.55 0.09 245)"
   status-neutral: "oklch(0.55 0.01 245)"
   # Charts
   chart-1: "oklch(0.48 0.12 245)"
@@ -68,8 +68,8 @@ typography:
   roles:
     page-title:
       fontFamily: "Manrope"
-      fontSize: "1.5rem" # text-2xl; sm: text-3xl
-      fontWeight: 700
+      fontSize: "1.125rem" # text-lg; sm: text-xl
+      fontWeight: 600
       letterSpacing: "-0.025em"
       lineHeight: 1.2
     body:
@@ -93,7 +93,7 @@ typography:
 rounded:
   sm: "calc(var(--radius) - 4px)"
   md: "calc(var(--radius) - 2px)"
-  lg: "var(--radius)"           # 0.75rem default
+  lg: "var(--radius)"           # 0.5rem default
   xl: "calc(var(--radius) + 4px)"
   full: "9999px"
   base: "0.75rem"
@@ -306,7 +306,7 @@ Implementación: `StatusBadge` + `lib/ui/status-map.ts` (`facturaEstadoVariant`,
 
 ### Radius & elevation
 
-- Radius base `--radius: 0.75rem`; usar escala Tailwind del theme (`rounded-md`, `rounded-lg`, `rounded-xl`).
+- Radius base `--radius: 0.5rem`; usar escala Tailwind del theme (`rounded-md`, `rounded-lg`, `rounded-xl`).
 - Elevation: preferir border + `bg-card` / surface; sombra soft (`--shadow-soft`) con moderación.
 - Evitar glassmorphism decorativo en módulos de datos.
 

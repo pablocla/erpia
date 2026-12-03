@@ -66,7 +66,7 @@ export default function ServicesPreventivosPage() {
           <div>
             <div className="flex items-center gap-2">
               <Clock className="h-5 w-5 text-amber-500" />
-              <h1 className="text-2xl font-bold tracking-tight">Radar de Mantenimientos Preventivos</h1>
+              <h1 className="text-lg sm:text-xl font-semibold tracking-tight">Radar de Mantenimientos Preventivos</h1>
             </div>
             <p className="text-xs text-muted-foreground mt-0.5">
               Recordatorios automáticos a clientes a 6 y 12 meses para generar trabajo recurrente.
@@ -114,7 +114,7 @@ export default function ServicesPreventivosPage() {
                   <Button
                     onClick={() => enviarWhatsAppService(t)}
                     disabled={!t.cliente?.telefono}
-                    className="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs gap-2"
+                    className="w-full bg-primary hover:bg-primary/90 text-white text-xs gap-2"
                   >
                     <Send className="h-3.5 w-3.5" />
                     Enviar Recordatorio de Service por WA

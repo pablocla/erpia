@@ -211,7 +211,7 @@ export default function ImplementacionDetallePage() {
   }
 
   function readinessIcon(estado: ReadinessItem["estado"]) {
-    if (estado === "ok") return <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+    if (estado === "ok") return <CheckCircle2 className="h-4 w-4 text-[var(--status-success)] shrink-0" />
     if (estado === "warn") return <AlertCircle className="h-4 w-4 text-amber-600 shrink-0" />
     return <XCircle className="h-4 w-4 text-red-600 shrink-0" />
   }
@@ -229,7 +229,7 @@ export default function ImplementacionDetallePage() {
     return (
       <div className="flex flex-col items-center justify-center min-h-[50vh] gap-4 text-center">
         <Shield className="h-12 w-12 text-muted-foreground" />
-        <h1 className="text-2xl font-bold">Acceso restringido</h1>
+        <h1 className="text-lg sm:text-xl font-semibold tracking-tight">Acceso restringido</h1>
         <p className="text-muted-foreground">Panel exclusivo para analistas {CLAVER_GROUP.name}.</p>
         <Button variant="outline" onClick={() => router.push("/dashboard")}>Volver</Button>
       </div>
@@ -294,7 +294,7 @@ export default function ImplementacionDetallePage() {
                     onClick={() => toggleFase(f.codigo, !done)}
                   >
                     {done ? (
-                      <CheckCircle2 className="h-5 w-5 text-emerald-600" />
+                      <CheckCircle2 className="h-5 w-5 text-[var(--status-success)]" />
                     ) : (
                       <Circle className="h-5 w-5 text-muted-foreground" />
                     )}
@@ -413,7 +413,7 @@ export default function ImplementacionDetallePage() {
               </CardHeader>
               <CardContent className="space-y-3 text-sm">
                 {readiness.listoGoLive && (
-                  <p className="text-emerald-700 text-xs font-medium">Listo para go-live</p>
+                  <p className="text-[var(--status-success)] text-xs font-medium">Listo para go-live</p>
                 )}
                 <div className="space-y-1.5">
                   {readiness.items.map((item) => (

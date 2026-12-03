@@ -66,14 +66,14 @@ export function ProductHome({ shell, marca, kpis, actions }: ProductHomeProps) {
   return (
     <div className="space-y-6 max-w-6xl mx-auto pb-12">
       {/* Header del Sub-SaaS */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 bg-card border rounded-2xl shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 bg-card border rounded-lg">
         <div className="flex items-center gap-4">
-          <div className="h-14 w-14 rounded-2xl bg-primary/10 text-primary flex items-center justify-center border border-primary/20 shrink-0">
+          <div className="h-14 w-14 rounded-lg bg-primary/10 text-primary flex items-center justify-center border border-primary/20 shrink-0">
             <IconoMarca className="h-7 w-7" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-2xl font-bold tracking-tight">{displayMarca}</h1>
+              <h1 className="text-lg sm:text-xl font-semibold tracking-tight">{displayMarca}</h1>
               <Badge variant="outline" className="text-xs bg-primary/5 text-primary border-primary/20 font-semibold">
                 Sub-SaaS Activo
               </Badge>
@@ -85,7 +85,7 @@ export function ProductHome({ shell, marca, kpis, actions }: ProductHomeProps) {
         </div>
 
         <div className="flex items-center gap-2">
-          <Button asChild size="lg" className="rounded-xl shadow-md gap-2 font-semibold">
+          <Button asChild size="lg" className="rounded-lg gap-2 font-semibold">
             <Link href={primaryAction.href}>
               <Plus className="h-5 w-5" />
               {primaryAction.label}
@@ -100,7 +100,7 @@ export function ProductHome({ shell, marca, kpis, actions }: ProductHomeProps) {
           const KpiIcon = kpi.icon || BookOpen
           const isLink = Boolean(kpi.href)
           const CardContentInner = (
-            <Card className="h-full border-muted/80 hover:shadow-md hover:border-primary/50 transition-all">
+            <Card className="h-full border-muted/80 hover:border-foreground/30 transition-all">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-xs font-semibold text-muted-foreground group-hover:text-primary transition-colors">
                   {kpi.titulo}
@@ -112,7 +112,7 @@ export function ProductHome({ shell, marca, kpis, actions }: ProductHomeProps) {
               <CardContent>
                 <div className="text-2xl font-bold tracking-tight">{kpi.valor}</div>
                 <p className="text-[11px] text-muted-foreground mt-1 flex items-center gap-1">
-                  <TrendingUp className="h-3 w-3 text-emerald-500" />
+                  <TrendingUp className="h-3 w-3 text-[var(--status-success)]" />
                   Actualizado en vivo
                 </p>
               </CardContent>
@@ -137,7 +137,7 @@ export function ProductHome({ shell, marca, kpis, actions }: ProductHomeProps) {
           <CardHeader>
             <CardTitle className="text-base font-semibold flex items-center justify-between">
               <span>Accesos Rápidos del Producto</span>
-              <Sparkles className="h-4 w-4 text-primary" />
+              <Sparkles className="h-4 w-4 text-muted-foreground" />
             </CardTitle>
             <CardDescription>
               Operaciones principales para gestionar {displayMarca} sin fricción.
@@ -148,7 +148,7 @@ export function ProductHome({ shell, marca, kpis, actions }: ProductHomeProps) {
               <Link
                 key={idx}
                 href={act.href}
-                className="flex items-center justify-between p-4 rounded-xl border bg-muted/30 hover:bg-primary/5 hover:border-primary/30 transition-all group"
+                className="flex items-center justify-between p-4 rounded-lg border bg-muted/30 hover:bg-primary/5 hover:border-primary/30 transition-all group"
               >
                 <div className="flex items-center gap-3">
                   <div className="h-9 w-9 rounded-lg bg-background flex items-center justify-center border group-hover:border-primary/30 transition-all">
@@ -171,7 +171,7 @@ export function ProductHome({ shell, marca, kpis, actions }: ProductHomeProps) {
         <Card className="border-primary/20 bg-primary/5">
           <CardHeader>
             <div className="flex items-center gap-2">
-              <CheckCircle2 className="h-5 w-5 text-primary" />
+              <CheckCircle2 className="h-5 w-5 text-muted-foreground" />
               <CardTitle className="text-base font-semibold">Modo Autónomo</CardTitle>
             </div>
             <CardDescription className="text-xs">
@@ -179,7 +179,7 @@ export function ProductHome({ shell, marca, kpis, actions }: ProductHomeProps) {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
-            <div className="p-3 bg-background/80 rounded-xl border text-xs text-muted-foreground space-y-1">
+            <div className="p-3 bg-background/80 rounded-lg border text-xs text-muted-foreground space-y-1">
               <div className="font-semibold text-foreground">¿Querés ver el ERP completo?</div>
               <div>Podés cambiar a modo avanzado en la configuración de la barra lateral.</div>
             </div>

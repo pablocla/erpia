@@ -46,13 +46,13 @@ export default function HoteleriaPMS() {
   return (
     <PageShell>
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Front-Desk & Reservas</h1>
+        <h1 className="text-lg sm:text-xl font-semibold tracking-tight">Front-Desk & Reservas</h1>
         <p className="text-muted-foreground">Property Management System (PMS) integrado con Cerraduras IoT.</p>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mt-6">
         {isLoading && <p>Cargando habitaciones...</p>}
         {habitaciones?.map((hab) => (
-          <div key={hab.id} className="border border-border/50 bg-card rounded-xl p-5 shadow-sm hover:shadow-md transition-shadow">
+          <div key={hab.id} className="border border-border/50 bg-card rounded-lg p-5 transition-shadow">
             <div className="flex justify-between items-start mb-4">
               <div>
                 <h3 className="text-xl font-bold tracking-tight font-display">{hab.numero}</h3>
@@ -88,7 +88,7 @@ export default function HoteleriaPMS() {
           </div>
         ))}
         {habitaciones?.length === 0 && (
-          <div className="col-span-full py-12 text-center text-muted-foreground border border-dashed rounded-xl">
+          <div className="col-span-full py-12 text-center text-muted-foreground border border-dashed rounded-lg">
             No hay habitaciones configuradas en este momento.
           </div>
         )}

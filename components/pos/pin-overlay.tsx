@@ -62,13 +62,13 @@ export function PinOverlay({ isOpen, onSuccess }: PinOverlayProps) {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/90 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/60 backdrop-blur-sm"
         >
           <motion.div 
             initial={{ scale: 0.9, y: 20 }}
             animate={{ scale: 1, y: 0 }}
             exit={{ scale: 0.9, y: 20 }}
-            className="bg-white dark:bg-slate-800 p-8 rounded-3xl shadow-2xl flex flex-col items-center max-w-sm w-full border border-slate-200 dark:border-slate-700"
+            className="bg-card p-8 rounded-lg shadow-2xl flex flex-col items-center max-w-sm w-full border border-slate-200 dark:border-slate-700"
           >
             <div className="w-16 h-16 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center mb-6 text-blue-600 dark:text-blue-400">
               <Lock size={32} />
@@ -107,27 +107,27 @@ export function PinOverlay({ isOpen, onSuccess }: PinOverlayProps) {
                 <button
                   key={num}
                   onClick={() => handleNumber(num.toString())}
-                  className="h-16 text-2xl font-medium bg-slate-50 hover:bg-slate-100 dark:bg-slate-700 dark:hover:bg-slate-600 rounded-2xl transition-colors active:scale-95"
+                  className="h-16 text-2xl font-medium bg-muted hover:bg-accent rounded-lg transition-colors active:scale-95"
                 >
                   {num}
                 </button>
               ))}
               <button
                 onClick={handleDelete}
-                className="h-16 text-lg font-medium text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 rounded-2xl transition-colors active:scale-95 flex items-center justify-center"
+                className="h-16 text-lg font-medium text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 rounded-lg transition-colors active:scale-95 flex items-center justify-center"
               >
                 Borrar
               </button>
               <button
                 onClick={() => handleNumber("0")}
-                className="h-16 text-2xl font-medium bg-slate-50 hover:bg-slate-100 dark:bg-slate-700 dark:hover:bg-slate-600 rounded-2xl transition-colors active:scale-95"
+                className="h-16 text-2xl font-medium bg-muted hover:bg-accent rounded-lg transition-colors active:scale-95"
               >
                 0
               </button>
               <button
                 onClick={handleSubmit}
                 disabled={pin.length < 4 || loading}
-                className="h-16 text-lg font-medium bg-blue-600 hover:bg-blue-700 text-white rounded-2xl transition-all active:scale-95 disabled:opacity-50 disabled:active:scale-100 flex items-center justify-center"
+                className="h-16 text-lg font-medium bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-all active:scale-95 disabled:opacity-50 disabled:active:scale-100 flex items-center justify-center"
               >
                 {loading ? <Loader2 className="animate-spin" /> : "OK"}
               </button>

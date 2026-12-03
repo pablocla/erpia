@@ -333,7 +333,7 @@ export default function EmpleadoDetailPage() {
             </Button>
           }
         />
-        <Card className="border-emerald-500/30 bg-gradient-to-br from-emerald-500/5 to-transparent">
+        <Card className="border-[var(--status-success-border)] to-transparent">
           <CardContent className="space-y-4 pt-6">
             <p className="text-sm text-muted-foreground">{template?.descripcion}</p>
             {error && (
@@ -349,7 +349,7 @@ export default function EmpleadoDetailPage() {
                 <li>Aprobá el primer WhatsApp</li>
               </ol>
             </div>
-            <Button onClick={() => void activar()} className="bg-emerald-600 hover:bg-emerald-500">
+            <Button onClick={() => void activar()} className="bg-primary hover:bg-primary/90">
               <Sparkles className="mr-2 h-4 w-4" />
               Activar ahora
             </Button>
@@ -382,7 +382,7 @@ export default function EmpleadoDetailPage() {
             <Button
               onClick={() => void runNow(false)}
               disabled={running || empleado.estado === "pausado"}
-              className="bg-emerald-600 hover:bg-emerald-500"
+              className="bg-primary hover:bg-primary/90"
             >
               {running ? (
                 <>
@@ -469,7 +469,7 @@ export default function EmpleadoDetailPage() {
                   key={s.n}
                   className={cn(
                     "rounded-lg border p-3 text-sm",
-                    s.ok ? "border-emerald-500/40 bg-emerald-500/10" : "border-border",
+                    s.ok ? "border-[var(--status-success-border)] bg-[var(--status-success-muted)]" : "border-border",
                   )}
                 >
                   <span className="font-mono text-xs text-muted-foreground">Paso {s.n}</span>
@@ -515,13 +515,13 @@ export default function EmpleadoDetailPage() {
 
       {/* ED-08 + ED-13 KPIs */}
       <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Card className="border-emerald-500/30 bg-gradient-to-br from-emerald-500/10 to-transparent">
+        <Card className="border-[var(--status-success-border)] to-transparent">
           <CardContent className="pt-4">
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
-              <TrendingUp className="h-3.5 w-3.5 text-emerald-600" />
+              <TrendingUp className="h-3.5 w-3.5 text-[var(--status-success)]" />
               Deuda en radar
             </div>
-            <div className="text-2xl font-bold tabular-nums text-emerald-700 dark:text-emerald-400">
+            <div className="text-2xl font-bold tabular-nums text-[var(--status-success)]">
               {money(kpis?.deudaEnRadarArs ?? 0)}
             </div>
             <p className="text-[10px] text-muted-foreground">
@@ -537,7 +537,7 @@ export default function EmpleadoDetailPage() {
             </p>
           </CardContent>
         </Card>
-        <Card className="border-amber-500/30 bg-gradient-to-br from-amber-500/10 to-transparent">
+        <Card className="border-amber-500/30">
           <CardContent className="pt-4">
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
               <Sparkles className="h-3.5 w-3.5 text-amber-600" />

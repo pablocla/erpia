@@ -100,7 +100,7 @@ function IAPageContent() {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4 text-center p-6">
         <Lock className="h-16 w-16 text-muted-foreground/30" />
-        <h1 className="text-2xl font-bold">Módulo IA desactivado</h1>
+        <h1 className="text-lg sm:text-xl font-semibold tracking-tight">Módulo IA desactivado</h1>
         <p className="text-muted-foreground max-w-md">
           El módulo de Inteligencia Artificial no está habilitado para esta empresa.
           Un administrador puede activarlo desde Configuración → Módulos.
@@ -162,7 +162,7 @@ function ChatSection({ authHeaders }: { authHeaders: () => HeadersInit }) {
       header={(
         <div className="px-4 py-3 border-b shrink-0">
           <h2 className="font-semibold text-base flex items-center gap-2">
-            <MessageSquare className="h-4 w-4 text-primary" />
+            <MessageSquare className="h-4 w-4 text-muted-foreground" />
             Chat con tu negocio
           </h2>
           <p className="text-xs text-muted-foreground mt-1">

@@ -110,7 +110,7 @@ export default function CampoPage() {
       ) : (
         <div className="grid gap-4 max-w-2xl mx-auto">
           {/* Resumen */}
-          <div className="flex items-center justify-between p-4 bg-muted/30 rounded-xl border">
+          <div className="flex items-center justify-between p-4 bg-muted/30 rounded-lg border">
             <div>
               <p className="text-sm text-muted-foreground">Progreso del día</p>
               <p className="text-2xl font-bold">{visitasCompletadas.length} / {paradas.length - paradas.filter((p:any) => p.estado === "CANCELADO").length}</p>
@@ -124,7 +124,7 @@ export default function CampoPage() {
           <h3 className="font-semibold text-lg mt-4 mb-2">Próximas Visitas</h3>
           
           {visitasPendientes.map((p: any) => (
-            <Card key={p.ordenServicioId} className="overflow-hidden border-blue-100 shadow-sm">
+            <Card key={p.ordenServicioId} className="overflow-hidden border-blue-100">
               <div className="bg-blue-50/50 p-4 border-b">
                 <div className="flex justify-between items-start mb-1">
                   <h4 className="font-bold text-lg leading-tight">{p.clienteNombre}</h4>
@@ -154,7 +154,7 @@ export default function CampoPage() {
                     </a>
                   </Button>
                   {p.telefono ? (
-                    <Button variant="outline" className="w-full text-emerald-600 border-emerald-200" asChild>
+                    <Button variant="outline" className="w-full text-[var(--status-success)] border-[var(--status-success-border)]" asChild>
                       <a href={`https://wa.me/${cleanPhoneForWa(p.telefono)}`} target="_blank" rel="noreferrer">
                         <MessageCircle className="mr-2 h-4 w-4" />
                         Avisar
@@ -175,7 +175,7 @@ export default function CampoPage() {
                   </Button>
                 ) : (
                   <Button 
-                    className="w-full h-12 text-base font-semibold bg-emerald-600 hover:bg-emerald-700"
+                    className="w-full h-12 text-base font-semibold bg-primary hover:bg-primary/90"
                     disabled={updatingId === p.ordenServicioId}
                     onClick={() => cambiarEstadoRapido(p.ordenServicioId, "LISTO")}
                   >
@@ -188,10 +188,10 @@ export default function CampoPage() {
           ))}
 
           {visitasPendientes.length === 0 && paradas.length > 0 && (
-            <div className="p-8 text-center bg-emerald-50 rounded-xl border border-emerald-100">
-              <CheckCircle2 className="h-12 w-12 text-emerald-500 mx-auto mb-3" />
-              <h3 className="text-xl font-bold text-emerald-800">¡Ruta Completada!</h3>
-              <p className="text-emerald-600 mt-2">Excelente trabajo hoy.</p>
+            <div className="p-8 text-center bg-[var(--status-success-muted)] rounded-lg border border-[var(--status-success-border)]">
+              <CheckCircle2 className="h-12 w-12 text-[var(--status-success)] mx-auto mb-3" />
+              <h3 className="text-xl font-bold text-[var(--status-success-foreground)]">¡Ruta Completada!</h3>
+              <p className="text-[var(--status-success)] mt-2">Excelente trabajo hoy.</p>
             </div>
           )}
 
@@ -204,7 +204,7 @@ export default function CampoPage() {
                     <CardHeader className="p-4 py-3">
                       <div className="flex justify-between items-center">
                         <span className="font-medium">{p.clienteNombre}</span>
-                        <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                        <CheckCircle2 className="h-4 w-4 text-[var(--status-success)]" />
                       </div>
                     </CardHeader>
                   </Card>

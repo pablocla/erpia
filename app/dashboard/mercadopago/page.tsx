@@ -120,7 +120,7 @@ export default function MercadoPagoPage() {
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <Card>
                 <CardContent className="pt-4 flex items-center gap-3">
-                  <div className="rounded-lg bg-emerald-500/10 p-2"><DollarSign className="h-5 w-5 text-emerald-500" /></div>
+                  <div className="rounded-lg bg-[var(--status-success-muted)] p-2"><DollarSign className="h-5 w-5 text-[var(--status-success)]" /></div>
                   <div>
                     <p className="text-2xl font-bold">
                       {resumen.cobradoAprobado.toLocaleString("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 })}

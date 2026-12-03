@@ -60,8 +60,8 @@ const CURSOS_AUTOMATICO: Curso[] = [
     nivel: "Básico",
     nivelColor: "bg-green-500/10 text-green-600 border-green-200",
     temas: ["Catálogo de features", "Resolución en cascada", "Parámetros custom"],
-    color: "text-emerald-500",
-    bgColor: "bg-emerald-500/10",
+    color: "text-[var(--status-success)]",
+    bgColor: "bg-[var(--status-success-muted)]",
   },
   {
     href: "/dashboard/capacitacion/parametrizacion#workflows",
@@ -133,10 +133,10 @@ const CURSOS_MANUAL: Curso[] = [
 function CursoCard({ curso }: { curso: Curso }) {
   return (
     <Link href={curso.href}>
-      <Card className="group h-full transition-all duration-200 hover:shadow-lg hover:border-primary/30 hover:-translate-y-0.5 cursor-pointer">
+      <Card className="group h-full transition-all duration-200 hover:border-primary/30 hover:-translate-y-0.5 cursor-pointer">
         <CardHeader className="pb-3">
           <div className="flex items-start justify-between gap-3">
-            <div className={cn("h-10 w-10 rounded-xl flex items-center justify-center shrink-0", curso.bgColor)}>
+            <div className={cn("h-10 w-10 rounded-lg flex items-center justify-center shrink-0", curso.bgColor)}>
               <curso.icon className={cn("h-5 w-5", curso.color)} />
             </div>
             <Badge variant="outline" className={cn("text-[10px] shrink-0", curso.nivelColor)}>
@@ -182,11 +182,11 @@ export default function CapacitacionPage() {
       <div className="flex items-start justify-between gap-4">
         <div>
           <div className="flex items-center gap-3 mb-2">
-            <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center">
-              <GraduationCap className="h-5 w-5 text-primary" />
+            <div className="h-10 w-10 rounded-lg bg-muted flex items-center justify-center">
+              <GraduationCap className="h-5 w-5 text-muted-foreground" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold tracking-tight">Centro de Capacitación</h1>
+              <h1 className="text-lg sm:text-xl font-semibold tracking-tight">Centro de Capacitación</h1>
               <p className="text-sm text-muted-foreground">
                 Guías interactivas con diagramas de flujo para dominar el ERP
               </p>
@@ -207,7 +207,7 @@ export default function CapacitacionPage() {
 
       {/* Quick stats */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <Card className="bg-gradient-to-br from-violet-500/5 to-violet-500/10 border-violet-200/50">
+        <Card className=" border-violet-200/50">
           <CardContent className="p-4 flex items-center gap-3">
             <div className="h-10 w-10 rounded-full bg-violet-500/10 flex items-center justify-center">
               <Settings className="h-5 w-5 text-violet-500" />
@@ -218,7 +218,7 @@ export default function CapacitacionPage() {
             </div>
           </CardContent>
         </Card>
-        <Card className="bg-gradient-to-br from-blue-500/5 to-blue-500/10 border-blue-200/50">
+        <Card className=" border-blue-200/50">
           <CardContent className="p-4 flex items-center gap-3">
             <div className="h-10 w-10 rounded-full bg-blue-500/10 flex items-center justify-center">
               <BookOpen className="h-5 w-5 text-blue-500" />
@@ -229,10 +229,10 @@ export default function CapacitacionPage() {
             </div>
           </CardContent>
         </Card>
-        <Card className="bg-gradient-to-br from-emerald-500/5 to-emerald-500/10 border-emerald-200/50">
+        <Card className=" border-[var(--status-success-border)]">
           <CardContent className="p-4 flex items-center gap-3">
-            <div className="h-10 w-10 rounded-full bg-emerald-500/10 flex items-center justify-center">
-              <CheckCircle2 className="h-5 w-5 text-emerald-500" />
+            <div className="h-10 w-10 rounded-full bg-[var(--status-success-muted)] flex items-center justify-center">
+              <CheckCircle2 className="h-5 w-5 text-[var(--status-success)]" />
             </div>
             <div>
               <p className="text-2xl font-bold">12+</p>
@@ -298,9 +298,9 @@ export default function CapacitacionPage() {
         
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Link href="/dashboard/capacitacion/diagnostico">
-            <Card className="group transition-all duration-200 hover:shadow-lg hover:border-red-300/50 hover:-translate-y-0.5 cursor-pointer border-red-200/30 bg-gradient-to-r from-red-500/5 to-orange-500/5 h-full">
+            <Card className="group transition-all duration-200 hover:border-red-300/50 hover:-translate-y-0.5 cursor-pointer border-red-200/30 h-full">
               <CardContent className="p-4 flex items-center gap-4 h-full">
-                <div className="h-12 w-12 rounded-xl bg-red-500/10 flex items-center justify-center shrink-0">
+                <div className="h-12 w-12 rounded-lg bg-red-500/10 flex items-center justify-center shrink-0">
                   <Target className="h-6 w-6 text-red-500" />
                 </div>
                 <div className="flex-1">
@@ -316,10 +316,10 @@ export default function CapacitacionPage() {
           </Link>
 
           <Link href="/dashboard/documentacion">
-            <Card className="group transition-all duration-200 hover:shadow-lg hover:border-primary/30 hover:-translate-y-0.5 cursor-pointer border-primary/20 bg-gradient-to-r from-primary/5 to-violet-500/5 h-full">
+            <Card className="group transition-all duration-200 hover:border-primary/30 hover:-translate-y-0.5 cursor-pointer border-primary/20 h-full">
               <CardContent className="p-4 flex items-center gap-4 h-full">
-                <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
-                  <BookOpen className="h-6 w-6 text-primary" />
+                <div className="h-12 w-12 rounded-lg bg-muted flex items-center justify-center shrink-0">
+                  <BookOpen className="h-6 w-6 text-muted-foreground" />
                 </div>
                 <div className="flex-1">
                   <h3 className="font-semibold group-hover:text-primary transition-colors">Documentación Técnica (Wiki)</h3>
@@ -327,7 +327,7 @@ export default function CapacitacionPage() {
                     Arquitectura, API endpoints, guías impositivas (AFIP/CAEA) y configuración de servidores.
                   </p>
                 </div>
-                <Badge variant="outline" className="text-[10px] shrink-0 border-primary/30 text-primary uppercase">v1.0.0</Badge>
+                <Badge variant="outline" className="text-[10px] shrink-0 border-primary/30 text-primary ">v1.0.0</Badge>
                 <ArrowRight className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
               </CardContent>
             </Card>
@@ -336,10 +336,10 @@ export default function CapacitacionPage() {
       </section>
 
       {/* CTA final */}
-      <Card className="bg-gradient-to-r from-primary/5 via-primary/10 to-primary/5 border-primary/20">
+      <Card className=" border-primary/20">
         <CardContent className="p-6 flex flex-col sm:flex-row items-center gap-4">
-          <div className="h-12 w-12 rounded-2xl bg-primary/10 flex items-center justify-center shrink-0">
-            <GraduationCap className="h-6 w-6 text-primary" />
+          <div className="h-12 w-12 rounded-lg bg-muted flex items-center justify-center shrink-0">
+            <GraduationCap className="h-6 w-6 text-muted-foreground" />
           </div>
           <div className="flex-1 text-center sm:text-left">
             <h3 className="font-semibold">¿Necesitás ayuda personalizada?</h3>

@@ -114,9 +114,9 @@ export default function PickingTabletPage() {
   // Pantalla selección
   if (fase === "seleccionar") {
     return (
-      <div className="min-h-screen bg-slate-900 text-white p-6 flex flex-col">
+      <div className="min-h-screen bg-card text-white p-6 flex flex-col">
         <div className="flex items-center justify-between mb-6">
-          <h1 className="text-3xl font-bold flex items-center gap-3">
+          <h1 className="text-lg sm:text-xl font-semibold tracking-tight flex items-center gap-3">
             <ScanLine className="h-8 w-8 text-violet-400" />
             Picking — Modo Tablet
           </h1>
@@ -139,20 +139,20 @@ export default function PickingTabletPage() {
             {listas.map((lista) => {
               const prioColor = lista.prioridad === "urgente" ? "border-red-500 bg-red-900/20" :
                 lista.prioridad === "alta" ? "border-orange-500 bg-orange-900/20" :
-                "border-slate-600 bg-slate-800"
+                "border-slate-600 bg-muted"
               return (
                 <button
                   key={lista.id}
-                  className={`p-6 rounded-2xl border-2 text-left transition-all hover:scale-[1.02] active:scale-[0.98] ${prioColor}`}
+                  className={`p-6 rounded-lg border-2 text-left transition-all hover:scale-[1.02] active:scale-[0.98] ${prioColor}`}
                   onClick={() => iniciarLista(lista)}
                 >
-                  <p className="text-xs uppercase tracking-widest text-slate-400 mb-1">{lista.prioridad}</p>
+                  <p className="text-xs text-slate-400 mb-1">{lista.prioridad}</p>
                   <p className="text-2xl font-bold font-mono mb-2">{lista.numero}</p>
                   <p className="text-slate-300 text-lg">{lista.lineas.length} ítems</p>
                   {lista.zonaAlmacen && <p className="text-slate-400 text-sm mt-1">Zona: {lista.zonaAlmacen}</p>}
                   {lista.operario && <p className="text-slate-400 text-sm">Op: {lista.operario}</p>}
                   <div className="mt-4">
-                    <span className="inline-block bg-violet-600 text-white px-4 py-2 rounded-xl text-sm font-bold">
+                    <span className="inline-block bg-violet-600 text-white px-4 py-2 rounded-lg text-sm font-bold">
                       INICIAR PICKING →
                     </span>
                   </div>
@@ -169,13 +169,13 @@ export default function PickingTabletPage() {
   if (fase === "finalizado") {
     const faltantes = listaActiva?.lineas.filter((l) => l.cantidadPicada < l.cantidadPedida) ?? []
     return (
-      <div className="min-h-screen bg-slate-900 text-white flex flex-col items-center justify-center p-6 gap-8">
+      <div className="min-h-screen bg-card text-white flex flex-col items-center justify-center p-6 gap-8">
         <CheckCircle2 className="h-32 w-32 text-green-500" />
         <div className="text-center">
           <p className="text-4xl font-bold text-green-400 mb-2">Picking completado</p>
           <p className="text-2xl text-slate-300">{listaActiva?.numero}</p>
           {faltantes.length > 0 && (
-            <div className="mt-4 p-4 rounded-xl bg-orange-900/30 border border-orange-600">
+            <div className="mt-4 p-4 rounded-lg bg-orange-900/30 border border-orange-600">
               <p className="text-orange-300 font-semibold">Ítems con faltante:</p>
               {faltantes.map((l) => (
                 <p key={l.id} className="text-orange-200 text-sm">{l.descripcion}: {l.cantidadPicada}/{l.cantidadPedida}</p>
@@ -186,7 +186,7 @@ export default function PickingTabletPage() {
         <div className="flex gap-4">
           <Button
             size="lg"
-            className="text-xl px-10 py-6 bg-violet-600 hover:bg-violet-700 rounded-2xl"
+            className="text-xl px-10 py-6 bg-violet-600 hover:bg-violet-700 rounded-lg"
             onClick={() => { setFase("seleccionar"); setListaActiva(null); fetchListas() }}
           >
             Nueva lista
@@ -203,7 +203,7 @@ export default function PickingTabletPage() {
   const esFaltante = cantidadInput < lineaActual.cantidadPedida && lineaIndex > 0
 
   return (
-    <div className={`min-h-screen flex flex-col transition-colors ${completo ? "bg-green-900" : "bg-slate-900"} text-white`}>
+    <div className={`min-h-screen flex flex-col transition-colors ${completo ? "bg-green-900" : "bg-card"} text-white`}>
       {/* Barra superior */}
       <div className="flex items-center justify-between px-6 py-4 bg-black/20">
         <div>
@@ -216,7 +216,7 @@ export default function PickingTabletPage() {
         </div>
         {/* Barra de progreso */}
         <div className="w-40">
-          <div className="h-3 rounded-full bg-slate-700 overflow-hidden">
+          <div className="h-3 rounded-full bg-muted overflow-hidden">
             <div
               className="h-full bg-green-500 rounded-full transition-all"
               style={{ width: `${(completadas / totalLineas) * 100}%` }}
@@ -231,7 +231,7 @@ export default function PickingTabletPage() {
         {/* Info del ítem */}
         <div className="flex-1 flex flex-col justify-center items-center p-8 gap-4">
           {lineaActual.ubicacion && (
-            <div className="bg-yellow-500 text-yellow-900 font-bold px-6 py-3 rounded-2xl text-2xl tracking-widest">
+            <div className="bg-yellow-500 text-yellow-900 font-bold px-6 py-3 rounded-lg text-2xl tracking-widest">
               📦 {lineaActual.ubicacion}
             </div>
           )}
@@ -252,7 +252,7 @@ export default function PickingTabletPage() {
           <p className="text-slate-400 text-lg">Cantidad picada:</p>
 
           {/* Display grande */}
-          <div className={`text-8xl font-black w-48 h-48 rounded-3xl flex items-center justify-center transition-colors ${completo ? "bg-green-500 text-white" : "bg-slate-700 text-white"}`}>
+          <div className={`text-8xl font-black w-48 h-48 rounded-lg flex items-center justify-center transition-colors ${completo ? "bg-green-500 text-white" : "bg-muted text-white"}`}>
             {cantidadInput}
           </div>
 
@@ -260,14 +260,14 @@ export default function PickingTabletPage() {
           <div className="flex gap-3">
             <Button
               size="icon"
-              className="h-16 w-16 rounded-2xl bg-red-700 hover:bg-red-600 text-3xl"
+              className="h-16 w-16 rounded-lg bg-red-700 hover:bg-red-600 text-3xl"
               onClick={() => adjustCantidad(-1)}
             >
               <Minus className="h-8 w-8" />
             </Button>
             <Button
               size="icon"
-              className="h-16 w-16 rounded-2xl bg-green-700 hover:bg-green-600 text-3xl"
+              className="h-16 w-16 rounded-lg bg-green-700 hover:bg-green-600 text-3xl"
               onClick={() => adjustCantidad(1)}
             >
               <Plus className="h-8 w-8" />
@@ -280,7 +280,7 @@ export default function PickingTabletPage() {
               <Button
                 key={n}
                 variant="outline"
-                className="h-12 border-slate-600 text-white text-lg font-bold hover:bg-slate-700 rounded-xl"
+                className="h-12 border-slate-600 text-white text-lg font-bold hover:bg-accent rounded-lg"
                 onClick={() => setPredefinido(n)}
               >
                 {n}
@@ -291,7 +291,7 @@ export default function PickingTabletPage() {
           {/* Confirmar */}
           <Button
             size="lg"
-            className={`w-full h-16 text-xl font-bold rounded-2xl transition-colors ${completo ? "bg-green-600 hover:bg-green-500" : "bg-slate-600 hover:bg-slate-500"}`}
+            className={`w-full h-16 text-xl font-bold rounded-lg transition-colors ${completo ? "bg-green-600 hover:bg-green-500" : "bg-muted hover:bg-accent"}`}
             onClick={confirmarLinea}
             disabled={guardando}
           >
@@ -322,7 +322,7 @@ export default function PickingTabletPage() {
           {listaActiva.lineas.map((l, i) => (
             <div
               key={i}
-              className={`h-2 rounded-full transition-all ${i === lineaIndex ? "w-6 bg-white" : l.cantidadPicada >= l.cantidadPedida ? "w-2 bg-green-500" : "w-2 bg-slate-600"}`}
+              className={`h-2 rounded-full transition-all ${i === lineaIndex ? "w-6 bg-white" : l.cantidadPicada >= l.cantidadPedida ? "w-2 bg-green-500" : "w-2 bg-muted"}`}
             />
           ))}
         </div>

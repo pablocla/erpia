@@ -424,7 +424,7 @@ export default function NotasCreditoPage() {
               <Textarea placeholder="Devolución, diferencia de precio, error de facturación..." value={motivo} onChange={(e) => setMotivo(e.target.value)} rows={2} />
             </div>
             {factura && (
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm space-y-3">
+              <div className="rounded-lg border border-slate-200 bg-muted p-3 text-sm space-y-3">
                 <div className="font-semibold">Factura {factura.tipo} {formatPV(factura.puntoVenta, factura.numero)}</div>
                 <div className="grid grid-cols-2 gap-2 text-xs text-muted-foreground">
                   <div>Total: {formatCurrency(factura.total)}</div>

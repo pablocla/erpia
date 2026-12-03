@@ -463,8 +463,6 @@ export default function ProductosPage() {
       <FilterPanel fields={filterFields} values={filters} onChange={setFilters} />
 
       {/* Tabla con DataTable Enterprise */}
-      <Card>
-        <CardContent className="pt-4">
           <DataTable<Producto>
             data={productosConFiltros}
             columns={[
@@ -654,8 +652,6 @@ export default function ProductosPage() {
             compact
             onRowClick={abrirEditar}
           />
-        </CardContent>
-      </Card>
 
       {/* Dialog nuevo/editar */}
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>

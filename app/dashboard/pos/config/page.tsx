@@ -39,7 +39,7 @@ interface PosPluSlot {
 
 const PLU_COLORS = [
   "bg-blue-500",
-  "bg-emerald-500",
+  "bg-[var(--status-success)]",
   "bg-amber-500",
   "bg-violet-500",
   "bg-rose-500",
@@ -50,7 +50,7 @@ const PLU_COLORS = [
 
 const COLOR_NAMES: Record<string, string> = {
   "bg-blue-500": "Azul",
-  "bg-emerald-500": "Verde",
+  "bg-[var(--status-success)]": "Verde",
   "bg-amber-500": "Amarillo",
   "bg-violet-500": "Violeta",
   "bg-rose-500": "Rosa",
@@ -232,7 +232,7 @@ export default function PosConfigPage() {
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[400px] text-muted-foreground">
-        <RefreshCw className="h-8 w-8 animate-spin mb-2 text-primary" />
+        <RefreshCw className="h-8 w-8 animate-spin mb-2 text-muted-foreground" />
         <p className="text-sm">Cargando grilla rápida PLU...</p>
       </div>
     )
@@ -248,7 +248,7 @@ export default function PosConfigPage() {
           </Button>
           <div>
             <h1 className="text-xl font-bold flex items-center gap-2">
-              <Settings className="h-5 w-5 text-primary animate-spin-slow" />
+              <Settings className="h-5 w-5 text-muted-foreground animate-spin-slow" />
               Configurar Botones Rápidos (PLU)
             </h1>
             <p className="text-xs text-muted-foreground">
@@ -264,7 +264,7 @@ export default function PosConfigPage() {
 
       <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
         {/* Left column: Products catalog */}
-        <Card className="md:col-span-4 border-primary/10 shadow-md">
+        <Card className="md:col-span-4 border-primary/10">
           <CardHeader className="p-3 border-b">
             <CardTitle className="text-sm font-bold">1. Elegí un producto</CardTitle>
             <CardDescription className="text-xs">
@@ -314,7 +314,7 @@ export default function PosConfigPage() {
         </Card>
 
         {/* Right column: 24 PLU Grid */}
-        <Card className="md:col-span-8 border-primary/10 shadow-md">
+        <Card className="md:col-span-8 border-primary/10">
           <CardHeader className="p-3 border-b flex flex-row items-center justify-between">
             <div>
               <CardTitle className="text-sm font-bold">2. Grilla de Acceso Rápido (24 botones)</CardTitle>
@@ -336,7 +336,7 @@ export default function PosConfigPage() {
                   <div
                     key={index}
                     onClick={() => selectSlot(index)}
-                    className={`h-20 rounded-xl border flex flex-col justify-between p-2 cursor-pointer transition-all ${
+                    className={`h-20 rounded-lg border flex flex-col justify-between p-2 cursor-pointer transition-all ${
                       isAssigned
                         ? `${slot.color} text-white font-semibold shadow-xs hover:opacity-90`
                         : "border-dashed border-muted hover:border-primary/40 hover:bg-primary/5 flex items-center justify-center text-muted-foreground"
@@ -379,7 +379,7 @@ export default function PosConfigPage() {
 
             {/* Editing Drawer Panel */}
             {activeEditingIndex !== null && slots[activeEditingIndex] && (
-              <div className="mt-4 p-4 border rounded-xl bg-muted/20 space-y-3 animate-in fade-in slide-in-from-bottom-2">
+              <div className="mt-4 p-4 border rounded-lg bg-muted/20 space-y-3 animate-in fade-in slide-in-from-bottom-2">
                 <div className="flex justify-between items-center pb-2 border-b">
                   <h3 className="text-sm font-bold">
                     Editar Botón #{activeEditingIndex + 1}: {slots[activeEditingIndex]?.nombre}

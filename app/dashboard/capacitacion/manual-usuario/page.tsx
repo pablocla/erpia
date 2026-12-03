@@ -59,12 +59,12 @@ function FlowNode({
     start: "bg-purple-500/10 border-purple-300 text-purple-700 dark:text-purple-300",
     step: "bg-card border-border text-foreground",
     decision: "bg-amber-500/10 border-amber-300 text-amber-700 dark:text-amber-300",
-    end: "bg-emerald-500/10 border-emerald-300 text-emerald-700 dark:text-emerald-300",
+    end: "bg-[var(--status-success-muted)] border-[var(--status-success-border)] text-[var(--status-success)]",
     highlight: "bg-primary/10 border-primary text-primary",
     warning: "bg-red-500/10 border-red-300 text-red-700 dark:text-red-300",
   }
   return (
-    <div className={cn("inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border-2 text-sm font-medium shadow-sm", styles[variant], className)}>
+    <div className={cn("inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border-2 text-sm font-medium", styles[variant], className)}>
       {children}
     </div>
   )
@@ -92,8 +92,8 @@ function FlowArrow({ label, direction = "down" }: { label?: string; direction?: 
 function FlowDiagram({ children, title }: { children: React.ReactNode; title?: string }) {
   return (
     <div className="relative">
-      {title && <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">{title}</p>}
-      <div className="flex flex-col items-center gap-0 p-6 rounded-xl bg-muted/30 border border-border/50 overflow-x-auto">
+      {title && <p className="text-xs font-semibold text-muted-foreground mb-3">{title}</p>}
+      <div className="flex flex-col items-center gap-0 p-6 rounded-lg bg-muted/30 border border-border/50 overflow-x-auto">
         {children}
       </div>
     </div>
@@ -138,7 +138,7 @@ function StepCard({ numero, titulo, descripcion, icon: Icon, color, pasos }: {
         <ul className="space-y-1">
           {pasos.map((paso, i) => (
             <li key={i} className="flex items-start gap-2 text-xs text-muted-foreground">
-              <CheckCircle2 className="h-3 w-3 text-emerald-500 mt-0.5 shrink-0" />
+              <CheckCircle2 className="h-3 w-3 text-[var(--status-success)] mt-0.5 shrink-0" />
               {paso}
             </li>
           ))}
@@ -641,8 +641,8 @@ function SeccionRubros() {
       <Card>
         <CardHeader className="pb-3">
           <div className="flex items-center gap-2">
-            <div className="h-8 w-8 rounded-lg bg-emerald-500/10 flex items-center justify-center">
-              <Factory className="h-4 w-4 text-emerald-500" />
+            <div className="h-8 w-8 rounded-lg bg-[var(--status-success-muted)] flex items-center justify-center">
+              <Factory className="h-4 w-4 text-[var(--status-success)]" />
             </div>
             <div>
               <CardTitle className="text-sm">Industria (IND)</CardTitle>
@@ -817,11 +817,11 @@ export default function ManualUsuarioPage() {
         </Button>
 
         <div className="flex items-center gap-3 mb-2">
-          <div className="h-10 w-10 rounded-xl bg-blue-500/10 flex items-center justify-center">
+          <div className="h-10 w-10 rounded-lg bg-blue-500/10 flex items-center justify-center">
             <BookOpen className="h-5 w-5 text-blue-500" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold tracking-tight">Manual de Usuario</h1>
+            <h1 className="text-lg sm:text-xl font-semibold tracking-tight">Manual de Usuario</h1>
             <p className="text-sm text-muted-foreground">
               Guías de operación diaria con diagramas de flujo paso a paso
             </p>

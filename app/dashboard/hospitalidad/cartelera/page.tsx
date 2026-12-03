@@ -80,12 +80,12 @@ export default function CarteleraDigitalPage() {
   }
 
   return (
-    <MotionPage className="flex h-full flex-col bg-slate-950 text-white">
+    <MotionPage className="flex h-full flex-col bg-background text-white">
       {!viewModeOnly && <Topbar />}
       
       {/* Panel Superior de Controles de Pantalla (se oculta en modo TV) */}
       {!viewModeOnly && (
-        <div className="bg-slate-900 border-b border-slate-800 px-6 py-4 flex justify-between items-center">
+        <div className="bg-card border-b border-slate-800 px-6 py-4 flex justify-between items-center">
           <div>
             <h2 className="text-xl font-bold text-slate-100 flex items-center gap-2">
               <Tv className="h-5 w-5 text-blue-500" /> Cartelera de Precios Digital
@@ -94,7 +94,7 @@ export default function CarteleraDigitalPage() {
           </div>
           <Button 
             onClick={() => setViewModeOnly(true)} 
-            className="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-4 h-9 shadow-md"
+            className="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-4 h-9"
           >
             <EyeOff className="h-3.5 w-3.5 mr-1" /> Modo Smart TV (Pantalla Completa)
           </Button>
@@ -106,8 +106,8 @@ export default function CarteleraDigitalPage() {
         
         {/* Lado Izquierdo: Editor de Precios en Vivo (se oculta en modo TV) */}
         {!viewModeOnly && (
-          <div className="lg:col-span-4 border-r border-slate-800 bg-slate-900/40 p-6 overflow-y-auto space-y-6">
-            <h2 className="text-sm font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+          <div className="lg:col-span-4 border-r border-slate-800 bg-card/40 p-6 overflow-y-auto space-y-6">
+            <h2 className="text-sm font-bold text-slate-500 flex items-center gap-1.5">
               <Sliders className="h-4 w-4" /> Gestor del Panel
             </h2>
 
@@ -121,8 +121,8 @@ export default function CarteleraDigitalPage() {
                     onClick={() => handleSelectItem(it)}
                     className={`w-full text-left p-3 rounded-lg border text-sm font-medium transition-all flex justify-between items-center ${
                       selectedItem?.id === it.id 
-                        ? "bg-blue-600 border-blue-500 text-white shadow-lg" 
-                        : "bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-700"
+                        ? "bg-blue-600 border-blue-500 text-white" 
+                        : "bg-card border-slate-800 text-slate-300 hover:border-slate-700"
                     }`}
                   >
                     <span className="truncate max-w-[180px]">{it.nombre}</span>
@@ -134,7 +134,7 @@ export default function CarteleraDigitalPage() {
 
             {/* Formulario de Modificación */}
             {selectedItem && (
-              <Card className="border-slate-800 bg-slate-900 text-white shadow-xl">
+              <Card className="border-slate-800 bg-card text-white">
                 <CardHeader className="pb-3">
                   <CardTitle className="text-sm font-bold text-blue-400">Editar en Pantalla</CardTitle>
                 </CardHeader>
@@ -146,7 +146,7 @@ export default function CarteleraDigitalPage() {
                         id="editNombre" 
                         value={editNombre} 
                         onChange={e => setEditNombre(e.target.value)}
-                        className="bg-slate-950 border-slate-800 text-white text-xs h-9 focus:ring-blue-600"
+                        className="bg-background border-slate-800 text-white text-xs h-9 focus:ring-blue-600"
                       />
                     </div>
                     <div className="space-y-1.5">
@@ -156,7 +156,7 @@ export default function CarteleraDigitalPage() {
                         type="number"
                         value={editPrecio} 
                         onChange={e => setEditPrecio(Number(e.target.value))}
-                        className="bg-slate-950 border-slate-800 text-white text-xs h-9"
+                        className="bg-background border-slate-800 text-white text-xs h-9"
                       />
                     </div>
                     <div className="flex items-center justify-between pt-2">
@@ -165,7 +165,7 @@ export default function CarteleraDigitalPage() {
                         id="editDisp" 
                         value={editDisponible ? "true" : "false"}
                         onChange={e => setEditDisponible(e.target.value === "true")}
-                        className="h-8 border border-slate-800 bg-slate-950 text-white text-xs rounded-md px-2 focus:ring-blue-600"
+                        className="h-8 border border-slate-800 bg-background text-white text-xs rounded-md px-2 focus:ring-blue-600"
                       >
                         <option value="true">Disponible (Mostrar Precio)</option>
                         <option value="false">Agotado (Mostrar Alerta)</option>
@@ -176,14 +176,14 @@ export default function CarteleraDigitalPage() {
                       <Button 
                         type="button" 
                         variant="ghost" 
-                        className="flex-1 text-xs border border-slate-800 text-slate-400 hover:bg-slate-800/50"
+                        className="flex-1 text-xs border border-slate-800 text-slate-400 hover:bg-accent"
                         onClick={() => setSelectedItem(null)}
                       >
                         Cancelar
                       </Button>
                       <Button 
                         type="submit" 
-                        className="flex-1 text-xs bg-emerald-600 hover:bg-emerald-700 text-white"
+                        className="flex-1 text-xs bg-primary hover:bg-primary/90 text-white"
                       >
                         <Save className="h-3.5 w-3.5 mr-1" /> Guardar
                       </Button>
@@ -196,13 +196,13 @@ export default function CarteleraDigitalPage() {
         )}
 
         {/* Lado Derecho: Simulación Pantalla Smart TV / Menú Board Gigante */}
-        <div className={`p-8 bg-slate-950 flex flex-col justify-between overflow-y-auto ${viewModeOnly ? "lg:col-span-12 h-screen" : "lg:col-span-8"}`}>
+        <div className={`p-8 bg-background flex flex-col justify-between overflow-y-auto ${viewModeOnly ? "lg:col-span-12 h-screen" : "lg:col-span-8"}`}>
           
           {/* Botón flotante para salir del modo TV */}
           {viewModeOnly && (
             <button 
               onClick={() => setViewModeOnly(false)}
-              className="fixed top-6 right-6 z-50 bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 p-2.5 rounded-full shadow-lg flex items-center gap-1.5 text-xs font-bold"
+              className="fixed top-6 right-6 z-50 bg-card hover:bg-accent text-slate-300 border border-slate-800 p-2.5 rounded-full flex items-center gap-1.5 text-xs font-bold"
             >
               <Eye className="h-4 w-4" /> Salir de Smart TV
             </button>
@@ -213,8 +213,8 @@ export default function CarteleraDigitalPage() {
             
             {/* Header del Comercio */}
             <div className="text-center mb-10 border-b border-double border-amber-550/40 pb-6">
-              <h1 className="text-4xl font-serif font-black tracking-widest text-amber-400 uppercase">CORTES SELECCIONADOS CLAVER</h1>
-              <p className="text-xs text-slate-400 tracking-widest font-sans uppercase mt-1">Precios Actualizados al Instante • Venta Directa</p>
+              <h1 className="text-lg sm:text-xl font-semibold tracking-tight font-serif tracking-widest text-amber-400">CORTES SELECCIONADOS CLAVER</h1>
+              <p className="text-xs text-slate-400 tracking-widest font-sans mt-1">Precios Actualizados al Instante • Venta Directa</p>
             </div>
 
             {/* Listado de Precios */}
@@ -228,7 +228,7 @@ export default function CarteleraDigitalPage() {
                 >
                   <div className="flex items-center gap-3">
                     <div className="text-left">
-                      <span className="text-xs font-sans text-amber-500/80 font-bold uppercase tracking-wider block">{it.categoria}</span>
+                      <span className="text-xs font-sans text-amber-500/80 font-bold block">{it.categoria}</span>
                       <h3 className="text-xl font-serif font-bold text-slate-100">{it.nombre}</h3>
                     </div>
                   </div>

@@ -294,7 +294,7 @@ export default function TallerMecanicoPage() {
       {/* Listado de Vehículos */}
       {loading ? (
         <div className="py-16 text-center text-muted-foreground flex flex-col items-center gap-2">
-          <Loader2 className="h-6 w-6 animate-spin text-primary" />
+          <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
           <span>Cargando reparaciones del taller...</span>
         </div>
       ) : filtradas.length === 0 ? (
@@ -316,12 +316,12 @@ export default function TallerMecanicoPage() {
             const esListo = rep.estado === "LISTO"
 
             return (
-              <Card key={rep.id} className="flex flex-col justify-between hover:shadow-md transition-shadow">
+              <Card key={rep.id} className="flex flex-col justify-between transition-shadow">
                 <CardHeader className="pb-2.5">
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <div className="flex items-center gap-1.5">
-                        <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900">
+                        <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-foreground text-background">
                           {rep.metadata?.patente || "S/PATENTE"}
                         </span>
                         <span className="text-xs text-muted-foreground font-semibold">{rep.numero}</span>
@@ -346,7 +346,7 @@ export default function TallerMecanicoPage() {
 
                   {rep.items && rep.items.length > 0 && (
                     <div className="space-y-1">
-                      <p className="text-[10px] text-muted-foreground font-semibold uppercase">Trabajos & Repuestos:</p>
+                      <p className="text-[10px] text-muted-foreground font-semibold ">Trabajos & Repuestos:</p>
                       <div className="max-h-20 overflow-y-auto space-y-0.5 text-[11px]">
                         {rep.items.map((it, idx) => (
                           <div key={idx} className="flex justify-between text-muted-foreground">
@@ -360,7 +360,7 @@ export default function TallerMecanicoPage() {
 
                   <div className="flex items-center justify-between pt-2 border-t font-semibold">
                     <span>Total Presupuesto:</span>
-                    <span className="text-sm text-emerald-600 dark:text-emerald-400 font-bold">
+                    <span className="text-sm text-[var(--status-success)] font-bold">
                       ${Number(rep.total || 0).toLocaleString("es-AR")}
                     </span>
                   </div>
@@ -405,7 +405,7 @@ export default function TallerMecanicoPage() {
         <DialogContent className="max-w-xl max-h-[90vh] flex flex-col">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <Car className="h-5 w-5 text-primary" />
+              <Car className="h-5 w-5 text-muted-foreground" />
               Ingreso de Vehículo al Taller
             </DialogTitle>
             <DialogDescription>
@@ -437,7 +437,7 @@ export default function TallerMecanicoPage() {
                 <Label className="text-xs">Patente</Label>
                 <Input
                   placeholder="AA123BB o ABC123"
-                  className="font-mono uppercase text-xs"
+                  className="font-mono text-xs"
                   value={patente}
                   onChange={(e) => setPatente(e.target.value)}
                 />

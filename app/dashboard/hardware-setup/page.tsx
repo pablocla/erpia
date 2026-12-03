@@ -91,7 +91,7 @@ export default function HardwareSetupPage() {
           </div>
           <div className="h-2 overflow-hidden rounded-full bg-muted">
             <div
-              className="h-full bg-emerald-500 transition-all"
+              className="h-full bg-[var(--status-success)] transition-all"
               style={{ width: `${data?.progresoPct ?? 0}%` }}
             />
           </div>
@@ -112,12 +112,12 @@ export default function HardwareSetupPage() {
               disabled={busy}
               onClick={() => void toggle(item.id, item.done)}
               className={cn(
-                "flex w-full items-start gap-3 rounded-xl border p-4 text-left transition hover:bg-muted/40",
-                item.done && "border-emerald-200 bg-emerald-50/40",
+                "flex w-full items-start gap-3 rounded-lg border p-4 text-left transition hover:bg-muted/40",
+                item.done && "border-[var(--status-success-border)] bg-[var(--status-success-muted)]",
               )}
             >
               {item.done ? (
-                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
+                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[var(--status-success)]" />
               ) : (
                 <Circle className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" />
               )}

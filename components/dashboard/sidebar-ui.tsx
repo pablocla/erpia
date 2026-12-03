@@ -25,7 +25,7 @@ export function SidebarSearch({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder="Buscar"
-          className="sidebar-search h-9 pl-9 text-[13px] rounded-full border-0 bg-muted/50 shadow-none focus-visible:ring-2 focus-visible:ring-primary/15 placeholder:text-muted-foreground/60"
+          className="sidebar-search h-9 pl-9 text-[13px] rounded-md border border-border bg-transparent shadow-none focus-visible: focus-visible: placeholder:text-muted-foreground/60"
         />
       </div>
     </div>
@@ -50,15 +50,15 @@ export function SidebarBrand({
           <img
             src={logoUrl}
             alt={branding.title}
-            className="h-9 w-9 rounded-[10px] object-cover shrink-0 shadow-sm ring-1 ring-black/5"
+            className="h-8 w-8 rounded-md object-cover shrink-0"
           />
         ) : isGrow ? (
-          <div className="h-9 w-9 rounded-[10px] bg-emerald-500/10 flex items-center justify-center shrink-0 ring-1 ring-emerald-500/15">
+          <div className="h-8 w-8 flex items-center justify-center shrink-0">
             <ClaverIcon size={24} theme="light" />
           </div>
         ) : (
-          <div className="h-9 w-9 rounded-[10px] bg-primary/10 flex items-center justify-center shrink-0 ring-1 ring-primary/15">
-            <Store className="h-4 w-4 text-primary" />
+          <div className="h-8 w-8 flex items-center justify-center shrink-0">
+            <Store className="h-5 w-5 text-foreground" />
           </div>
         )}
       </div>
@@ -71,32 +71,26 @@ export function SidebarBrand({
         <img
           src={logoUrl}
           alt={branding.title}
-          className="h-10 w-10 rounded-[11px] object-cover shrink-0 shadow-sm ring-1 ring-black/5"
+          className="h-8 w-8 rounded-md object-cover shrink-0"
         />
       ) : isGrow ? (
-        <div className="h-10 w-10 rounded-[11px] bg-gradient-to-br from-emerald-500/15 to-emerald-600/5 flex items-center justify-center shrink-0 ring-1 ring-emerald-500/15 shadow-sm">
+        <div className="h-8 w-8 flex items-center justify-center shrink-0">
           <ClaverIcon size={26} theme="light" />
         </div>
       ) : (
-        <div className="h-10 w-10 rounded-[11px] bg-gradient-to-br from-primary/12 to-primary/5 flex items-center justify-center shrink-0 ring-1 ring-primary/10 shadow-sm">
-          <Store className="h-[18px] w-[18px] text-primary" />
+        <div className="h-8 w-8 flex items-center justify-center shrink-0">
+          <Store className="h-5 w-5 text-foreground" />
         </div>
       )}
       <div className="min-w-0 flex-1">
         <h2
-          className={cn(
-            "text-[15px] font-semibold truncate leading-tight tracking-tight",
-            isGrow ? "text-emerald-700 dark:text-emerald-400" : "text-foreground",
-          )}
+          className="text-[15px] font-semibold truncate leading-tight tracking-tight text-foreground"
         >
           {branding.title}
         </h2>
         <p className="text-[11px] text-muted-foreground leading-snug mt-0.5 truncate">
           {branding.showLiveIndicator ? (
-            <span className="inline-flex items-center gap-1.5">
-              <span className="inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500" />
-              {branding.liveLabel}
-            </span>
+            branding.liveLabel
           ) : (
             branding.subtitle
           )}
@@ -119,8 +113,8 @@ export function SidebarUserFooter({
 
   return (
     <div className="sidebar-user-footer p-3">
-      <div className="flex items-center gap-2.5 rounded-xl bg-muted/40 p-2.5 mb-2 ring-1 ring-border/40">
-        <div className="h-8 w-8 rounded-full bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center text-xs font-semibold text-primary shrink-0">
+      <div className="flex items-center gap-2.5 p-2 mb-1">
+        <div className="h-8 w-8 rounded-md bg-muted flex items-center justify-center text-xs font-semibold text-foreground shrink-0">
           {initial}
         </div>
         <div className="flex-1 min-w-0">
@@ -131,7 +125,7 @@ export function SidebarUserFooter({
       <Button
         variant="ghost"
         size="sm"
-        className="w-full justify-start gap-2 text-muted-foreground h-8 text-[13px] rounded-lg hover:bg-muted/60"
+        className="w-full justify-start gap-2 text-muted-foreground h-8 text-[13px] rounded-md hover:bg-sidebar-accent"
         onClick={onLogout}
       >
         <LogOut className="h-3.5 w-3.5" />

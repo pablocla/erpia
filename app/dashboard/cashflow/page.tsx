@@ -83,8 +83,8 @@ export default function CashflowPage() {
     <div className="flex flex-col gap-6 p-4 md:p-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2">
-            <Wallet className="h-7 w-7 text-primary" />
+          <h1 className="text-lg sm:text-xl font-semibold tracking-tight flex items-center gap-2">
+            <Wallet className="h-7 w-7 text-muted-foreground" />
             Flujo de Fondos Proyectado
           </h1>
           <p className="text-sm text-muted-foreground">Proyección de cash flow basado en CxC, CxP, cheques y gastos fijos</p>
@@ -174,7 +174,7 @@ export default function CashflowPage() {
 
 function ResumenCard({ titulo, data }: { titulo: string; data: { ingresos: number; egresos: number; neto: number } }) {
   return (
-    <Card className={`border-l-4 ${data.neto >= 0 ? "border-l-green-500" : "border-l-red-500"}`}>
+    <Card className={` ${data.neto >= 0 ? "" : ""}`}>
       <CardHeader className="pb-2">
         <CardTitle className="text-sm font-medium text-muted-foreground">{titulo}</CardTitle>
       </CardHeader>

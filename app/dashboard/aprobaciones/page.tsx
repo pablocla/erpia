@@ -93,8 +93,8 @@ export default function AprobacionesPage() {
     <div className="flex flex-col gap-6 p-4 md:p-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2">
-            <Shield className="h-7 w-7 text-primary" />
+          <h1 className="text-lg sm:text-xl font-semibold tracking-tight flex items-center gap-2">
+            <Shield className="h-7 w-7 text-muted-foreground" />
             Aprobaciones
           </h1>
           <p className="text-sm text-muted-foreground">Solicitudes pendientes de autorización</p>
@@ -140,7 +140,7 @@ export default function AprobacionesPage() {
 
         <div className="space-y-3">
           {pendientes.map(sol => (
-            <Card key={sol.id} className="p-4 border-l-4 border-l-amber-500">
+            <Card key={sol.id} className="p-4">
               <div className="flex items-start justify-between gap-4">
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-1">
@@ -209,7 +209,7 @@ export default function AprobacionesPage() {
           <h2 className="text-lg font-semibold mb-3">Historial reciente</h2>
           <div className="space-y-2">
             {procesadas.slice(0, 20).map(sol => (
-              <Card key={sol.id} className={`p-3 border-l-4 ${sol.estado === "aprobado" ? "border-l-green-500" : "border-l-red-500"}`}>
+              <Card key={sol.id} className={`p-3 ${sol.estado === "aprobado" ? "" : ""}`}>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <Badge variant={ESTADO_BADGE[sol.estado]}>{sol.estado}</Badge>

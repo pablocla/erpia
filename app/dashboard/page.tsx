@@ -66,16 +66,13 @@ function KPICard({
   href?: string
 }) {
   const card = (
-    <MotionCard hover={!!href}>
-      <Card className={`glass-panel border-border/50 relative overflow-hidden group ${href ? "cursor-pointer hover:shadow-lg transition-all" : ""}`}>
-        {/* Decorative corner glow */}
-        <div className="absolute -top-10 -right-10 w-24 h-24 bg-primary/10 rounded-full blur-2xl group-hover:bg-primary/20 transition-colors pointer-events-none" />
-        <CardHeader className="flex flex-row items-center justify-between pb-2">
-          <CardTitle className="text-sm font-medium text-muted-foreground">{titulo}</CardTitle>
-          <Icon className={`h-4 w-4 ${colorClass || "text-muted-foreground"}`} />
-        </CardHeader>
-        <CardContent>
-          <div className={`text-2xl font-bold ${colorClass}`}>
+    <div className={`group h-full border-t border-l border-border px-4 py-3 ${href ? "cursor-pointer hover:bg-muted/40 transition-colors" : ""}`}>
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-xs text-muted-foreground">{titulo}</p>
+          <Icon className="h-4 w-4 text-muted-foreground" />
+        </div>
+        <div>
+          <div className={`mt-1 text-2xl font-semibold tracking-tight ${colorClass}`}>
             {rawValue !== undefined ? (
               <MotionNumber
                 value={rawValue}
@@ -97,12 +94,11 @@ function KPICard({
               </span>
             )}
           </div>
-        </CardContent>
-      </Card>
-    </MotionCard>
+        </div>
+    </div>
   )
 
-  return href ? <Link href={href}>{card}</Link> : card
+  return href ? <Link href={href} className="block h-full">{card}</Link> : card
 }
 
 // ─── PENDIENTES HOOK ──────────────────────────────────────────────────────────
@@ -172,7 +168,7 @@ function PendientesList({ pendientes, loading }: { pendientes: any[], loading: b
 
   if (pendientes.length === 0) {
     return (
-      <div className="text-center py-6 text-xs text-muted-foreground bg-muted/10 rounded-xl border border-dashed">
+      <div className="text-center py-6 text-xs text-muted-foreground bg-muted/10 rounded-lg border border-dashed">
         Sin alertas ni pendientes para tu rol. ¡Todo al día!
       </div>
     )
@@ -182,7 +178,7 @@ function PendientesList({ pendientes, loading }: { pendientes: any[], loading: b
     bloqueante: "bg-red-500/10 text-red-700 border-red-200 dark:bg-red-950/20 dark:text-red-400 dark:border-red-900/50",
     alta: "bg-orange-500/10 text-orange-700 border-orange-200 dark:bg-orange-950/20 dark:text-orange-400 dark:border-orange-900/50",
     media: "bg-blue-500/10 text-blue-700 border-blue-200 dark:bg-blue-950/20 dark:text-blue-400 dark:border-blue-900/50",
-    baja: "bg-slate-500/10 text-slate-600 border-slate-200 dark:bg-slate-950/20 dark:text-slate-400 dark:border-slate-800"
+    baja: "bg-muted/10 text-slate-600 border-slate-200 dark:text-slate-400 dark:border-slate-800"
   }
 
   return (
@@ -228,13 +224,13 @@ function DashboardCajero({ user, authHeaders }: { user: any; authHeaders: () => 
 
   return (
     <div className="space-y-6">
-      <div className="glass-panel border-border/40 relative overflow-hidden rounded-xl p-5 flex flex-col gap-4 md:flex-row md:items-center md:justify-between shadow-sm">
+      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-gradient">Panel de Ventas</h1>
+          <h1 className="text-lg sm:text-xl font-semibold tracking-tight">Panel de Ventas</h1>
           <p className="text-muted-foreground text-sm mt-1">Cajero: <span className="font-semibold text-foreground">{user?.nombre}</span></p>
         </div>
         <Link href="/dashboard/pos">
-          <Button size="lg" className="gap-2 font-bold shadow-md shadow-primary/10">
+          <Button size="lg" className="gap-2 font-bold">
             <PlayCircle className="h-5 w-5" />
             ABRIR POS / FACTURAR
           </Button>
@@ -242,10 +238,10 @@ function DashboardCajero({ user, authHeaders }: { user: any; authHeaders: () => 
       </div>
 
       <div className="grid gap-6 md:grid-cols-3">
-        <Card className="glass-panel border-border/50 md:col-span-2">
-          <CardHeader className="pb-3 border-b border-border/40 bg-muted/20">
-            <CardTitle className="text-sm font-semibold flex items-center gap-2 uppercase text-muted-foreground">
-              <AlertTriangle className="h-4 w-4 text-primary" />
+        <Card className="md:col-span-2">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-sm font-semibold flex items-center gap-2 text-muted-foreground">
+              <AlertTriangle className="h-4 w-4 text-muted-foreground" />
               Pendientes y Alertas del Turno
             </CardTitle>
           </CardHeader>
@@ -254,10 +250,10 @@ function DashboardCajero({ user, authHeaders }: { user: any; authHeaders: () => 
           </CardContent>
         </Card>
 
-        <Card className="glass-panel border-border/50">
-          <CardHeader className="pb-3 border-b border-border/40 bg-muted/20">
-            <CardTitle className="text-sm font-semibold flex items-center gap-2 uppercase text-muted-foreground">
-              <Wallet className="h-4 w-4 text-primary" />
+        <Card className="border-border/50">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-sm font-semibold flex items-center gap-2 text-muted-foreground">
+              <Wallet className="h-4 w-4 text-muted-foreground" />
               Estado de la Caja
             </CardTitle>
           </CardHeader>
@@ -305,28 +301,28 @@ function DashboardCajero({ user, authHeaders }: { user: any; authHeaders: () => 
         </Card>
       </div>
 
-      <Card className="glass-panel border-border/50">
-        <CardHeader className="pb-3 border-b border-border/40 bg-muted/20">
-          <CardTitle className="text-sm font-semibold flex items-center gap-2 uppercase text-muted-foreground">
-            <Rocket className="h-4 w-4 text-primary" />
+      <Card className="border-border/50">
+        <CardHeader className="pb-3">
+          <CardTitle className="text-sm font-semibold flex items-center gap-2 text-muted-foreground">
+            <Rocket className="h-4 w-4 text-muted-foreground" />
             Accesos Rápidos
           </CardTitle>
         </CardHeader>
         <CardContent className="pt-4">
           <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-4">
-            <Link href="/dashboard/pos" className="group rounded-lg border bg-background/70 px-4 py-3 hover:border-primary hover:bg-primary/5 hover:shadow-md transition-all">
+            <Link href="/dashboard/pos" className="group rounded-lg border bg-background/70 px-4 py-3 hover:border-primary hover:bg-primary/5 transition-all">
               <p className="font-semibold text-sm">Abrir POS</p>
               <p className="text-xs text-muted-foreground mt-1">Terminal de facturación rápida.</p>
             </Link>
-            <Link href="/dashboard/pos/cierre" className="group rounded-lg border bg-background/70 px-4 py-3 hover:border-primary hover:bg-primary/5 hover:shadow-md transition-all">
+            <Link href="/dashboard/pos/cierre" className="group rounded-lg border bg-background/70 px-4 py-3 hover:border-primary hover:bg-primary/5 transition-all">
               <p className="font-semibold text-sm">Cierre de Caja</p>
               <p className="text-xs text-muted-foreground mt-1">Cierre X / Z fiscal del día.</p>
             </Link>
-            <Link href="/dashboard/caja" className="group rounded-lg border bg-background/70 px-4 py-3 hover:border-primary hover:bg-primary/5 hover:shadow-md transition-all">
+            <Link href="/dashboard/caja" className="group rounded-lg border bg-background/70 px-4 py-3 hover:border-primary hover:bg-primary/5 transition-all">
               <p className="font-semibold text-sm">Movimientos Caja</p>
               <p className="text-xs text-muted-foreground mt-1">Ingresos, egresos y arqueos.</p>
             </Link>
-            <Link href="/dashboard/mis-tareas" className="group rounded-lg border bg-background/70 px-4 py-3 hover:border-primary hover:bg-primary/5 hover:shadow-md transition-all">
+            <Link href="/dashboard/mis-tareas" className="group rounded-lg border bg-background/70 px-4 py-3 hover:border-primary hover:bg-primary/5 transition-all">
               <p className="font-semibold text-sm">Mis Tareas</p>
               <p className="text-xs text-muted-foreground mt-1">Lista de pendientes del cajero.</p>
             </Link>
@@ -357,13 +353,13 @@ function DashboardDeposito({ user, authHeaders }: { user: any; authHeaders: () =
 
   return (
     <div className="space-y-6">
-      <div className="glass-panel border-border/40 relative overflow-hidden rounded-xl p-5 flex flex-col gap-4 md:flex-row md:items-center md:justify-between shadow-sm">
+      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-gradient">Panel de Depósito y Logística</h1>
+          <h1 className="text-lg sm:text-xl font-semibold tracking-tight">Panel de Depósito y Logística</h1>
           <p className="text-muted-foreground text-sm mt-1">Operario: <span className="font-semibold text-foreground">{user?.nombre}</span></p>
         </div>
         <Link href="/dashboard/picking">
-          <Button size="lg" className="gap-2 font-bold shadow-md shadow-primary/10">
+          <Button size="lg" className="gap-2 font-bold">
             <ClipboardList className="h-5 w-5" />
             Terminal de Picking
           </Button>
@@ -371,10 +367,10 @@ function DashboardDeposito({ user, authHeaders }: { user: any; authHeaders: () =
       </div>
 
       <div className="grid gap-6 md:grid-cols-3">
-        <Card className="glass-panel border-border/50 md:col-span-2">
-          <CardHeader className="pb-3 border-b border-border/40 bg-muted/20">
-            <CardTitle className="text-sm font-semibold flex items-center gap-2 uppercase text-muted-foreground">
-              <ClipboardList className="h-4 w-4 text-primary" />
+        <Card className="md:col-span-2">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-sm font-semibold flex items-center gap-2 text-muted-foreground">
+              <ClipboardList className="h-4 w-4 text-muted-foreground" />
               Bandeja de Tareas de Depósito
             </CardTitle>
           </CardHeader>
@@ -383,10 +379,10 @@ function DashboardDeposito({ user, authHeaders }: { user: any; authHeaders: () =
           </CardContent>
         </Card>
 
-        <Card className="glass-panel border-border/50">
-          <CardHeader className="pb-3 border-b border-border/40 bg-muted/20">
-            <CardTitle className="text-sm font-semibold flex items-center gap-2 uppercase text-muted-foreground">
-              <Package className="h-4 w-4 text-primary" />
+        <Card className="border-border/50">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-sm font-semibold flex items-center gap-2 text-muted-foreground">
+              <Package className="h-4 w-4 text-muted-foreground" />
               Alertas de Stock
             </CardTitle>
           </CardHeader>
@@ -424,28 +420,28 @@ function DashboardDeposito({ user, authHeaders }: { user: any; authHeaders: () =
         </Card>
       </div>
 
-      <Card className="glass-panel border-border/50">
-        <CardHeader className="pb-3 border-b border-border/40 bg-muted/20">
-          <CardTitle className="text-sm font-semibold flex items-center gap-2 uppercase text-muted-foreground">
-            <Rocket className="h-4 w-4 text-primary" />
+      <Card className="border-border/50">
+        <CardHeader className="pb-3">
+          <CardTitle className="text-sm font-semibold flex items-center gap-2 text-muted-foreground">
+            <Rocket className="h-4 w-4 text-muted-foreground" />
             Accesos Rápidos Logística
           </CardTitle>
         </CardHeader>
         <CardContent className="pt-4">
           <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-4">
-            <Link href="/dashboard/picking" className="group rounded-lg border bg-background/70 px-4 py-3 hover:border-primary hover:bg-primary/5 hover:shadow-md transition-all">
+            <Link href="/dashboard/picking" className="group rounded-lg border bg-background/70 px-4 py-3 hover:border-primary hover:bg-primary/5 transition-all">
               <p className="font-semibold text-sm">Órdenes de Picking</p>
               <p className="text-xs text-muted-foreground mt-1">Preparación de pedidos confirmados.</p>
             </Link>
-            <Link href="/dashboard/picking/tablet" className="group rounded-lg border bg-background/70 px-4 py-3 hover:border-primary hover:bg-primary/5 hover:shadow-md transition-all">
+            <Link href="/dashboard/picking/tablet" className="group rounded-lg border bg-background/70 px-4 py-3 hover:border-primary hover:bg-primary/5 transition-all">
               <p className="font-semibold text-sm">Modo Tablet</p>
               <p className="text-xs text-muted-foreground mt-1">Interfaz simplificada para operarios.</p>
             </Link>
-            <Link href="/dashboard/productos/transferencias" className="group rounded-lg border bg-background/70 px-4 py-3 hover:border-primary hover:bg-primary/5 hover:shadow-md transition-all">
+            <Link href="/dashboard/productos/transferencias" className="group rounded-lg border bg-background/70 px-4 py-3 hover:border-primary hover:bg-primary/5 transition-all">
               <p className="font-semibold text-sm">Transferencias Stock</p>
               <p className="text-xs text-muted-foreground mt-1">Movimientos entre depósitos / sucursales.</p>
             </Link>
-            <Link href="/dashboard/productos" className="group rounded-lg border bg-background/70 px-4 py-3 hover:border-primary hover:bg-primary/5 hover:shadow-md transition-all">
+            <Link href="/dashboard/productos" className="group rounded-lg border bg-background/70 px-4 py-3 hover:border-primary hover:bg-primary/5 transition-all">
               <p className="font-semibold text-sm">Inventario de Productos</p>
               <p className="text-xs text-muted-foreground mt-1">Stock de insumos y mercadería.</p>
             </Link>
@@ -461,13 +457,13 @@ function DashboardVendedor({ user, authHeaders }: { user: any; authHeaders: () =
 
   return (
     <div className="space-y-6">
-      <div className="glass-panel border-border/40 relative overflow-hidden rounded-xl p-5 flex flex-col gap-4 md:flex-row md:items-center md:justify-between shadow-sm">
+      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-gradient">Panel de Ventas y Ruta</h1>
+          <h1 className="text-lg sm:text-xl font-semibold tracking-tight">Panel de Ventas y Ruta</h1>
           <p className="text-muted-foreground text-sm mt-1">Ejecutivo Comercial: <span className="font-semibold text-foreground">{user?.nombre}</span></p>
         </div>
         <Link href="/dashboard/pos">
-          <Button size="lg" className="gap-2 font-bold shadow-md shadow-primary/10">
+          <Button size="lg" className="gap-2 font-bold">
             <DollarSign className="h-5 w-5" />
             Nueva Cotización / Venta
           </Button>
@@ -475,10 +471,10 @@ function DashboardVendedor({ user, authHeaders }: { user: any; authHeaders: () =
       </div>
 
       <div className="grid gap-6 md:grid-cols-3">
-        <Card className="glass-panel border-border/50 md:col-span-2">
-          <CardHeader className="pb-3 border-b border-border/40 bg-muted/20">
-            <CardTitle className="text-sm font-semibold flex items-center gap-2 uppercase text-muted-foreground">
-              <Users className="h-4 w-4 text-primary" />
+        <Card className="md:col-span-2">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-sm font-semibold flex items-center gap-2 text-muted-foreground">
+              <Users className="h-4 w-4 text-muted-foreground" />
               Alertas y Pendientes Comerciales
             </CardTitle>
           </CardHeader>
@@ -487,10 +483,10 @@ function DashboardVendedor({ user, authHeaders }: { user: any; authHeaders: () =
           </CardContent>
         </Card>
 
-        <Card className="glass-panel border-border/50">
-          <CardHeader className="pb-3 border-b border-border/40 bg-muted/20">
-            <CardTitle className="text-sm font-semibold flex items-center gap-2 uppercase text-muted-foreground">
-              <TrendingUp className="h-4 w-4 text-primary" />
+        <Card className="border-border/50">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-sm font-semibold flex items-center gap-2 text-muted-foreground">
+              <TrendingUp className="h-4 w-4 text-muted-foreground" />
               Mi Actividad
             </CardTitle>
           </CardHeader>
@@ -507,28 +503,28 @@ function DashboardVendedor({ user, authHeaders }: { user: any; authHeaders: () =
         </Card>
       </div>
 
-      <Card className="glass-panel border-border/50">
-        <CardHeader className="pb-3 border-b border-border/40 bg-muted/20">
-          <CardTitle className="text-sm font-semibold flex items-center gap-2 uppercase text-muted-foreground">
-            <Rocket className="h-4 w-4 text-primary" />
+      <Card className="border-border/50">
+        <CardHeader className="pb-3">
+          <CardTitle className="text-sm font-semibold flex items-center gap-2 text-muted-foreground">
+            <Rocket className="h-4 w-4 text-muted-foreground" />
             Accesos Rápidos
           </CardTitle>
         </CardHeader>
         <CardContent className="pt-4">
           <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-4">
-            <Link href="/dashboard/ventas/presupuestos" className="group rounded-lg border bg-background/70 px-4 py-3 hover:border-primary hover:bg-primary/5 hover:shadow-md transition-all">
+            <Link href="/dashboard/ventas/presupuestos" className="group rounded-lg border bg-background/70 px-4 py-3 hover:border-primary hover:bg-primary/5 transition-all">
               <p className="font-semibold text-sm">Presupuestos / Cotizaciones</p>
               <p className="text-xs text-muted-foreground mt-1">Crear y enviar cotizaciones a clientes.</p>
             </Link>
-            <Link href="/dashboard/clientes" className="group rounded-lg border bg-background/70 px-4 py-3 hover:border-primary hover:bg-primary/5 hover:shadow-md transition-all">
+            <Link href="/dashboard/clientes" className="group rounded-lg border bg-background/70 px-4 py-3 hover:border-primary hover:bg-primary/5 transition-all">
               <p className="font-semibold text-sm">Cartera de Clientes</p>
               <p className="text-xs text-muted-foreground mt-1">Ver saldos, CUITs y límites de crédito.</p>
             </Link>
-            <Link href="/dashboard/listas-precio" className="group rounded-lg border bg-background/70 px-4 py-3 hover:border-primary hover:bg-primary/5 hover:shadow-md transition-all">
+            <Link href="/dashboard/listas-precio" className="group rounded-lg border bg-background/70 px-4 py-3 hover:border-primary hover:bg-primary/5 transition-all">
               <p className="font-semibold text-sm">Listas de Precios</p>
               <p className="text-xs text-muted-foreground mt-1">Consultar descuentos por rubro y cliente.</p>
             </Link>
-            <Link href="/vendedor" className="group rounded-lg border bg-background/70 px-4 py-3 hover:border-primary hover:bg-primary/5 hover:shadow-md transition-all">
+            <Link href="/vendedor" className="group rounded-lg border bg-background/70 px-4 py-3 hover:border-primary hover:bg-primary/5 transition-all">
               <p className="font-semibold text-sm">Vendedor en Ruta</p>
               <p className="text-xs text-muted-foreground mt-1">Terminal de autoventa móvil para viajantes.</p>
             </Link>
@@ -558,13 +554,13 @@ function DashboardContador({ user, authHeaders }: { user: any; authHeaders: () =
 
   return (
     <div className="space-y-6">
-      <div className="glass-panel border-border/40 relative overflow-hidden rounded-xl p-5 flex flex-col gap-4 md:flex-row md:items-center md:justify-between shadow-sm">
+      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-gradient">Panel Contable y Fiscal</h1>
+          <h1 className="text-lg sm:text-xl font-semibold tracking-tight">Panel Contable y Fiscal</h1>
           <p className="text-muted-foreground text-sm mt-1">Estudio Contable: <span className="font-semibold text-foreground">{user?.nombre}</span></p>
         </div>
         <Link href="/dashboard/impuestos">
-          <Button size="lg" className="gap-2 font-bold shadow-md shadow-primary/10">
+          <Button size="lg" className="gap-2 font-bold">
             <FileText className="h-5 w-5" />
             Libros IVA Digitales
           </Button>
@@ -572,10 +568,10 @@ function DashboardContador({ user, authHeaders }: { user: any; authHeaders: () =
       </div>
 
       <div className="grid gap-6 md:grid-cols-3">
-        <Card className="glass-panel border-border/50 md:col-span-2">
-          <CardHeader className="pb-3 border-b border-border/40 bg-muted/20">
-            <CardTitle className="text-sm font-semibold flex items-center gap-2 uppercase text-muted-foreground">
-              <Shield className="h-4 w-4 text-primary" />
+        <Card className="md:col-span-2">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-sm font-semibold flex items-center gap-2 text-muted-foreground">
+              <Shield className="h-4 w-4 text-muted-foreground" />
               Alertas y Pendientes Fiscales
             </CardTitle>
           </CardHeader>
@@ -584,10 +580,10 @@ function DashboardContador({ user, authHeaders }: { user: any; authHeaders: () =
           </CardContent>
         </Card>
 
-        <Card className="glass-panel border-border/50">
-          <CardHeader className="pb-3 border-b border-border/40 bg-muted/20">
-            <CardTitle className="text-sm font-semibold flex items-center gap-2 uppercase text-muted-foreground">
-              <Clock className="h-4 w-4 text-primary" />
+        <Card className="border-border/50">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-sm font-semibold flex items-center gap-2 text-muted-foreground">
+              <Clock className="h-4 w-4 text-muted-foreground" />
               Período Fiscal Activo
             </CardTitle>
           </CardHeader>
@@ -619,28 +615,28 @@ function DashboardContador({ user, authHeaders }: { user: any; authHeaders: () =
         </Card>
       </div>
 
-      <Card className="glass-panel border-border/50">
-        <CardHeader className="pb-3 border-b border-border/40 bg-muted/20">
-          <CardTitle className="text-sm font-semibold flex items-center gap-2 uppercase text-muted-foreground">
-            <Rocket className="h-4 w-4 text-primary" />
+      <Card className="border-border/50">
+        <CardHeader className="pb-3">
+          <CardTitle className="text-sm font-semibold flex items-center gap-2 text-muted-foreground">
+            <Rocket className="h-4 w-4 text-muted-foreground" />
             Accesos Rápidos
           </CardTitle>
         </CardHeader>
         <CardContent className="pt-4">
           <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-4">
-            <Link href="/dashboard/impuestos" className="group rounded-lg border bg-background/70 px-4 py-3 hover:border-primary hover:bg-primary/5 hover:shadow-md transition-all">
+            <Link href="/dashboard/impuestos" className="group rounded-lg border bg-background/70 px-4 py-3 hover:border-primary hover:bg-primary/5 transition-all">
               <p className="font-semibold text-sm">Libros IVA F.2002</p>
               <p className="text-xs text-muted-foreground mt-1">Exportar archivos para AFIP IVA Digital.</p>
             </Link>
-            <Link href="/dashboard/contabilidad" className="group rounded-lg border bg-background/70 px-4 py-3 hover:border-primary hover:bg-primary/5 hover:shadow-md transition-all">
+            <Link href="/dashboard/contabilidad" className="group rounded-lg border bg-background/70 px-4 py-3 hover:border-primary hover:bg-primary/5 transition-all">
               <p className="font-semibold text-sm">Asientos Contables</p>
               <p className="text-xs text-muted-foreground mt-1">Crear asientos contables manuales y automáticos.</p>
             </Link>
-            <Link href="/dashboard/contabilidad/balance" className="group rounded-lg border bg-background/70 px-4 py-3 hover:border-primary hover:bg-primary/5 hover:shadow-md transition-all">
+            <Link href="/dashboard/contabilidad/balance" className="group rounded-lg border bg-background/70 px-4 py-3 hover:border-primary hover:bg-primary/5 transition-all">
               <p className="font-semibold text-sm">Balance Sumas y Saldos</p>
               <p className="text-xs text-muted-foreground mt-1">Consultar saldos mensuales de cuentas.</p>
             </Link>
-            <Link href="/dashboard/configuracion" className="group rounded-lg border bg-background/70 px-4 py-3 hover:border-primary hover:bg-primary/5 hover:shadow-md transition-all">
+            <Link href="/dashboard/configuracion" className="group rounded-lg border bg-background/70 px-4 py-3 hover:border-primary hover:bg-primary/5 transition-all">
               <p className="font-semibold text-sm">Configuración Fiscal</p>
               <p className="text-xs text-muted-foreground mt-1">Certificados, CUIT y alícuotas AFIP.</p>
             </Link>
@@ -672,13 +668,13 @@ function DashboardMozo({ user, authHeaders }: { user: any; authHeaders: () => He
 
   return (
     <div className="space-y-6">
-      <div className="glass-panel border-border/40 relative overflow-hidden rounded-xl p-5 flex flex-col gap-4 md:flex-row md:items-center md:justify-between shadow-sm">
+      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-gradient">Panel de Hospitalidad y Salón</h1>
+          <h1 className="text-lg sm:text-xl font-semibold tracking-tight">Panel de Hospitalidad y Salón</h1>
           <p className="text-muted-foreground text-sm mt-1">Mozo: <span className="font-semibold text-foreground">{user?.nombre}</span></p>
         </div>
         <Link href="/dashboard/hospitalidad">
-          <Button size="lg" className="gap-2 font-bold shadow-md shadow-primary/10">
+          <Button size="lg" className="gap-2 font-bold">
             <UtensilsCrossed className="h-5 w-5" />
             Mapa de Mesas
           </Button>
@@ -686,10 +682,10 @@ function DashboardMozo({ user, authHeaders }: { user: any; authHeaders: () => He
       </div>
 
       <div className="grid gap-6 md:grid-cols-3">
-        <Card className="glass-panel border-border/50 md:col-span-2">
-          <CardHeader className="pb-3 border-b border-border/40 bg-muted/20">
-            <CardTitle className="text-sm font-semibold flex items-center gap-2 uppercase text-muted-foreground">
-              <Clock className="h-4 w-4 text-primary" />
+        <Card className="md:col-span-2">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-sm font-semibold flex items-center gap-2 text-muted-foreground">
+              <Clock className="h-4 w-4 text-muted-foreground" />
               Pendientes y Alertas de Comandas
             </CardTitle>
           </CardHeader>
@@ -698,10 +694,10 @@ function DashboardMozo({ user, authHeaders }: { user: any; authHeaders: () => He
           </CardContent>
         </Card>
 
-        <Card className="glass-panel border-border/50">
-          <CardHeader className="pb-3 border-b border-border/40 bg-muted/20">
-            <CardTitle className="text-sm font-semibold flex items-center gap-2 uppercase text-muted-foreground">
-              <UtensilsCrossed className="h-4 w-4 text-primary" />
+        <Card className="border-border/50">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-sm font-semibold flex items-center gap-2 text-muted-foreground">
+              <UtensilsCrossed className="h-4 w-4 text-muted-foreground" />
               Mesas de mi Turno
             </CardTitle>
           </CardHeader>
@@ -710,7 +706,7 @@ function DashboardMozo({ user, authHeaders }: { user: any; authHeaders: () => He
               <div className="h-20 bg-muted/50 rounded-lg animate-pulse" />
             ) : mesasAbiertas.length > 0 ? (
               <div className="space-y-2">
-                <p className="text-xs text-muted-foreground font-semibold uppercase">{mesasAbiertas.length} Mesas Abiertas</p>
+                <p className="text-xs text-muted-foreground font-semibold ">{mesasAbiertas.length} Mesas Abiertas</p>
                 <div className="grid grid-cols-2 gap-2">
                   {mesasAbiertas.map((m: any) => (
                     <Link key={m.id} href="/dashboard/hospitalidad" className="p-2 border rounded-lg hover:border-primary text-center hover:bg-primary/5 transition-all">
@@ -730,28 +726,28 @@ function DashboardMozo({ user, authHeaders }: { user: any; authHeaders: () => He
         </Card>
       </div>
 
-      <Card className="glass-panel border-border/50">
-        <CardHeader className="pb-3 border-b border-border/40 bg-muted/20">
-          <CardTitle className="text-sm font-semibold flex items-center gap-2 uppercase text-muted-foreground">
-            <Rocket className="h-4 w-4 text-primary" />
+      <Card className="border-border/50">
+        <CardHeader className="pb-3">
+          <CardTitle className="text-sm font-semibold flex items-center gap-2 text-muted-foreground">
+            <Rocket className="h-4 w-4 text-muted-foreground" />
             Accesos Rápidos
           </CardTitle>
         </CardHeader>
         <CardContent className="pt-4">
           <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-4">
-            <Link href="/dashboard/hospitalidad" className="group rounded-lg border bg-background/70 px-4 py-3 hover:border-primary hover:bg-primary/5 hover:shadow-md transition-all">
+            <Link href="/dashboard/hospitalidad" className="group rounded-lg border bg-background/70 px-4 py-3 hover:border-primary hover:bg-primary/5 transition-all">
               <p className="font-semibold text-sm">Salón Principal</p>
               <p className="text-xs text-muted-foreground mt-1">Ver mesas, comandas y cierres.</p>
             </Link>
-            <Link href="/dashboard/toma-pedidos" className="group rounded-lg border bg-background/70 px-4 py-3 hover:border-primary hover:bg-primary/5 hover:shadow-md transition-all">
+            <Link href="/dashboard/toma-pedidos" className="group rounded-lg border bg-background/70 px-4 py-3 hover:border-primary hover:bg-primary/5 transition-all">
               <p className="font-semibold text-sm">Toma de Pedidos</p>
               <p className="text-xs text-muted-foreground mt-1">Cargar comanda rápida para mesa.</p>
             </Link>
-            <Link href="/dashboard/hospitalidad/kds" className="group rounded-lg border bg-background/70 px-4 py-3 hover:border-primary hover:bg-primary/5 hover:shadow-md transition-all">
+            <Link href="/dashboard/hospitalidad/kds" className="group rounded-lg border bg-background/70 px-4 py-3 hover:border-primary hover:bg-primary/5 transition-all">
               <p className="font-semibold text-sm">Pantalla de Cocina (KDS)</p>
               <p className="text-xs text-muted-foreground mt-1">Ver platos listos para servir.</p>
             </Link>
-            <Link href="/dashboard/agenda" className="group rounded-lg border bg-background/70 px-4 py-3 hover:border-primary hover:bg-primary/5 hover:shadow-md transition-all">
+            <Link href="/dashboard/agenda" className="group rounded-lg border bg-background/70 px-4 py-3 hover:border-primary hover:bg-primary/5 transition-all">
               <p className="font-semibold text-sm">Agenda Turnos</p>
               <p className="text-xs text-muted-foreground mt-1">Reservas de comensales.</p>
             </Link>
@@ -991,7 +987,7 @@ export default function DashboardPage() {
 
       {/* Banner de Onboarding y Contexto Real vs Demo */}
       {usingDemo ? (
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 rounded-xl border border-violet-500/30 bg-violet-500/10 text-violet-950 dark:text-violet-100 shadow-sm gap-3">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 rounded-lg border border-violet-500/30 bg-violet-500/10 text-violet-950 dark:text-violet-100 gap-3">
           <div className="flex items-start sm:items-center gap-3">
             <div className="p-2 rounded-lg bg-violet-500/20 text-violet-600 dark:text-violet-400 shrink-0 mt-0.5 sm:mt-0">
               <Sparkles className="h-5 w-5" />
@@ -1012,16 +1008,16 @@ export default function DashboardPage() {
               </Button>
             </Link>
             <Link href="/dashboard/pos">
-              <Button size="sm" className="bg-violet-600 hover:bg-violet-500 text-white font-semibold text-xs h-8 shadow-sm">
+              <Button size="sm" className="bg-violet-600 hover:bg-violet-500 text-white font-semibold text-xs h-8">
                 Ir a Caja / POS
               </Button>
             </Link>
           </div>
         </div>
       ) : (
-        <div className="flex items-center justify-between p-4 rounded-xl border border-emerald-500/20 bg-gradient-to-r from-emerald-500/10 via-emerald-500/5 to-transparent text-emerald-950 dark:text-emerald-200 shadow-sm">
+        <div className="flex items-center justify-between p-4 rounded-lg border border-[var(--status-success-border)] to-transparent text-[var(--status-success-foreground)]">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-emerald-500/20 text-emerald-600 dark:text-emerald-400">
+            <div className="p-2 rounded-lg bg-[var(--status-success-muted)] text-[var(--status-success)]">
               <Sparkles className="h-5 w-5" />
             </div>
             <div>
@@ -1034,7 +1030,7 @@ export default function DashboardPage() {
             </div>
           </div>
           <Link href="/dashboard/cuentas-cobrar">
-            <Button size="sm" className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs shadow-sm">
+            <Button size="sm" className="bg-primary hover:bg-primary/90 text-white font-semibold text-xs">
               Ver Cuentas a Cobrar
             </Button>
           </Link>
@@ -1042,15 +1038,15 @@ export default function DashboardPage() {
       )}
 
       <MotionFadeDown>
-        <div className="glass-panel border-border/40 relative overflow-hidden rounded-xl p-5 sm:p-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between shadow-sm">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           {/* Subtle gradient background for main header */}
-          <div className="absolute inset-0 bg-gradient-to-r from-primary/5 via-transparent to-transparent pointer-events-none" />
+          <div className="absolute inset-0 pointer-events-none" />
           <div className="relative z-10">
-            <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary mb-3 shadow-[0_0_12px_rgba(var(--primary-rgb),0.15)] glow-pulse">
+            <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary mb-3 glow-pulse">
               <Sparkles className="h-3.5 w-3.5" />
               Centro de control operativo
             </div>
-            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-gradient">Dashboard Ejecutivo</h1>
+            <h1 className="text-lg sm:text-xl font-semibold tracking-tight">Dashboard Ejecutivo</h1>
             <p className="text-muted-foreground text-sm mt-1.5 max-w-xl">
               Resumen ejecutivo consolidado del negocio. Perfil activo: <span className="font-semibold text-foreground">{rubroConfig.nombre}</span>
               {usingDemo && (
@@ -1107,14 +1103,14 @@ export default function DashboardPage() {
       )}
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <Card className="glass-panel border-border/50">
-          <CardHeader className="pb-3 border-b border-border/40 bg-muted/20">
-            <CardTitle className="text-sm font-semibold tracking-wide text-muted-foreground uppercase">KPIs clave del rubro</CardTitle>
+        <Card className="border-border/50">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-sm font-semibold tracking-wide text-muted-foreground ">KPIs clave del rubro</CardTitle>
           </CardHeader>
           <CardContent className="pt-4">
             <div className="flex flex-wrap gap-2">
               {rubroConfig.foco.map((item) => (
-                <Badge key={item} variant="secondary" className="text-[11px] font-medium px-3 py-1 bg-secondary shadow-sm">
+                <Badge key={item} variant="secondary" className="text-[11px] font-medium px-3 py-1 bg-secondary">
                   {item}
                 </Badge>
               ))}
@@ -1122,14 +1118,14 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
 
-        <Card className="glass-panel border-border/50">
-          <CardHeader className="pb-3 border-b border-border/40 bg-muted/20">
-            <CardTitle className="text-sm font-semibold tracking-wide text-muted-foreground uppercase">Alertas a instrumentar</CardTitle>
+        <Card className="border-border/50">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-sm font-semibold tracking-wide text-muted-foreground ">Alertas a instrumentar</CardTitle>
           </CardHeader>
           <CardContent className="pt-4">
             <div className="flex flex-wrap gap-2">
               {rubroConfig.alertas.map((item) => (
-                <Badge key={item} className="text-[11px] font-medium px-3 py-1 bg-amber-500/10 text-amber-700 border-amber-300 shadow-sm" variant="outline">
+                <Badge key={item} className="text-[11px] font-medium px-3 py-1 bg-amber-500/10 text-amber-700 border-amber-300" variant="outline">
                   {item}
                 </Badge>
               ))}
@@ -1139,10 +1135,10 @@ export default function DashboardPage() {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
-        <Card className="glass-panel border-border/50 lg:col-span-2">
-          <CardHeader className="pb-3 border-b border-border/40 bg-muted/20">
-            <CardTitle className="text-sm font-semibold flex items-center gap-2 tracking-wide uppercase text-muted-foreground">
-              <Rocket className="h-4 w-4 text-primary" />
+        <Card className="lg:col-span-2">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-sm font-semibold flex items-center gap-2 text-muted-foreground">
+              <Rocket className="h-4 w-4 text-muted-foreground" />
               Acciones rápidas operativas
             </CardTitle>
           </CardHeader>
@@ -1152,7 +1148,7 @@ export default function DashboardPage() {
                 <Link
                   key={action.label}
                   href={action.href}
-                  className="group rounded-lg border bg-background/70 px-3 py-2.5 text-sm font-medium hover:border-primary hover:bg-primary/5 hover:shadow-md hover:shadow-primary/5 transition-all duration-200 flex items-center justify-between"
+                  className="group rounded-lg border bg-background/70 px-3 py-2.5 text-sm font-medium hover:border-primary hover:bg-primary/5 transition-all duration-200 flex items-center justify-between"
                 >
                   <span>{action.label}</span>
                   <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
@@ -1162,9 +1158,9 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
 
-        <Card className="glass-panel border-border/50">
-          <CardHeader className="pb-3 border-b border-border/40 bg-muted/20">
-            <CardTitle className="text-sm font-semibold tracking-wide uppercase text-muted-foreground">Salud operativa</CardTitle>
+        <Card className="border-border/50">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-sm font-semibold text-muted-foreground">Salud operativa</CardTitle>
           </CardHeader>
           <CardContent className="pt-4 space-y-4">
             <div className="flex items-center gap-4">
@@ -1228,7 +1224,7 @@ export default function DashboardPage() {
 
       {/* Trigger de Upsell Contextual por Hitos de Volumen (PLG Unlocks) */}
       {s.resumenMes.totalVentas >= 1_000_000 && (
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 rounded-xl border border-violet-500/30 bg-gradient-to-r from-violet-500/10 via-purple-500/5 to-transparent text-violet-950 dark:text-violet-200 shadow-sm gap-3">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 rounded-lg border border-violet-500/30 text-violet-950 dark:text-violet-200 gap-3">
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-lg bg-violet-500/20 text-violet-600 dark:text-violet-400 shrink-0">
               <Rocket className="h-5 w-5" />
@@ -1243,14 +1239,15 @@ export default function DashboardPage() {
             </div>
           </div>
           <Link href="/dashboard/apps?tab=packs">
-            <Button size="sm" className="bg-violet-600 hover:bg-violet-700 text-white font-semibold text-xs shadow-sm shrink-0">
+            <Button size="sm" className="bg-violet-600 hover:bg-violet-700 text-white font-semibold text-xs shrink-0">
               Activar Pack Fiscal
             </Button>
           </Link>
         </div>
       )}
 
-      <MotionList className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="overflow-hidden rounded-lg border border-border bg-card">
+      <MotionList className="-mt-px -ml-px grid sm:grid-cols-2 lg:grid-cols-4">
         <KPICard
           titulo="Ventas de hoy"
           valor={formatCurrency(s.resumenMes.totalVentas)}
@@ -1287,16 +1284,17 @@ export default function DashboardPage() {
           colorClass={s.resumenMes.totalVentas >= s.resumenMes.totalCompras ? "text-green-700" : "text-red-700"}
         />
       </MotionList>
+      </div>
 
       <Collapsible
         open={analyticsOpen}
         onOpenChange={setAnalyticsOpen}
-        className="w-full space-y-2 border rounded-xl p-4 bg-muted/10"
+        className="w-full space-y-2 border rounded-lg p-4 bg-muted/10"
       >
         <CollapsibleTrigger asChild>
           <Button variant="ghost" className="w-full flex justify-between p-0 h-auto font-semibold hover:bg-transparent">
             <span className="flex items-center gap-2">
-              <BarChart3 className="h-5 w-5 text-primary" />
+              <BarChart3 className="h-5 w-5 text-muted-foreground" />
               Más reportes y analítica avanzada
             </span>
             <ChevronDown className={`h-5 w-5 transition-transform duration-200 ${analyticsOpen ? "rotate-180" : ""}`} />
@@ -1307,8 +1305,8 @@ export default function DashboardPage() {
 
       <ScrollReveal>
         <div className="grid gap-6 lg:grid-cols-3">
-          <Card className="glass-panel border-border/50 lg:col-span-2">
-            <CardHeader className="border-b border-border/40 bg-muted/10 pb-4">
+          <Card className="lg:col-span-2">
+            <CardHeader className=" pb-4">
               <CardTitle className="text-base font-semibold">Evolución de Ingresos (Facturado vs Mes)</CardTitle>
             </CardHeader>
             <CardContent className="pt-6">
@@ -1346,8 +1344,8 @@ export default function DashboardPage() {
             </CardContent>
           </Card>
 
-          <Card className="glass-panel border-border/50">
-            <CardHeader className="border-b border-border/40 bg-muted/10 pb-4">
+          <Card className="border-border/50">
+            <CardHeader className=" pb-4">
               <CardTitle className="text-base font-semibold">Carga Impositiva (IVA)</CardTitle>
             </CardHeader>
             <CardContent className="pt-6">
@@ -1383,8 +1381,8 @@ export default function DashboardPage() {
 
       {s.topClientes.length > 0 && (
         <ScrollReveal>
-          <Card className="glass-panel border-border/50">
-            <CardHeader className="flex flex-row items-center justify-between border-b border-border/40 bg-muted/10 pb-4">
+          <Card className="border-border/50">
+            <CardHeader className="flex flex-row items-center justify-between pb-4">
               <CardTitle className="text-base font-semibold">Distribuición de Cartera de Clientes</CardTitle>
               <Link href="/dashboard/clientes">
                 <Button variant="outline" size="sm" className="h-8">Análisis completo</Button>
@@ -1477,10 +1475,10 @@ function AIInsightsWidget() {
 
   return (
     <MotionCard>
-      <Card className="glass-panel border-amber-500/20 shadow-[0_4px_24px_-8px_rgba(245,158,11,0.15)] relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-r from-amber-500/5 via-transparent to-transparent pointer-events-none" />
+      <Card className="border-amber-500/20 relative overflow-hidden">
+        <div className="absolute inset-0 pointer-events-none" />
         <CardHeader className="pb-3 border-b border-border/40 bg-amber-50/30 dark:bg-amber-900/10 flex flex-row items-center justify-between relative z-10">
-          <CardTitle className="text-sm font-semibold flex items-center gap-2 text-amber-700 dark:text-amber-500 tracking-wide uppercase">
+          <CardTitle className="text-sm font-semibold flex items-center gap-2 text-amber-700 dark:text-amber-500">
             <Bot className="h-5 w-5 text-amber-500" />
             Alertas IA
           </CardTitle>

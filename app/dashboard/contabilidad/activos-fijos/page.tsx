@@ -197,7 +197,7 @@ export default function ActivosFijosPage() {
         description="Gestión de bienes de uso, amortización acumulada y depreciación lineal automática."
         badge={
           <span className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-xs font-medium text-primary">
-            <Building2 className="h-3.5 w-3.5 text-primary/80" />
+            <Building2 className="h-3.5 w-3.5 text-muted-foreground/80" />
             {activos.length} activos fijos
           </span>
         }
@@ -221,25 +221,25 @@ export default function ActivosFijosPage() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card className="backdrop-blur-sm bg-card/60">
           <CardContent className="pt-4">
-            <p className="text-xs text-muted-foreground uppercase tracking-wide font-medium">Valor Original Total</p>
+            <p className="text-xs text-muted-foreground font-medium">Valor Original Total</p>
             <p className="text-2xl font-bold mt-1">${fmt(totalValorCompra)}</p>
           </CardContent>
         </Card>
         <Card className="backdrop-blur-sm bg-card/60">
           <CardContent className="pt-4">
-            <p className="text-xs text-muted-foreground uppercase tracking-wide font-medium">Valor en Libros</p>
+            <p className="text-xs text-muted-foreground font-medium">Valor en Libros</p>
             <p className="text-2xl font-bold mt-1">${fmt(totalValorLibros)}</p>
           </CardContent>
         </Card>
         <Card className="backdrop-blur-sm bg-card/60">
           <CardContent className="pt-4">
-            <p className="text-xs text-muted-foreground uppercase tracking-wide font-medium">Amortización Acumulada</p>
+            <p className="text-xs text-muted-foreground font-medium">Amortización Acumulada</p>
             <p className="text-2xl font-bold mt-1 text-[var(--status-warning-foreground)]">${fmt(totalAmortAcum)}</p>
           </CardContent>
         </Card>
         <Card className="backdrop-blur-sm bg-card/60">
           <CardContent className="pt-4">
-            <p className="text-xs text-muted-foreground uppercase tracking-wide font-medium">Activos en Uso</p>
+            <p className="text-xs text-muted-foreground font-medium">Activos en Uso</p>
             <p className="text-2xl font-bold mt-1">{activosActivos} / {activos.length}</p>
           </CardContent>
         </Card>
@@ -266,8 +266,6 @@ export default function ActivosFijosPage() {
       </div>
 
       {/* Table */}
-      <Card className="backdrop-blur-sm bg-card/60 border-muted/40">
-        <CardContent className="pt-4">
           <DataTable<ActivoFijo>
             data={activosFiltrados}
             columns={[
@@ -394,8 +392,6 @@ export default function ActivosFijosPage() {
             emptyIcon={<EmptyStateIllustration type="generico" compact title="Sin activos fijos" description="Registrá tu primer activo fijo." />}
             compact
           />
-        </CardContent>
-      </Card>
 
       {/* Create dialog */}
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>

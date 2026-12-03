@@ -194,13 +194,13 @@ export default function TablasPage() {
     <div className="space-y-6">
       <div className="flex items-center gap-2">
         <Database className="h-6 w-6 text-slate-500" />
-        <div><h1 className="text-2xl font-bold">Tablas del Sistema</h1><p className="text-sm text-muted-foreground">{TABLAS.length} tablas maestras — {totalRegistros.toLocaleString("es-AR")} registros totales</p></div>
+        <div><h1 className="text-lg sm:text-xl font-semibold tracking-tight">Tablas del Sistema</h1><p className="text-sm text-muted-foreground">{TABLAS.length} tablas maestras — {totalRegistros.toLocaleString("es-AR")} registros totales</p></div>
       </div>
 
       <div className="grid grid-cols-3 gap-3">
-        <Card className="dashboard-surface"><CardContent className="p-3 text-center"><p className="text-xs text-muted-foreground">Tablas</p><p className="text-lg font-bold">{TABLAS.length}</p></CardContent></Card>
-        <Card className="dashboard-surface"><CardContent className="p-3 text-center"><p className="text-xs text-muted-foreground">Editables</p><p className="text-lg font-bold text-blue-600">{TABLAS.filter(t => t.editables).length}</p></CardContent></Card>
-        <Card className="dashboard-surface"><CardContent className="p-3 text-center"><p className="text-xs text-muted-foreground">Registros totales</p><p className="text-lg font-bold">{totalRegistros.toLocaleString("es-AR")}</p></CardContent></Card>
+        <Card><CardContent className="p-3 text-center"><p className="text-xs text-muted-foreground">Tablas</p><p className="text-lg font-bold">{TABLAS.length}</p></CardContent></Card>
+        <Card><CardContent className="p-3 text-center"><p className="text-xs text-muted-foreground">Editables</p><p className="text-lg font-bold text-blue-600">{TABLAS.filter(t => t.editables).length}</p></CardContent></Card>
+        <Card><CardContent className="p-3 text-center"><p className="text-xs text-muted-foreground">Registros totales</p><p className="text-lg font-bold">{totalRegistros.toLocaleString("es-AR")}</p></CardContent></Card>
       </div>
 
       <Card>
@@ -248,10 +248,10 @@ export default function TablasPage() {
             <div className="flex items-center justify-center py-8"><Loader2 className="h-6 w-6 animate-spin" /></div>
           ) : visor && visor.clave === "canales-venta" ? (
             <div className="space-y-5">
-              <div className="rounded-2xl border border-slate-200/70 bg-gradient-to-br from-slate-950 to-slate-900 p-5 text-white shadow-[0_20px_50px_-40px_rgba(15,23,42,0.7)]">
+              <div className="rounded-lg border border border-border bg-foreground p-5 text-background">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Canales de venta</p>
+                    <p className="text-xs text-slate-400">Canales de venta</p>
                     <h3 className="text-lg font-semibold">Control de markup y condiciones comerciales</h3>
                     <p className="text-sm text-slate-300">Los ajustes afectan precios del ecommerce y circuitos de venta.</p>
                   </div>
@@ -271,7 +271,7 @@ export default function TablasPage() {
                 <ScrollArea className="max-h-[440px] pr-3">
                   <div className="space-y-3">
                     {canalesVenta.length === 0 && (
-                      <div className="rounded-xl border border-dashed border-muted-foreground/30 bg-muted/40 p-6 text-sm text-muted-foreground">
+                      <div className="rounded-lg border border-dashed border-muted-foreground/30 bg-muted/40 p-6 text-sm text-muted-foreground">
                         No hay canales de venta cargados.
                       </div>
                     )}
@@ -282,14 +282,14 @@ export default function TablasPage() {
                           ? `+${formatMarkup(canal.markupPct)}%`
                           : `${formatMarkup(canal.markupPct)}%`
                       return (
-                        <Card key={canal.id} className="border-slate-200/70 bg-white/90 shadow-sm">
+                        <Card key={canal.id} className="border-slate-200/70 bg-white/90">
                           <CardContent className="space-y-3 p-4">
                             <div className="flex flex-wrap items-center justify-between gap-3">
                               <div className="flex flex-wrap items-center gap-3">
                                 <Badge variant="secondary" className="font-mono text-xs">
                                   {canal.codigo}
                                 </Badge>
-                                <Badge className="bg-slate-900 text-white text-xs">{markupLabel}</Badge>
+                                <Badge className="bg-card text-white text-xs">{markupLabel}</Badge>
                                 <Input
                                   value={canal.nombre}
                                   onChange={(e) => actualizarCanal(canal.id, { nombre: e.target.value })}
@@ -340,7 +340,7 @@ export default function TablasPage() {
                   </div>
                 </ScrollArea>
 
-                <Card className="border-slate-200/70 bg-white/95 shadow-sm">
+                <Card className="border-slate-200/70 bg-white/95">
                   <CardHeader className="pb-2">
                     <CardTitle className="text-base">Nuevo canal</CardTitle>
                   </CardHeader>

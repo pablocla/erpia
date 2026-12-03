@@ -35,9 +35,9 @@ interface MesaReal {
 const ESTADO_COCINA: Record<string, { label: string; className: string }> = {
   enviada_cocina: { label: "En cocina", className: "bg-yellow-100 text-yellow-900" },
   en_preparacion: { label: "En prep.", className: "bg-blue-100 text-blue-900" },
-  lista: { label: "Lista para llevar", className: "bg-emerald-600 text-white" },
-  entregada: { label: "Entregada", className: "bg-slate-200 text-slate-700" },
-  abierta: { label: "Abierta", className: "bg-slate-100 text-slate-700" },
+  lista: { label: "Lista para llevar", className: "bg-[var(--status-success)] text-white" },
+  entregada: { label: "Entregada", className: "bg-muted text-slate-700" },
+  abierta: { label: "Abierta", className: "bg-muted text-slate-700" },
 }
 
 interface ItemPedido {
@@ -173,7 +173,7 @@ export default function MozoMobilePage() {
               role="option"
               aria-selected={activa}
               onClick={() => setMesaId(m.id)}
-              className={`flex min-h-[64px] flex-col items-center justify-center rounded-xl border p-1 text-center ${
+              className={`flex min-h-[64px] flex-col items-center justify-center rounded-lg border p-1 text-center ${
                 activa ? "border-primary ring-2 ring-primary" : m.estado === "ocupada" ? "border-blue-300 bg-blue-50" : "bg-card"
               }`}
             >
@@ -198,7 +198,7 @@ export default function MozoMobilePage() {
           <button
             key={c}
             onClick={() => setCategoriaActiva(c)}
-            className={`min-h-[44px] shrink-0 rounded-xl border px-3 text-sm font-semibold ${
+            className={`min-h-[44px] shrink-0 rounded-lg border px-3 text-sm font-semibold ${
               categoriaActiva === c ? "border-primary bg-primary text-primary-foreground" : "bg-card text-muted-foreground"
             }`}
           >
@@ -214,11 +214,11 @@ export default function MozoMobilePage() {
             <button
               key={p.id}
               onClick={() => agregar(p)}
-              className="flex min-h-[56px] items-center justify-between rounded-xl border bg-card p-3.5 text-left active:scale-[0.98]"
+              className="flex min-h-[56px] items-center justify-between rounded-lg border bg-card p-3.5 text-left active:scale-[0.98]"
             >
               <span className="text-sm font-semibold">{p.nombre}</span>
               <span className="flex items-center gap-2">
-                <Badge variant="outline" className="text-[10px] uppercase">{p.estacion}</Badge>
+                <Badge variant="outline" className="text-[10px] ">{p.estacion}</Badge>
                 <span className="text-xs font-bold text-primary">{fmt(p.precio)}</span>
                 <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
                   <Plus className="h-4 w-4" />
@@ -229,11 +229,11 @@ export default function MozoMobilePage() {
       </div>
 
       {pedido.length > 0 && (
-        <Card className="mx-3 border-primary/30 shadow-md">
+        <Card className="mx-3 border-primary/30">
           <CardHeader className="border-b bg-primary/5 py-2.5">
             <CardTitle className="flex items-center justify-between text-xs font-bold">
               <span className="flex items-center gap-1.5">
-                <UtensilsCrossed className="h-4 w-4 text-primary" /> Mesa {mesa?.numero}
+                <UtensilsCrossed className="h-4 w-4 text-muted-foreground" /> Mesa {mesa?.numero}
               </span>
               <Badge variant="secondary" className="text-[10px]">{totalItems} ítems</Badge>
             </CardTitle>
@@ -255,7 +255,7 @@ export default function MozoMobilePage() {
       )}
 
       <div className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-md border-t bg-background/95 p-3 backdrop-blur">
-        <Button onClick={enviar} disabled={!mesa || pedido.length === 0 || enviando} size="lg" className="h-12 w-full gap-2 rounded-xl text-base font-bold">
+        <Button onClick={enviar} disabled={!mesa || pedido.length === 0 || enviando} size="lg" className="h-12 w-full gap-2 rounded-lg text-base font-bold">
           <Send className="h-5 w-5" />
           <span>{enviando ? "Enviando…" : "Enviar a cocina/barra"}</span>
           {total > 0 && <span className="ml-auto text-sm font-extrabold">{fmt(total)}</span>}

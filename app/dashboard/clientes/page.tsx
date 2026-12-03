@@ -419,8 +419,6 @@ export default function ClientesPage() {
       <FilterPanel fields={filterFields} values={filters} onChange={setFilters} />
 
       {/* DataTable */}
-      <Card>
-        <CardContent className="pt-4">
           <DataTable
             data={clientesFiltrados}
             columns={[
@@ -473,13 +471,13 @@ export default function ClientesPage() {
                 key: "acciones" as any, header: "Acciones", align: "right" as const,
                 cell: (c: any) => (
                   <div className="flex justify-end items-center gap-1">
-                    <Button variant="ghost" size="sm" onClick={(e) => { e.stopPropagation(); router.push(`/dashboard/ventas?clienteId=${c.id}`) }} title="Emitir Factura AFIP"><Receipt className="h-4 w-4 text-emerald-600" /></Button>
+                    <Button variant="ghost" size="sm" onClick={(e) => { e.stopPropagation(); router.push(`/dashboard/ventas?clienteId=${c.id}`) }} title="Emitir Factura AFIP"><Receipt className="h-4 w-4 text-[var(--status-success)]" /></Button>
                     {c.fiadoHabilitado && (
                       <Button variant="ghost" size="sm" onClick={(e) => { e.stopPropagation(); router.push(`/dashboard/fiado?clienteId=${c.id}`) }} title="Libreta de Fiado"><BookOpen className="h-4 w-4 text-blue-600" /></Button>
                     )}
                     {isFumigacion && (
                       <>
-                        <Button variant="ghost" size="sm" onClick={(e) => { e.stopPropagation(); router.push(`/dashboard/fumigacion/calendario?clienteId=${c.id}`) }} title="Agendar visita"><CalendarPlus className="h-4 w-4 text-emerald-600" /></Button>
+                        <Button variant="ghost" size="sm" onClick={(e) => { e.stopPropagation(); router.push(`/dashboard/fumigacion/calendario?clienteId=${c.id}`) }} title="Agendar visita"><CalendarPlus className="h-4 w-4 text-[var(--status-success)]" /></Button>
                         <Button variant="ghost" size="sm" onClick={(e) => { e.stopPropagation(); router.push(`/dashboard/fumigacion?action=new_visit&clienteId=${c.id}`) }} title="Visita rápida"><PlayCircle className="h-4 w-4 text-blue-600" /></Button>
                       </>
                     )}
@@ -539,8 +537,6 @@ export default function ClientesPage() {
             compact
             onRowClick={verDetalle}
           />
-        </CardContent>
-      </Card>
 
       {/* ========== DETAIL PANEL ========== */}
       <Dialog open={!!vistaDetalle} onOpenChange={() => setVistaDetalle(null)}>

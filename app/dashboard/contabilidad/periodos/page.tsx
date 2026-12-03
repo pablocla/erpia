@@ -111,7 +111,7 @@ export default function PeriodosFiscalesPage() {
         description="Controle la apertura y cierre de meses contables. Un período cerrado bloquea la registración de nuevos asientos, facturas y compras."
         badge={
           <span className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-xs font-medium text-primary">
-            <Calendar className="h-3.5 w-3.5 text-primary/80" />
+            <Calendar className="h-3.5 w-3.5 text-muted-foreground/80" />
             Ejercicio fiscal {anio}
           </span>
         }
@@ -166,7 +166,7 @@ export default function PeriodosFiscalesPage() {
               <Card
                 key={p.mes}
                 className={
-                  `backdrop-blur-sm bg-card/60 hover:shadow-md transition-all border-muted/40 ` +
+                  `backdrop-blur-sm bg-card/60 transition-all border-muted/40 ` +
                   (esMesActual
                     ? "ring-2 ring-primary/30 border-primary/50"
                     : esFuturo

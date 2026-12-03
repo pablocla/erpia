@@ -49,7 +49,7 @@ export default function PortalProductorPage() {
   return (
     <div className="space-y-6 p-6">
       <div>
-        <h1 className="text-2xl font-semibold">Portal Productor</h1>
+        <h1 className="text-lg sm:text-xl font-semibold tracking-tight">Portal Productor</h1>
         <p className="text-sm text-muted-foreground">Vista de saldos, contratos y liquidaciones para compartir con el productor</p>
       </div>
 

@@ -355,8 +355,8 @@ export default function FumigacionPage() {
         description="Ruteo diario, emisión de certificados y seguimiento de cobros en campo."
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <Button variant="outline" size="lg" className="h-11 px-4 touch-target border-emerald-300 text-emerald-700 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/30 dark:text-emerald-400 dark:border-emerald-800" onClick={() => setHelpOpen(true)}>
-              <HelpCircle className="mr-2 h-4 w-4 text-emerald-600" />
+            <Button variant="outline" size="lg" className="h-11 px-4 touch-target border-[var(--status-success-border)] text-[var(--status-success)] bg-[var(--status-success-muted)] hover:bg-accent" onClick={() => setHelpOpen(true)}>
+              <HelpCircle className="mr-2 h-4 w-4 text-[var(--status-success)]" />
               Guía de Proceso
             </Button>
             <Button variant="outline" asChild className="h-11 px-4">
@@ -365,7 +365,7 @@ export default function FumigacionPage() {
                 Calendario
               </Link>
             </Button>
-            <Button size="lg" className="h-11 px-5 text-sm font-semibold touch-target shadow-sm" onClick={() => setOtDialogOpen(true)}>
+            <Button size="lg" className="h-11 px-5 text-sm font-semibold touch-target" onClick={() => setOtDialogOpen(true)}>
               <Plus className="mr-2 h-5 w-5" />
               + Nueva visita
             </Button>
@@ -448,11 +448,11 @@ export default function FumigacionPage() {
           </Card>
           <Card className="bg-card">
             <CardHeader className="py-3 px-4 pb-0 flex flex-row items-center justify-between">
-              <CardTitle className="text-sm font-medium text-emerald-600">Completadas</CardTitle>
-              <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+              <CardTitle className="text-sm font-medium text-[var(--status-success)]">Completadas</CardTitle>
+              <CheckCircle2 className="h-4 w-4 text-[var(--status-success)]" />
             </CardHeader>
             <CardContent className="px-4 py-3 pt-1">
-              <div className="text-2xl font-bold text-emerald-700">{kpis.visitasCompletadas}</div>
+              <div className="text-2xl font-bold text-[var(--status-success)]">{kpis.visitasCompletadas}</div>
             </CardContent>
           </Card>
           <Card className="bg-card">
@@ -477,7 +477,7 @@ export default function FumigacionPage() {
       )}
 
       {/* Accesos Rápido y Días de la Semana (Diseño Empaquetado) */}
-      <div className="flex flex-wrap items-center justify-between gap-2 mb-3 bg-muted/20 p-2 rounded-xl border">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-3 bg-muted/20 p-2 rounded-lg border">
         <div className="flex flex-wrap items-center gap-1.5 overflow-x-auto">
           {[
             { label: "+ Visita", icon: Plus, onClick: () => setOtDialogOpen(true), primary: true },
@@ -491,7 +491,7 @@ export default function FumigacionPage() {
               <Button
                 key={idx}
                 size="sm"
-                className="h-8 gap-1.5 font-bold text-xs bg-primary text-primary-foreground shadow-sm"
+                className="h-8 gap-1.5 font-bold text-xs bg-primary text-primary-foreground"
                 onClick={a.onClick}
               >
                 <a.icon className="h-3.5 w-3.5" />
@@ -547,7 +547,7 @@ export default function FumigacionPage() {
       </div>
 
       {/* Barra de Filtro de Fecha, Firmadores & Resumen de Visitas */}
-      <div className="flex flex-wrap items-center justify-between gap-4 mb-4 bg-muted/30 p-3.5 rounded-xl border shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-4 mb-4 bg-muted/30 p-3.5 rounded-lg border">
         <div className="flex flex-wrap items-center gap-3">
           <div>
             <label className="text-xs font-semibold text-muted-foreground mb-1 block">Fecha de ruta</label>
@@ -564,7 +564,7 @@ export default function FumigacionPage() {
             <select
               value={tecnicoFiltro}
               onChange={(e) => setTecnicoFiltro(e.target.value)}
-              className="h-9 px-3 text-xs font-medium rounded-md border border-input bg-background text-foreground shadow-sm"
+              className="h-9 px-3 text-xs font-medium rounded-md border border-input bg-background text-foreground"
             >
               <option value="TODOS">👥 Todas las personas (Ruta completa)</option>
               <option value="Carina Gallardo">👤 Carina Gallardo</option>
@@ -578,7 +578,7 @@ export default function FumigacionPage() {
               <Route className="h-3.5 w-3.5 text-blue-500" />
               <span><strong>{stats.total}</strong> visitas</span>
             </Badge>
-            <Badge variant="outline" className="h-9 px-3 text-xs gap-1.5 font-medium bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-300">
+            <Badge variant="outline" className="h-9 px-3 text-xs gap-1.5 font-medium bg-[var(--status-success-muted)] text-[var(--status-success)] border-[var(--status-success-border)]">
               <CheckCircle2 className="h-3.5 w-3.5" />
               <span><strong>{stats.hechas}</strong> tratadas</span>
             </Badge>
@@ -593,16 +593,16 @@ export default function FumigacionPage() {
           <Button
             variant="secondary"
             size="sm"
-            className="h-9 gap-1.5 text-xs font-semibold border shadow-sm"
+            className="h-9 gap-1.5 text-xs font-semibold border"
             onClick={() => void cargarRuta(true)}
             disabled={loading}
           >
-            <Route className="h-3.5 w-3.5 text-primary" />
+            <Route className="h-3.5 w-3.5 text-muted-foreground" />
             <span>🗺️ Ordenar por cercanía</span>
           </Button>
 
           {ruta?.googleMapsDirectionsUrl && (
-            <Button variant="default" size="sm" className="h-9 gap-1.5 font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm" asChild>
+            <Button variant="default" size="sm" className="h-9 gap-1.5 font-semibold bg-primary hover:bg-primary/90 text-white" asChild>
               <a href={ruta.googleMapsDirectionsUrl} target="_blank" rel="noreferrer">
                 <Navigation className="h-4 w-4" />
                 <span>Ruta en Google Maps</span>
@@ -627,7 +627,7 @@ export default function FumigacionPage() {
         <Card className="lg:col-span-3 overflow-hidden border-border/70">
           <CardHeader className="pb-2 flex flex-row items-center justify-between">
             <CardTitle className="text-base flex items-center gap-2 font-semibold">
-              <MapPin className="h-4 w-4 text-primary" />
+              <MapPin className="h-4 w-4 text-muted-foreground" />
               Mapa interactivo de visitas
             </CardTitle>
             {ruta && (
@@ -687,7 +687,7 @@ export default function FumigacionPage() {
               </div>
             )}
             {alertasCriticas.length > 0 && (
-              <div className="mb-4 bg-red-50 border-l-4 border-red-500 p-4 rounded-md shadow-sm">
+              <div className="mb-4 bg-red-50 border-red-500 p-4 rounded-md">
                 <div className="flex items-center">
                   <AlertTriangle className="h-5 w-5 text-red-500 mr-2" />
                   <p className="text-sm text-red-700 font-semibold">
@@ -707,7 +707,7 @@ export default function FumigacionPage() {
                 <div
                   key={p.id}
                   className={cn(
-                    "w-full rounded-xl border p-3 transition text-left flex flex-col gap-2",
+                    "w-full rounded-lg border p-3 transition text-left flex flex-col gap-2",
                     isSelected
                       ? "border-primary bg-primary/5 ring-1 ring-primary/30"
                       : "border-border/60 hover:border-primary/40 bg-card",
@@ -719,7 +719,7 @@ export default function FumigacionPage() {
                       onClick={() => setSelectedId(p.id)}
                       className="flex items-start gap-2.5 text-left flex-1 min-w-0"
                     >
-                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-violet-600 text-xs font-bold text-white shadow-sm mt-0.5">
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-violet-600 text-xs font-bold text-white mt-0.5">
                         {p.orden}
                       </span>
                       <div className="min-w-0">
@@ -785,7 +785,7 @@ export default function FumigacionPage() {
                         </Button>
                       )}
                       {p.telefono && (
-                        <Button variant="outline" size="sm" className="h-7 text-[11px] px-2 gap-1 text-emerald-600 dark:text-emerald-400 border-emerald-200" asChild>
+                        <Button variant="outline" size="sm" className="h-7 text-[11px] px-2 gap-1 text-[var(--status-success)] border-[var(--status-success-border)]" asChild>
                           <a href={`https://wa.me/${cleanPhoneForWa(p.telefono)}`} target="_blank" rel="noreferrer">
                             <MessageCircle className="h-3 w-3" />
                             WhatsApp
@@ -824,7 +824,7 @@ export default function FumigacionPage() {
 
       {/* Detalle Ampliado de la Parada Seleccionada */}
       {selected && (
-        <Card className="mt-4 border-primary/40 bg-card shadow-sm">
+        <Card className="mt-4 border-primary/40 bg-card">
           <CardHeader className="pb-2 flex flex-row items-center justify-between">
             <CardTitle className="text-base font-bold flex items-center gap-2">
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-violet-600 text-xs font-bold text-white">
@@ -877,7 +877,7 @@ export default function FumigacionPage() {
                 </div>
               )}
               {selected.montoCobrado != null && selected.montoCobrado > 0 && (
-                <div className="flex items-center justify-between p-2 rounded-lg border bg-emerald-500/5 text-xs">
+                <div className="flex items-center justify-between p-2 rounded-lg border bg-[var(--status-success-muted)] text-xs">
                   <span className="font-medium">Monto servicio: <strong>${selected.montoCobrado.toLocaleString("es-AR")}</strong></span>
                   <Badge variant={selected.estadoPago === "COBRADO" ? "default" : "secondary"}>
                     {selected.estadoPago === "COBRADO" ? "✅ Cobrado" : "⏳ Pendiente (CxC)"}
@@ -894,7 +894,7 @@ export default function FumigacionPage() {
             {/* Acciones Principales en Ficha de Visita */}
             <div className="flex flex-wrap gap-2 items-center">
               {selected.telefono && (
-                <Button variant="outline" size="sm" className="h-9 gap-1.5 text-emerald-600 border-emerald-300 dark:text-emerald-400" asChild>
+                <Button variant="outline" size="sm" className="h-9 gap-1.5 text-[var(--status-success)] border-[var(--status-success-border)]" asChild>
                   <a href={`https://wa.me/${cleanPhoneForWa(selected.telefono)}`} target="_blank" rel="noreferrer">
                     <MessageCircle className="h-4 w-4" />
                     WhatsApp
@@ -942,7 +942,7 @@ export default function FumigacionPage() {
                 </Button>
               )}
               {selected.estado === "EN_PROCESO" && (
-                <Button size="sm" className="h-9 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold" onClick={() => void cambiarEstadoRapido(selected.ordenServicioId, "LISTO")}>
+                <Button size="sm" className="h-9 bg-primary hover:bg-primary/90 text-white font-semibold" onClick={() => void cambiarEstadoRapido(selected.ordenServicioId, "LISTO")}>
                   <CheckCircle2 className="mr-1.5 h-4 w-4" />
                   Marcar Tratado
                 </Button>
@@ -1003,7 +1003,7 @@ export default function FumigacionPage() {
             <div className="grid gap-2">
               <Label>Estado de la visita</Label>
               <select
-                className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm"
+                className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm"
                 value={editForm.estado}
                 onChange={(e) => setEditForm((p) => ({ ...p, estado: e.target.value }))}
               >
@@ -1029,7 +1029,7 @@ export default function FumigacionPage() {
               <Label htmlFor="editTecnico">Persona encargada de la visita (Firmador)</Label>
               <select
                 id="editTecnico"
-                className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-xs font-semibold shadow-sm"
+                className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-xs font-semibold"
                 value={editForm.tecnicoAsignado}
                 onChange={(e) => setEditForm((p) => ({ ...p, tecnicoAsignado: e.target.value }))}
               >
@@ -1066,7 +1066,7 @@ export default function FumigacionPage() {
               <div className="grid gap-2">
                 <Label>Estado del cobro</Label>
                 <select
-                  className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-xs font-medium shadow-sm"
+                  className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-xs font-medium"
                   value={editForm.estadoPago}
                   onChange={(e) => setEditForm((p) => ({ ...p, estadoPago: e.target.value }))}
                 >

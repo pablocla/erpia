@@ -14,7 +14,7 @@ export default function AgroIoTSensoresPage() {
 
   return (
     <div className="space-y-4 p-4">
-      <h1 className="text-2xl font-semibold">Sensores IoT</h1>
+      <h1 className="text-lg sm:text-xl font-semibold tracking-tight">Sensores IoT</h1>
       <SensorDashboard loteId={lote.id} />
     </div>
   )

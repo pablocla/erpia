@@ -36,7 +36,7 @@ const PRIORIDAD_CONFIG = {
   urgente: { label: "Urgente", color: "bg-red-500/10 text-red-700 border-red-300", icon: Flame },
   alta:    { label: "Alta",    color: "bg-orange-500/10 text-orange-700 border-orange-300", icon: AlertTriangle },
   media:   { label: "Media",   color: "bg-blue-500/10 text-blue-700 border-blue-300", icon: Flag },
-  baja:    { label: "Baja",    color: "bg-slate-500/10 text-slate-600 border-slate-300", icon: Flag },
+  baja:    { label: "Baja",    color: "bg-muted/10 text-slate-600 border-slate-300", icon: Flag },
 }
 
 const PRIORIDAD_ORDEN = { urgente: 0, alta: 1, media: 2, baja: 3 }
@@ -57,17 +57,17 @@ function SystemPendienteCard({ p }: { p: any }) {
     bloqueante: "bg-red-500/10 text-red-700 border-red-300 dark:bg-red-950/20 dark:text-red-400 dark:border-red-900/50",
     alta: "bg-orange-500/10 text-orange-700 border-orange-300 dark:bg-orange-950/20 dark:text-orange-400 dark:border-orange-900/50",
     media: "bg-blue-500/10 text-blue-700 border-blue-300 dark:bg-blue-950/20 dark:text-blue-400 dark:border-blue-900/50",
-    baja: "bg-slate-500/10 text-slate-600 border-slate-300 dark:bg-slate-950/20 dark:text-slate-400 dark:border-slate-800"
+    baja: "bg-muted/10 text-slate-600 border-slate-300 dark:text-slate-400 dark:border-slate-800"
   }
 
   return (
-    <div className="flex items-start justify-between gap-3 p-3 rounded-lg border bg-card hover:shadow-sm transition-all">
+    <div className="flex items-start justify-between gap-3 p-3 rounded-lg border bg-card transition-all">
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 flex-wrap">
           <Badge variant="outline" className={`text-[10px] h-4 px-1.5 ${priColor[p.prioridad as keyof typeof priColor] || ""}`}>
             {p.prioridad}
           </Badge>
-          <span className="text-xs text-muted-foreground uppercase tracking-wider font-semibold">Sistema · {p.tipo}</span>
+          <span className="text-xs text-muted-foreground font-semibold">Sistema · {p.tipo}</span>
         </div>
         <p className="text-sm font-semibold mt-1 leading-snug">{p.titulo}</p>
         <p className="text-xs text-muted-foreground mt-0.5">{p.descripcion}</p>
@@ -246,8 +246,8 @@ export default function MisTareasPage() {
       {/* Header */}
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold flex items-center gap-2">
-            <CheckSquare className="h-8 w-8 text-primary" />
+          <h1 className="text-lg sm:text-xl font-semibold tracking-tight flex items-center gap-2">
+            <CheckSquare className="h-8 w-8 text-muted-foreground" />
             Bandeja de Pendientes
           </h1>
           <p className="text-muted-foreground mt-1">
@@ -434,7 +434,7 @@ export default function MisTareasPage() {
           {mostrarCompletadas && completadas.length > 0 && (
             <div className="space-y-2">
               <Separator />
-              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide px-1">
+              <p className="text-xs font-medium text-muted-foreground px-1">
                 Completadas ({completadas.length})
               </p>
               {completadas.map(tarea => (
@@ -564,7 +564,7 @@ function TareaCard({
     <div
       className={`
         flex items-start gap-3 p-3 rounded-lg border transition-all group
-        ${tarea.completada ? "opacity-50 bg-muted/20" : vencida ? "border-red-200 bg-red-50/50 dark:bg-red-950/20" : "bg-card hover:shadow-sm"}
+        ${tarea.completada ? "opacity-50 bg-muted/20" : vencida ? "border-red-200 bg-red-50/50 dark:bg-red-950/20" : "bg-card"}
       `}
     >
       <Checkbox

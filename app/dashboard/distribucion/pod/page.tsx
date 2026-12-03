@@ -120,7 +120,7 @@ function FirmaCanvas({ onFirma }: { onFirma: (base64: string | null) => void }) 
 
   return (
     <div className="space-y-2">
-      <div className="relative border-2 border-dashed rounded-xl overflow-hidden bg-white" style={{ height: 120 }}>
+      <div className="relative border-2 border-dashed rounded-lg overflow-hidden bg-white" style={{ height: 120 }}>
         <canvas
           ref={canvasRef}
           width={400}
@@ -235,8 +235,8 @@ export default function PODPage() {
     return (
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2">
-            <Truck className="h-6 w-6 text-emerald-600" />
+          <h1 className="text-lg sm:text-xl font-semibold tracking-tight flex items-center gap-2">
+            <Truck className="h-6 w-6 text-[var(--status-success)]" />
             POD — Comprobante de Entrega
           </h1>
           <p className="text-muted-foreground text-sm">Confirmación digital de entregas en ruta</p>
@@ -286,9 +286,9 @@ export default function PODPage() {
           </p>
         </div>
         <div className="text-right">
-          <p className="text-xl font-bold text-emerald-600">{entregadas}/{total}</p>
+          <p className="text-xl font-bold text-[var(--status-success)]">{entregadas}/{total}</p>
           <div className="w-24 h-2 bg-muted rounded-full overflow-hidden mt-1">
-            <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${(entregadas / total) * 100}%` }} />
+            <div className="h-full bg-[var(--status-success)] rounded-full" style={{ width: `${(entregadas / total) * 100}%` }} />
           </div>
         </div>
       </div>
@@ -297,7 +297,7 @@ export default function PODPage() {
 
       {/* Parada actual */}
       {parada && (
-        <Card className="border-2 border-emerald-500">
+        <Card className="border-2 border-[var(--status-success-border)]">
           <CardContent className="p-4 space-y-4">
             <div>
               <Badge className="mb-2 text-xs">Parada {paradaIndex + 1} de {total}</Badge>
@@ -345,7 +345,7 @@ export default function PODPage() {
             </div>
 
             {/* Foto remito (placeholder — requiere File API) */}
-            <div className="p-3 rounded-xl border border-dashed text-center text-xs text-muted-foreground">
+            <div className="p-3 rounded-lg border border-dashed text-center text-xs text-muted-foreground">
               <Camera className="h-5 w-5 mx-auto mb-1 opacity-40" />
               Foto del remito firmado (próximamente — requiere integración nativa)
             </div>
@@ -389,7 +389,7 @@ export default function PODPage() {
 
       {/* Lista de paradas restantes */}
       <div className="space-y-2">
-        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Próximas paradas</p>
+        <p className="text-xs font-semibold text-muted-foreground">Próximas paradas</p>
         {hojaRuta.paradas.map((p, i) => i !== paradaIndex && (
           <div key={p.id} className={`flex items-center gap-3 p-3 rounded-lg border text-sm ${p.estado === "entregado" ? "opacity-50 bg-muted/30" : ""}`}>
             <div className={`h-6 w-6 rounded-full flex items-center justify-center text-xs font-bold ${p.estado === "entregado" ? "bg-green-500 text-white" : "bg-muted text-muted-foreground"}`}>

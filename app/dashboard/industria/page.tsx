@@ -189,7 +189,7 @@ export default function IndustriaPage() {
         <Card><CardContent className="pt-4"><p className="text-sm text-muted-foreground">En proceso</p><p className="text-2xl font-bold text-blue-600">{estadisticas.enProceso}</p></CardContent></Card>
         <Card><CardContent className="pt-4"><p className="text-sm text-muted-foreground">Terminadas</p><p className="text-2xl font-bold text-green-600">{estadisticas.terminadas}</p></CardContent></Card>
         <Card><CardContent className="pt-4"><p className="text-sm text-muted-foreground">BOMs activas</p><p className="text-2xl font-bold">{estadisticas.totalBoms}</p></CardContent></Card>
-        <Card><CardContent className="pt-4"><p className="text-sm text-muted-foreground">Eficiencia</p><p className="text-2xl font-bold text-emerald-600">{estadisticas.eficiencia}%</p></CardContent></Card>
+        <Card><CardContent className="pt-4"><p className="text-sm text-muted-foreground">Eficiencia</p><p className="text-2xl font-bold text-[var(--status-success)]">{estadisticas.eficiencia}%</p></CardContent></Card>
       </div>
 
       <Tabs defaultValue="ordenes">
@@ -217,8 +217,6 @@ export default function IndustriaPage() {
             </Select>
           </div>
 
-          <Card>
-            <CardContent className="pt-4">
               <DataTable<OrdenProduccion>
                 data={ordenes}
                 columns={[
@@ -248,8 +246,6 @@ export default function IndustriaPage() {
                 defaultPageSize={25}
                 compact
               />
-            </CardContent>
-          </Card>
         </TabsContent>
 
         <TabsContent value="bom" className="space-y-4">

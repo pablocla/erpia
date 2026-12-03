@@ -219,7 +219,7 @@ export default function AlquilerMaquinariaPage() {
           <div>
             <div className="flex items-center gap-2">
               <Truck className="h-6 w-6 text-amber-500" />
-              <h1 className="text-2xl font-bold tracking-tight">Alquiler de Maquinaria & Herramientas</h1>
+              <h1 className="text-lg sm:text-xl font-semibold tracking-tight">Alquiler de Maquinaria & Herramientas</h1>
             </div>
             <p className="text-xs text-muted-foreground mt-0.5">
               Control de andamios, trompitos, rotomartillos, fechas de devolución, depósitos en garantía y remitos.
@@ -300,7 +300,7 @@ export default function AlquilerMaquinariaPage() {
                   </div>
                 </div>
 
-                <Button type="submit" className="w-full bg-emerald-600 hover:bg-emerald-700 text-white mt-2">
+                <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-white mt-2">
                   Guardar en Pañol
                 </Button>
               </form>
@@ -309,7 +309,7 @@ export default function AlquilerMaquinariaPage() {
 
           <Dialog open={openNuevoAlquiler} onOpenChange={setOpenNuevoAlquiler}>
             <DialogTrigger asChild>
-              <Button className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs gap-1.5">
+              <Button className="bg-primary hover:bg-primary/90 text-white text-xs gap-1.5">
                 <Plus className="h-3.5 w-3.5" /> Nuevo Alquiler
               </Button>
             </DialogTrigger>
@@ -394,7 +394,7 @@ export default function AlquilerMaquinariaPage() {
                   </div>
                 </div>
 
-                <Button type="submit" className="w-full bg-emerald-600 hover:bg-emerald-700 text-white mt-2">
+                <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-white mt-2">
                   Confirmar Entrega y Alquiler
                 </Button>
               </form>
@@ -420,7 +420,7 @@ export default function AlquilerMaquinariaPage() {
             <div className="p-12 text-center text-muted-foreground">Cargando contratos...</div>
           ) : contratosActivos.length === 0 ? (
             <Card className="border-dashed p-12 text-center space-y-3">
-              <CheckCircle2 className="h-8 w-8 text-emerald-500 mx-auto" />
+              <CheckCircle2 className="h-8 w-8 text-[var(--status-success)] mx-auto" />
               <h3 className="text-base font-semibold">Todo el parque está en pañol</h3>
               <p className="text-xs text-muted-foreground max-w-md mx-auto">
                 No hay herramientas ni andamios alquilados en este momento. Toca "Nuevo Alquiler" para entregar una máquina.
@@ -436,7 +436,7 @@ export default function AlquilerMaquinariaPage() {
                   <Card
                     key={c.id}
                     className={`flex flex-col justify-between transition-all ${
-                      vencido ? "border-red-500/60 bg-red-500/5 shadow-sm" : "hover:border-emerald-500/40"
+                      vencido ? "border-red-500/60 bg-red-500/5" : "hover:border-border"
                     }`}
                   >
                     <CardHeader className="p-4 pb-2">
@@ -446,7 +446,7 @@ export default function AlquilerMaquinariaPage() {
                           className={
                             vencido
                               ? "bg-red-500/10 text-red-600 border-red-500/30"
-                              : "bg-emerald-500/10 text-emerald-600 border-emerald-500/30"
+                              : "bg-[var(--status-success-muted)] text-[var(--status-success)] border-[var(--status-success-border)]"
                           }
                         >
                           {vencido ? "Vencido / En Mora" : "En Obra"}
@@ -488,7 +488,7 @@ export default function AlquilerMaquinariaPage() {
                         <Button
                           onClick={() => reclamarPorWhatsApp(c)}
                           disabled={!c.cliente?.telefono}
-                          className="w-1/2 text-xs h-8 bg-emerald-600 hover:bg-emerald-700 text-white gap-1"
+                          className="w-1/2 text-xs h-8 bg-primary hover:bg-primary/90 text-white gap-1"
                         >
                           <Send className="h-3 w-3" /> Reclamar WA
                         </Button>
@@ -512,7 +512,7 @@ export default function AlquilerMaquinariaPage() {
                       variant="outline"
                       className={
                         m.estado === "DISPONIBLE"
-                          ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/30"
+                          ? "bg-[var(--status-success-muted)] text-[var(--status-success)] border-[var(--status-success-border)]"
                           : m.estado === "ALQUILADO"
                           ? "bg-blue-500/10 text-blue-600 border-blue-500/30"
                           : "bg-amber-500/10 text-amber-600 border-amber-500/30"
@@ -529,7 +529,7 @@ export default function AlquilerMaquinariaPage() {
                 <CardContent className="p-4 pt-0 space-y-2 text-xs border-t mt-2 pt-2">
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Tarifa Diaria:</span>
-                    <span className="font-bold font-mono text-emerald-600">{fmt(Number(m.tarifaDiaria))}</span>
+                    <span className="font-bold font-mono text-[var(--status-success)]">{fmt(Number(m.tarifaDiaria))}</span>
                   </div>
                   {m.tarifaSemanal && (
                     <div className="flex justify-between">
@@ -561,7 +561,7 @@ export default function AlquilerMaquinariaPage() {
               <div className="p-3 bg-secondary/40 rounded-lg text-xs space-y-1">
                 <p className="font-bold">{contratoDevolucion.maquinaria?.nombre}</p>
                 <p className="text-muted-foreground">Cliente: {contratoDevolucion.cliente?.nombre}</p>
-                <p className="text-emerald-600 font-semibold">
+                <p className="text-[var(--status-success)] font-semibold">
                   Garantía a devolver: {fmt(Number(contratoDevolucion.depositoGarantia || 0))}
                 </p>
               </div>
@@ -585,7 +585,7 @@ export default function AlquilerMaquinariaPage() {
                 />
               </div>
 
-              <Button onClick={handleDevolver} className="w-full bg-emerald-600 hover:bg-emerald-700 text-white mt-2">
+              <Button onClick={handleDevolver} className="w-full bg-primary hover:bg-primary/90 text-white mt-2">
                 Confirmar Recepción y Liberar Equipo
               </Button>
             </div>

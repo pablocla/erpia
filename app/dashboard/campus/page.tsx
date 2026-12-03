@@ -467,7 +467,7 @@ export default function CampusPage() {
   return (
     <div className="h-screen w-full bg-[#0a0a12] flex flex-col overflow-hidden">
       {/* ─── Top Bar ─────────────────────────────────────────────────── */}
-      <div className="flex items-center justify-between px-4 py-2 bg-gradient-to-r from-[#0f172a] via-[#131b2e] to-[#1a1a2e] border-b border-slate-800">
+      <div className="flex items-center justify-between px-4 py-2 bg-card border-b border-slate-800">
         <div className="flex items-center gap-3">
           <span className="text-xl">🎮</span>
           <h1 className="text-white font-bold text-lg tracking-wide">MetaSwarm Campus</h1>
@@ -476,13 +476,13 @@ export default function CampusPage() {
           </span>
           <button
             onClick={() => setShowVoiceModal(true)}
-            className="ml-3 px-3 py-1 text-xs font-semibold rounded-lg bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-black shadow-md shadow-cyan-500/20 flex items-center gap-1.5 transition"
+            className="ml-3 px-3 py-1 text-xs font-semibold rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground flex items-center gap-1.5 transition"
           >
             <span>🎤 Simular Audio WhatsApp (3 Niveles)</span>
           </button>
           <Link
             href="/por-que-claver"
-            className="text-xs text-slate-400 hover:text-white px-2.5 py-1 rounded bg-slate-800/60 border border-slate-700 transition"
+            className="text-xs text-slate-400 hover:text-white px-2.5 py-1 rounded bg-muted/60 border border-slate-700 transition"
           >
             📖 Manifiesto
           </Link>
@@ -494,7 +494,7 @@ export default function CampusPage() {
           <span>💵 ${metrics.costoTotalUSD.toFixed(4)} USD</span>
           <Link
             href="/dashboard"
-            className="text-slate-400 hover:text-white ml-2 text-xs px-2 py-1 bg-slate-800 rounded border border-slate-700"
+            className="text-slate-400 hover:text-white ml-2 text-xs px-2 py-1 bg-muted rounded border border-slate-700"
           >
             ← Salir al Dashboard
           </Link>
@@ -510,14 +510,14 @@ export default function CampusPage() {
             width={CANVAS_W}
             height={CANVAS_H}
             onClick={handleCanvasClick}
-            className="rounded-xl border border-slate-800 shadow-2xl shadow-blue-950/20 cursor-crosshair"
+            className="rounded-lg border border-slate-800 cursor-crosshair"
             style={{ maxWidth: "100%", maxHeight: "100%", imageRendering: "auto" }}
           />
         </div>
 
         {/* ─── Agent Panel (Right Side) ──────────────────────────────── */}
         {showPanel && selectedAgent && (
-          <div className="w-80 bg-slate-900/95 backdrop-blur border-l border-slate-700 flex flex-col animate-in slide-in-from-right duration-200">
+          <div className="w-80 bg-card/95 backdrop-blur border-l border-slate-700 flex flex-col animate-in slide-in-from-right duration-200">
             {/* Header */}
             <div className="p-4 border-b border-slate-700">
               <div className="flex items-center justify-between">
@@ -548,7 +548,7 @@ export default function CampusPage() {
                         ? "bg-yellow-400 animate-pulse"
                         : selectedAgent.estado === "blocked"
                           ? "bg-red-400 animate-pulse"
-                          : "bg-slate-400"
+                          : "bg-muted"
                   }`}
                 />
                 <span className="text-sm text-white capitalize">{selectedAgent.estado}</span>
@@ -557,11 +557,11 @@ export default function CampusPage() {
               </div>
               <p className="text-xs text-slate-300">{selectedAgent.tareaActual ?? "Esperando tarea..."}</p>
               <div className="mt-3 grid grid-cols-2 gap-2">
-                <div className="bg-slate-800/60 rounded p-2 text-center">
+                <div className="bg-muted/60 rounded p-2 text-center">
                   <div className="text-xs text-slate-400">Tokens Hoy</div>
                   <div className="text-sm text-white font-mono">{selectedAgent.tokensHoy.toLocaleString()}</div>
                 </div>
-                <div className="bg-slate-800/60 rounded p-2 text-center">
+                <div className="bg-muted/60 rounded p-2 text-center">
                   <div className="text-xs text-slate-400">Costo USD</div>
                   <div className="text-sm text-white font-mono">${selectedAgent.costoUSD.toFixed(4)}</div>
                 </div>
@@ -574,9 +574,9 @@ export default function CampusPage() {
                 <span>Nivel {selectedAgent.nivel}</span>
                 <span>{selectedAgent.xp} / {selectedAgent.nivel * 100} XP</span>
               </div>
-              <div className="h-1.5 bg-slate-800 rounded-full overflow-hidden">
+              <div className="h-1.5 bg-muted rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-gradient-to-r from-blue-500 to-purple-500 rounded-full transition-all"
+                  className="h-full bg-primary rounded-full transition-all"
                   style={{ width: `${Math.min(100, (selectedAgent.xp / (selectedAgent.nivel * 100)) * 100)}%` }}
                 />
               </div>
@@ -584,7 +584,7 @@ export default function CampusPage() {
 
             {/* Activity Log */}
             <div className="flex-1 overflow-y-auto p-4 space-y-2">
-              <h4 className="text-xs text-slate-500 font-semibold uppercase tracking-wider mb-2">
+              <h4 className="text-xs text-slate-500 font-semibold mb-2">
                 Actividad Reciente
               </h4>
               {agentLogs.length === 0 && (
@@ -600,7 +600,7 @@ export default function CampusPage() {
                         ? "bg-green-950/30 border-green-500 text-green-300"
                         : log.tipo === "ACCION"
                           ? "bg-blue-950/30 border-blue-500 text-blue-300"
-                          : "bg-slate-800/30 border-slate-600 text-slate-300"
+                          : "bg-muted/30 border-slate-600 text-slate-300"
                   }`}
                 >
                   <div className="text-slate-500 text-[10px] mb-0.5">{log.timestamp}</div>
@@ -622,7 +622,7 @@ export default function CampusPage() {
                   value={instruction}
                   onChange={(e) => setInstruction(e.target.value)}
                   placeholder={`Ej: ${selectedAgent.nombre}, cobrá los fiados > $20k`}
-                  className="flex-1 bg-slate-800 text-white text-xs px-2 py-1.5 rounded border border-slate-600 focus:border-blue-500 focus:outline-none"
+                  className="flex-1 bg-muted text-white text-xs px-2 py-1.5 rounded border border-slate-600 focus:border-blue-500 focus:outline-none"
                   onKeyDown={(e) => {
                     if (e.key === "Enter" && instruction.trim()) {
                       addLog({
@@ -674,7 +674,7 @@ export default function CampusPage() {
       {/* ─── Voice-to-Quote Simulator Modal ─────────────────────────── */}
       {showVoiceModal && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-700 rounded-2xl max-w-3xl w-full p-6 shadow-2xl relative animate-in zoom-in-95">
+          <div className="bg-card border border-slate-700 rounded-lg max-w-3xl w-full p-6 relative animate-in zoom-in-95">
             <button
               onClick={() => setShowVoiceModal(false)}
               className="absolute top-4 right-4 text-slate-400 hover:text-white"
@@ -702,8 +702,8 @@ export default function CampusPage() {
                   }}
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${
                     selectedVoiceSample === i
-                      ? "bg-cyan-500 text-black border-cyan-400 shadow-md shadow-cyan-500/20"
-                      : "bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700"
+                      ? "bg-cyan-500 text-black border-cyan-400"
+                      : "bg-muted text-slate-300 border-slate-700 hover:bg-accent"
                   }`}
                 >
                   {title}
@@ -712,7 +712,7 @@ export default function CampusPage() {
             </div>
 
             {/* Audio transcription box */}
-            <div className="bg-slate-950 p-3 rounded-xl border border-slate-800 mb-4 text-xs text-slate-300 italic">
+            <div className="bg-background p-3 rounded-lg border border-slate-800 mb-4 text-xs text-slate-300 italic">
               {selectedVoiceSample === 0 && '"Hola Leo, presupuesto para cambio de termotanque 80L en Belgrano: desmonte del viejo, flexibles inox, válvula de alivio y mano de obra completa."'}
               {selectedVoiceSample === 1 && '"Leo, cotizá cableado de taller en Munro: tablero 12 bocas, térmicas Schneider, disyuntor tetrapolar y puesta a tierra con jabalina."'}
               {selectedVoiceSample === 2 && '"Anotá que Don Carlos se lleva 2 packs de gaseosa, 3 aceites y 1kg de queso. Mandale recordatorio con link de pago el viernes."'}
@@ -727,19 +727,19 @@ export default function CampusPage() {
               <div className="grid grid-cols-3 gap-3">
                 {selectedVoiceSample === 0 && (
                   <>
-                    <div className="bg-slate-950 p-3 rounded-xl border border-slate-800">
+                    <div className="bg-background p-3 rounded-lg border border-slate-800">
                       <div className="text-[10px] text-slate-400 font-bold">1. BÁSICO</div>
                       <div className="text-xs font-semibold text-white my-1">Solo Mano de Obra</div>
                       <div className="text-sm font-black text-white">$65.000</div>
                       <div className="text-[10px] text-cyan-400 font-semibold mt-2">Seña MP: $20.000</div>
                     </div>
-                    <div className="bg-cyan-950/40 p-3 rounded-xl border-2 border-cyan-500 shadow-md">
+                    <div className="bg-cyan-950/40 p-3 rounded-lg border-2 border-cyan-500">
                       <div className="text-[10px] text-cyan-400 font-bold">2. RECOMENDADO ★</div>
                       <div className="text-xs font-semibold text-white my-1">Con Materiales Inox</div>
                       <div className="text-base font-black text-white">$125.000</div>
                       <div className="text-[10px] text-cyan-300 font-semibold mt-2 bg-cyan-900/60 px-1.5 py-0.5 rounded">Seña MP: $45.000</div>
                     </div>
-                    <div className="bg-slate-950 p-3 rounded-xl border border-slate-800">
+                    <div className="bg-background p-3 rounded-lg border border-slate-800">
                       <div className="text-[10px] text-slate-400 font-bold">3. PREMIUM</div>
                       <div className="text-xs font-semibold text-white my-1">Llave en mano + Service</div>
                       <div className="text-sm font-black text-white">$175.000</div>
@@ -749,19 +749,19 @@ export default function CampusPage() {
                 )}
                 {selectedVoiceSample === 1 && (
                   <>
-                    <div className="bg-slate-950 p-3 rounded-xl border border-slate-800">
+                    <div className="bg-background p-3 rounded-lg border border-slate-800">
                       <div className="text-[10px] text-slate-400 font-bold">1. BÁSICO</div>
                       <div className="text-xs font-semibold text-white my-1">Tablero Principal</div>
                       <div className="text-sm font-black text-white">$110.000</div>
                       <div className="text-[10px] text-cyan-400 font-semibold mt-2">Seña MP: $40.000</div>
                     </div>
-                    <div className="bg-cyan-950/40 p-3 rounded-xl border-2 border-cyan-500 shadow-md">
+                    <div className="bg-cyan-950/40 p-3 rounded-lg border-2 border-cyan-500">
                       <div className="text-[10px] text-cyan-400 font-bold">2. RECOMENDADO ★</div>
                       <div className="text-xs font-semibold text-white my-1">Schneider + Jabalina</div>
                       <div className="text-base font-black text-white">$240.000</div>
                       <div className="text-[10px] text-cyan-300 font-semibold mt-2 bg-cyan-900/60 px-1.5 py-0.5 rounded">Seña MP: $90.000</div>
                     </div>
-                    <div className="bg-slate-950 p-3 rounded-xl border border-slate-800">
+                    <div className="bg-background p-3 rounded-lg border border-slate-800">
                       <div className="text-[10px] text-slate-400 font-bold">3. PREMIUM</div>
                       <div className="text-xs font-semibold text-white my-1">Canalizado + Certificado</div>
                       <div className="text-sm font-black text-white">$380.000</div>
@@ -771,19 +771,19 @@ export default function CampusPage() {
                 )}
                 {selectedVoiceSample === 2 && (
                   <>
-                    <div className="bg-slate-950 p-3 rounded-xl border border-slate-800">
+                    <div className="bg-background p-3 rounded-lg border border-slate-800">
                       <div className="text-[10px] text-slate-400 font-bold">1. LIBRETA</div>
                       <div className="text-xs font-semibold text-white my-1">Imputación a Don Carlos</div>
                       <div className="text-sm font-black text-white">$18.400</div>
                       <div className="text-[10px] text-slate-400 mt-2">Saldo: $42.100</div>
                     </div>
-                    <div className="bg-cyan-950/40 p-3 rounded-xl border-2 border-cyan-500 shadow-md">
+                    <div className="bg-cyan-950/40 p-3 rounded-lg border-2 border-cyan-500">
                       <div className="text-[10px] text-cyan-400 font-bold">2. WHATSAPP + MP ★</div>
                       <div className="text-xs font-semibold text-white my-1">Recordatorio Cordial</div>
                       <div className="text-sm font-black text-white">$18.400</div>
                       <div className="text-[10px] text-cyan-300 font-semibold mt-2 bg-cyan-900/60 px-1.5 py-0.5 rounded">Link Enviado</div>
                     </div>
-                    <div className="bg-slate-950 p-3 rounded-xl border border-slate-800">
+                    <div className="bg-background p-3 rounded-lg border border-slate-800">
                       <div className="text-[10px] text-slate-400 font-bold">3. AUTO-FACTURA</div>
                       <div className="text-xs font-semibold text-white my-1">Factura B con CAE</div>
                       <div className="text-sm font-black text-white">$18.400</div>
@@ -797,13 +797,13 @@ export default function CampusPage() {
             <div className="mt-5 flex justify-end gap-2">
               <button
                 onClick={() => setShowVoiceModal(false)}
-                className="px-4 py-2 text-xs font-semibold rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700"
+                className="px-4 py-2 text-xs font-semibold rounded-lg bg-muted text-slate-300 hover:bg-accent"
               >
                 Cerrar
               </button>
               <Link
                 href="/por-que-claver"
-                className="px-4 py-2 text-xs font-bold rounded-lg bg-cyan-500 text-black hover:bg-cyan-400 shadow-md"
+                className="px-4 py-2 text-xs font-bold rounded-lg bg-cyan-500 text-black hover:bg-cyan-400"
               >
                 Ver Manifiesto Completo →
               </Link>

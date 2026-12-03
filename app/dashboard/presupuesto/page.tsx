@@ -103,8 +103,8 @@ export default function PresupuestoPage() {
     <div className="flex flex-col gap-6 p-4 md:p-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2">
-            <Calculator className="h-7 w-7 text-primary" />
+          <h1 className="text-lg sm:text-xl font-semibold tracking-tight flex items-center gap-2">
+            <Calculator className="h-7 w-7 text-muted-foreground" />
             Control Presupuestario
           </h1>
           <p className="text-sm text-muted-foreground">Presupuesto vs Ejecutado vs Comprometido</p>
@@ -160,7 +160,7 @@ export default function PresupuestoPage() {
               <p className="text-xs text-muted-foreground">Disponible</p>
               <p className="text-xl font-bold text-green-600">{formatARS(reporte.totales.disponible)}</p>
             </Card>
-            <Card className={`p-4 border-l-4 ${porcentajeGlobal >= 100 ? "border-l-red-500" : porcentajeGlobal >= 80 ? "border-l-amber-500" : "border-l-green-500"}`}>
+            <Card className={`p-4 ${porcentajeGlobal >= 100 ? "" : porcentajeGlobal >= 80 ? "" : ""}`}>
               <p className="text-xs text-muted-foreground">Ejecución</p>
               <p className="text-xl font-bold">{porcentajeGlobal}%</p>
               <div className="w-full bg-muted rounded-full h-2 mt-2">

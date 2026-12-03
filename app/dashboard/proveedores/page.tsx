@@ -246,8 +246,6 @@ export default function ProveedoresPage() {
       />
 
       {/* DataTable */}
-      <Card>
-        <CardContent className="pt-4">
           <DataTable<Proveedor>
             data={proveedoresFiltrados}
             columns={[
@@ -306,8 +304,6 @@ export default function ProveedoresPage() {
             compact
             onRowClick={abrirEditar}
           />
-        </CardContent>
-      </Card>
 
       {/* Dialog */}
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>

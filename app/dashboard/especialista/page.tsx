@@ -61,8 +61,8 @@ function EspecialistaPageContent() {
       />
 
       {mensaje && (
-        <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm flex items-start gap-2">
-          <CheckCircle2 className="h-4 w-4 text-emerald-600 mt-0.5 shrink-0" />
+        <div className="rounded-lg border border-[var(--status-success-border)] bg-[var(--status-success-muted)] px-4 py-3 text-sm flex items-start gap-2">
+          <CheckCircle2 className="h-4 w-4 text-[var(--status-success)] mt-0.5 shrink-0" />
           {mensaje}
         </div>
       )}
@@ -88,7 +88,7 @@ function EspecialistaPageContent() {
               <ul className="text-xs text-muted-foreground space-y-1">
                 {pack.entregables.slice(0, 3).map((e) => (
                   <li key={e} className="flex gap-1.5">
-                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0 mt-0.5" />
+                    <CheckCircle2 className="h-3.5 w-3.5 text-[var(--status-success)] shrink-0 mt-0.5" />
                     {e}
                   </li>
                 ))}

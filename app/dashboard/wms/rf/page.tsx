@@ -234,7 +234,7 @@ export default function WmsRfPage() {
           {msg && (
             <div
               className={`rounded-md px-3 py-2 text-sm ${
-                ok ? "bg-emerald-500/15 text-emerald-800 dark:text-emerald-200" : "bg-muted"
+                ok ? "bg-[var(--status-success-muted)] text-[var(--status-success-foreground)]" : "bg-muted"
               }`}
             >
               {msg}

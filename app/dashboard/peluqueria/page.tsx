@@ -37,10 +37,10 @@ const LABELS = ["Hoy", "Mañana", "Pasado mañana"]
 const HORARIOS = ["09:00", "09:30", "10:00", "10:30", "11:00", "11:30", "12:00", "14:00", "14:30", "15:00", "15:30", "16:00", "16:30", "17:00", "17:30", "18:00"]
 
 const ESTADO_CONFIG: Record<EstadoTurno, { label: string; color: string }> = {
-  confirmado: { label: "Confirmado", color: "bg-emerald-100 text-emerald-900" },
+  confirmado: { label: "Confirmado", color: "bg-[var(--status-success-muted)] text-[var(--status-success-foreground)]" },
   pendiente: { label: "Pendiente", color: "bg-yellow-100 text-yellow-900" },
   cancelado: { label: "Cancelado", color: "bg-red-100 text-red-900" },
-  completado: { label: "Completado", color: "bg-slate-100 text-slate-900" },
+  completado: { label: "Completado", color: "bg-muted text-slate-900" },
 }
 
 function formatDate(offset: number) {
@@ -129,12 +129,12 @@ export default function PeluqueriaMobilePage() {
     <div className="space-y-6 pb-6">
       <div className="space-y-3">
         <div className="flex items-center gap-3">
-          <div className="inline-flex h-12 w-12 items-center justify-center rounded-3xl bg-primary/10 text-primary">
+          <div className="inline-flex h-12 w-12 items-center justify-center rounded-lg bg-muted text-muted-foreground">
             <Scissors className="h-6 w-6" />
           </div>
           <div>
-            <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">Peluquería móvil</p>
-            <h1 className="text-2xl font-bold">Todo desde el celular</h1>
+            <p className="text-xs text-muted-foreground">Peluquería móvil</p>
+            <h1 className="text-lg sm:text-xl font-semibold tracking-tight">Todo desde el celular</h1>
             <p className="text-sm text-muted-foreground">Gestioná turnos, profesionales y confirmaciones sin necesidad de PC.</p>
           </div>
         </div>
@@ -145,9 +145,9 @@ export default function PeluqueriaMobilePage() {
               key={offset}
               type="button"
               onClick={() => setSelectedDay(offset)}
-              className={`rounded-2xl p-3 text-left transition ${selectedDay === offset ? "bg-primary text-primary-foreground" : "bg-muted/30 text-foreground"}`}
+              className={`rounded-lg p-3 text-left transition ${selectedDay === offset ? "bg-primary text-primary-foreground" : "bg-muted/30 text-foreground"}`}
             >
-              <p className="text-xs uppercase tracking-[0.15em]">{LABELS[index]}</p>
+              <p className="text-xs">{LABELS[index]}</p>
               <p className="font-semibold">{formatDate(offset)}</p>
             </button>
           ))}
@@ -205,7 +205,7 @@ export default function PeluqueriaMobilePage() {
               <p className="text-sm text-muted-foreground">No hay turnos para este día.</p>
             ) : (
               getTurnosForDay().slice(0, 5).map((turno) => (
-                <div key={turno.id} className="rounded-2xl border p-3">
+                <div key={turno.id} className="rounded-lg border p-3">
                   <div className="flex items-center justify-between gap-3">
                     <div>
                       <p className="font-semibold">{turno.cliente?.nombre ?? "Cliente sin nombre"}</p>

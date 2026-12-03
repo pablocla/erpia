@@ -432,8 +432,6 @@ function ChequeTable({
         </Select>
       </div>
 
-      <Card>
-        <CardContent className="pt-4">
           <DataTable<Cheque>
             data={cheques}
             columns={[
@@ -466,8 +464,6 @@ function ChequeTable({
             defaultPageSize={25}
             compact
           />
-        </CardContent>
-      </Card>
     </div>
   )
 }

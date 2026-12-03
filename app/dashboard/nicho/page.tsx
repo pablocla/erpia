@@ -32,8 +32,8 @@ export default function NichoHubPage() {
 
   return (
     <div className="p-4 md:p-6 max-w-6xl mx-auto space-y-6">
-      <div className="rounded-2xl border border-border/50 bg-card/80 p-5 md:p-6 shadow-sm">
-        <h1 className="text-2xl font-semibold tracking-tight">Grupo Claver — Apps de nicho</h1>
+      <div className="rounded-lg border border-border/50 bg-card/80 p-5 md:p-6">
+        <h1 className="text-lg sm:text-xl font-semibold tracking-tight">Grupo Claver — Apps de nicho</h1>
         <p className="text-muted-foreground mt-1.5 text-[15px]">
           Mini-SaaS para LATAM: un dolor, una app, WhatsApp incluido.
         </p>
@@ -72,7 +72,7 @@ export default function NichoHubPage() {
           return (
             <Card
               key={app.appId}
-              className={`flex flex-col rounded-2xl border-border/50 shadow-sm transition-all duration-200 hover:shadow-md hover:-translate-y-0.5 ${activa ? "border-primary/30 ring-1 ring-primary/10" : ""}`}
+              className={`flex flex-col rounded-lg border-border/50 transition-all duration-200 hover:-translate-y-0.5 ${activa ? "border-primary/30 ring-1 ring-primary/10" : ""}`}
             >
               <CardHeader>
                 <CardTitle className="text-base flex items-center gap-2">

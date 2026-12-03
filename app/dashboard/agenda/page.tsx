@@ -498,7 +498,7 @@ export default function AgendaPage() {
                       {turnosHora.length > 0 ? turnosHora.map(t => (
                         <button
                           key={t.id}
-                          className={`w-full text-left p-2 rounded-lg border text-xs font-medium transition-all hover:shadow-md ${TURNO_CELL[turnoEstadoVariant(t.estado)]}`}
+                          className={`w-full text-left p-2 rounded-lg border text-xs font-medium transition-all ${TURNO_CELL[turnoEstadoVariant(t.estado)]}`}
                           onClick={() => { setTurnoSeleccionado(t); setVistaDetalle(true) }}
                         >
                           <p className="font-bold truncate">{t.cliente?.nombre ?? "Sin cliente"}</p>

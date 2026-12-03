@@ -103,7 +103,7 @@ function PagaresPageInner() {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="space-y-3 print:hidden">
-              <h3 className="text-sm font-bold text-muted-foreground uppercase tracking-wider">
+              <h3 className="text-sm font-bold text-muted-foreground">
                 Deudor
               </h3>
               {pagares.map((p) => (
@@ -112,7 +112,7 @@ function PagaresPageInner() {
                   onClick={() => setSelected(p)}
                   className={`cursor-pointer transition-all ${
                     selected?.id === p.id
-                      ? "border-primary bg-primary/5 font-bold shadow-md"
+                      ? "border-primary bg-primary/5 font-bold"
                       : "hover:border-border/80"
                   }`}
                 >
@@ -131,12 +131,12 @@ function PagaresPageInner() {
 
             <div className="md:col-span-2">
               {selected ? (
-                <Card className="border-2 border-foreground/20 p-6 md:p-8 bg-card shadow-lg print:border-none print:shadow-none">
+                <Card className="border-2 border-foreground/20 p-6 md:p-8 bg-card print:border-none print:shadow-none">
                   <div className="space-y-6 text-foreground">
                     <div className="flex justify-between items-center border-b pb-4">
                       <div>
                         <h2 className="text-2xl font-black tracking-tight flex items-center gap-2">
-                          <Landmark className="h-6 w-6 text-primary" />
+                          <Landmark className="h-6 w-6 text-muted-foreground" />
                           PAGARÉ
                         </h2>
                         <p className="text-xs text-muted-foreground">

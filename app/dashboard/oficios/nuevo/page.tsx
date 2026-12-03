@@ -222,7 +222,7 @@ export default function NuevoPresupuestoPage() {
             </Button>
           </Link>
           <div>
-            <h1 className="text-2xl font-bold tracking-tight">Nuevo Presupuesto Express</h1>
+            <h1 className="text-lg sm:text-xl font-semibold tracking-tight">Nuevo Presupuesto Express</h1>
             <p className="text-xs text-muted-foreground">
               Armá 3 opciones en 30 segundos y cobrá la seña por Mercado Pago.
             </p>
@@ -233,7 +233,7 @@ export default function NuevoPresupuestoPage() {
           onClick={dictarConIA}
           disabled={generandoIA}
           variant="outline"
-          className="gap-2 border-emerald-500/30 text-emerald-600 dark:text-emerald-400 bg-emerald-500/5 hover:bg-emerald-500/10"
+          className="gap-2 border-[var(--status-success-border)] text-[var(--status-success)] bg-[var(--status-success-muted)] hover:bg-primary/90"
         >
           <Sparkles className="h-4 w-4" />
           {generandoIA ? "Gemini cotizando..." : "Cotizar con IA"}
@@ -344,7 +344,7 @@ export default function NuevoPresupuestoPage() {
         <div className="lg:col-span-2 space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-semibold">2. Propuesta en 3 Niveles (Básico / Recomendado / Premium)</h2>
-            <Badge variant="outline" className="text-xs bg-emerald-500/10 text-emerald-600">
+            <Badge variant="outline" className="text-xs bg-[var(--status-success-muted)] text-[var(--status-success)]">
               Validez: 7 días
             </Badge>
           </div>
@@ -356,11 +356,11 @@ export default function NuevoPresupuestoPage() {
                 <Card
                   key={op.nivel}
                   className={`flex flex-col justify-between relative transition-all ${
-                    isRec ? "border-emerald-500 shadow-md ring-1 ring-emerald-500/50" : ""
+                    isRec ? "border-[var(--status-success-border)] ring-1 ring-[var(--status-success-border)]" : ""
                   }`}
                 >
                   {isRec && (
-                    <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 bg-emerald-600 text-white text-[10px] uppercase font-bold px-2 py-0.5 rounded-full">
+                    <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 bg-[var(--status-success)] text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
                       Más Vendido
                     </span>
                   )}
@@ -402,7 +402,7 @@ export default function NuevoPresupuestoPage() {
                           <Clock className="h-3 w-3" /> {op.plazoEstimadoDias}d
                         </span>
                         <span className="block flex items-center gap-1">
-                          <Shield className="h-3 w-3 text-emerald-500" /> {op.garantiaMeses}m garantía
+                          <Shield className="h-3 w-3 text-[var(--status-success)]" /> {op.garantiaMeses}m garantía
                         </span>
                       </div>
                     </div>
@@ -420,7 +420,7 @@ export default function NuevoPresupuestoPage() {
             <Button
               onClick={guardarYEnviar}
               disabled={guardando}
-              className="bg-emerald-600 hover:bg-emerald-700 text-white gap-2 shadow-md"
+              className="bg-primary hover:bg-primary/90 text-white gap-2"
             >
               <Send className="h-4 w-4" />
               {guardando ? "Generando..." : "Crear y Enviar por WhatsApp"}

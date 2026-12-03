@@ -287,7 +287,7 @@ export default function ListasPrecioPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold">Listas de Precio</h1>
+          <h1 className="text-lg sm:text-xl font-semibold tracking-tight">Listas de Precio</h1>
           <p className="text-muted-foreground">Precios por segmento, descuentos y escalones por volumen.</p>
         </div>
         <Button variant="outline" onClick={cargar} disabled={loading}>
@@ -464,7 +464,7 @@ export default function ListasPrecioPage() {
                 {/* Panel de escalones (expandible) */}
                 {item.escalonesExpanded && (
                   <div className="bg-muted/30 border-t px-4 py-3 space-y-3">
-                    <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                    <p className="text-xs font-semibold text-muted-foreground">
                       Escalones de precio por cantidad
                     </p>
 

@@ -122,7 +122,7 @@ export default function TransferenciasStockPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-3xl font-bold">Transferencias de Stock</h1>
+          <h1 className="text-lg sm:text-xl font-semibold tracking-tight">Transferencias de Stock</h1>
           <p className="text-muted-foreground">Mueve productos entre depósitos y registra movimientos automáticos.</p>
         </div>
         <Button variant="outline" onClick={cargarDatos}>
@@ -190,7 +190,7 @@ export default function TransferenciasStockPage() {
           </div>
 
           {error && <p className="text-sm text-destructive">{error}</p>}
-          {success && <p className="text-sm text-emerald-600">{success}</p>}
+          {success && <p className="text-sm text-[var(--status-success)]">{success}</p>}
 
           <div className="md:col-span-2 flex justify-end">
             <Button onClick={handleSubmit}>Registrar transferencia</Button>

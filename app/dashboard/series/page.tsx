@@ -43,7 +43,7 @@ const LETRA_COLORS: Record<string, string> = {
   E: "bg-violet-100 text-violet-800",
   M: "bg-pink-100 text-pink-800",
   R: "bg-yellow-100 text-yellow-800",
-  "": "bg-slate-100 text-slate-800",
+  "": "bg-muted text-slate-800",
 }
 
 export default function SeriesPage() {
@@ -207,8 +207,6 @@ export default function SeriesPage() {
       )}
 
       {/* Tabla */}
-      <Card>
-        <CardContent className="pt-4">
           <DataTable<Serie>
             data={seriesFiltradas}
             columns={[
@@ -228,8 +226,6 @@ export default function SeriesPage() {
             emptyIcon={<EmptyStateIllustration type="generico" compact title="Sin series" description="Creá tu primera serie de comprobantes." />}
             compact
           />
-        </CardContent>
-      </Card>
 
       {/* Dialog */}
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>

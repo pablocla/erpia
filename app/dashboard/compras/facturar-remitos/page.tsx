@@ -76,7 +76,7 @@ export default function FacturarRemitosPage() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
-            <PackageCheck className="w-5 h-5 text-primary" />
+            <PackageCheck className="w-5 h-5 text-muted-foreground" />
             Remitos pendientes de facturar
           </CardTitle>
           <CardDescription>

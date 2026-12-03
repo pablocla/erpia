@@ -90,8 +90,8 @@ export function BalanzaNumpad({ producto, open, onOpenChange, onConfirm }: Balan
           </p>
         </DialogHeader>
 
-        <div className="rounded-xl border bg-muted/30 p-4 text-center">
-          <p className="text-[10px] uppercase tracking-wide text-muted-foreground mb-1">
+        <div className="rounded-lg border bg-muted/30 p-4 text-center">
+          <p className="text-[10px] text-muted-foreground mb-1">
             Cantidad ({unidadLabel})
           </p>
           <p className="text-3xl font-mono font-bold tabular-nums min-h-[2.5rem]">

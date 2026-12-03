@@ -80,7 +80,7 @@ export default function CamposPersonalizadosPage() {
   if (user?.rol !== "administrador") {
     return (
       <div className="max-w-2xl mx-auto py-20 text-center">
-        <h1 className="text-2xl font-bold">Acceso denegado</h1>
+        <h1 className="text-lg sm:text-xl font-semibold tracking-tight">Acceso denegado</h1>
         <p className="mt-4 text-muted-foreground">Solo usuarios con rol administrador pueden ver y modificar campos personalizados.</p>
       </div>
     )
@@ -170,7 +170,7 @@ export default function CamposPersonalizadosPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Campos personalizados</h1>
+          <h1 className="text-lg sm:text-xl font-semibold tracking-tight">Campos personalizados</h1>
           <p className="text-muted-foreground">Definí campos extra para cada entidad sin tocar código</p>
         </div>
         <button
@@ -200,7 +200,7 @@ export default function CamposPersonalizadosPage() {
       </div>
 
       {/* Field list */}
-      <div className="border rounded-xl divide-y">
+      <div className="border rounded-lg divide-y">
         {isLoading && <div className="p-8 text-center text-muted-foreground">Cargando...</div>}
         {!isLoading && campos.length === 0 && (
           <div className="p-12 text-center text-muted-foreground">
@@ -240,7 +240,7 @@ export default function CamposPersonalizadosPage() {
       {/* Create/edit dialog */}
       {mostrarForm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" onClick={() => resetForm()}>
-          <div className="bg-background rounded-xl border shadow-xl w-full max-w-lg mx-4 max-h-[90vh] overflow-y-auto p-6" onClick={(e) => e.stopPropagation()}>
+          <div className="bg-background rounded-lg border w-full max-w-lg mx-4 max-h-[90vh] overflow-y-auto p-6" onClick={(e) => e.stopPropagation()}>
             <h2 className="text-lg font-bold mb-4">{editando ? "Editar campo" : "Nuevo campo personalizado"}</h2>
 
             <div className="space-y-4">

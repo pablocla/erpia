@@ -133,11 +133,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   return (
     <div className="dashboard-canvas dashboard-shell flex h-[100dvh] relative overflow-hidden bg-background">
-      <div className="theme-canvas-decor pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_-10%,color-mix(in_oklab,var(--primary)_6%,transparent),transparent)]" />
 
       <aside
         className={cn(
-          "sidebar-container flex flex-col z-20 shrink-0 h-full overflow-hidden",
+          "sidebar-container flex flex-col z-20 shrink-0 h-full overflow-hidden bg-sidebar border-r border-sidebar-border",
           "transition-[width] duration-300 ease-[cubic-bezier(0.25,0.1,0.25,1)]",
           isPosShell ? "hidden" : "hidden md:flex",
           effectiveSidebarOpen ? "w-[17.5rem]" : "w-[4.5rem]",
@@ -158,7 +157,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             <Button
               variant="ghost"
               size="icon"
-              className="h-8 w-8 shrink-0 rounded-lg text-muted-foreground hover:text-foreground"
+              className="h-8 w-8 shrink-0 rounded-md text-muted-foreground hover:text-foreground"
               onClick={() => setSidebarOpen(!sidebarOpen)}
             >
               {sidebarOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
@@ -226,7 +225,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         <main
           className={cn(
             "flex-1",
-            isPosShell ? "overflow-hidden bg-background" : "overflow-auto bg-background/50",
+            isPosShell ? "overflow-hidden bg-background" : "overflow-auto bg-background",
           )}
         >
           <div className="p-3 sm:p-6 dashboard-main-pb">
@@ -297,7 +296,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             className="absolute inset-0 bg-black/30 backdrop-blur-sm"
             onClick={() => setMobileSidebarOpen(false)}
           />
-          <aside className="relative z-50 h-svh w-full max-w-[min(20rem,88vw)] sidebar-container border-r-0 shadow-2xl">
+          <aside className="relative z-50 h-svh w-full max-w-[min(20rem,88vw)] sidebar-container bg-sidebar border-r-0">
             <div className="flex h-full min-h-0 flex-col">
               <div className="flex items-center gap-2 px-3 pt-3 pb-2">
                 <div className="flex-1 min-w-0">

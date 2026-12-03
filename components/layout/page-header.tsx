@@ -25,7 +25,7 @@ export function PageHeader({
   const inner = (
     <>
       {badge && <div className="mb-2">{badge}</div>}
-      <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">{title}</h1>
+      <h1 className="text-lg sm:text-xl font-semibold tracking-tight">{title}</h1>
       {description && (
         <p className="text-muted-foreground text-sm mt-1 max-w-2xl leading-relaxed">{description}</p>
       )}
@@ -36,7 +36,7 @@ export function PageHeader({
     return (
       <div
         className={cn(
-          "dashboard-surface rounded-xl p-4 sm:p-5 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between",
+          "flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between",
           className,
         )}
       >
@@ -54,7 +54,7 @@ export function PageHeader({
   return (
     <div
       className={cn(
-        "flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between",
+        "flex flex-col gap-4 py-1 sm:flex-row sm:items-start sm:justify-between",
         className,
       )}
     >

@@ -27,7 +27,7 @@ export default function AgroIoTPage() {
     <div className="space-y-4 p-4">
       <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold">Agro IoT Center</h1>
+          <h1 className="text-lg sm:text-xl font-semibold tracking-tight">Agro IoT Center</h1>
           <p className="text-sm text-muted-foreground">
             {lote.cultivoActual ?? "Sin cultivo"} · {lote.superficieHa} ha
           </p>

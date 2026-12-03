@@ -46,7 +46,7 @@ export function PosPluBar({ authHeaders, onAgregar }: PosPluBarProps) {
     <div className="shrink-0 border-b px-3 py-2 bg-muted/20">
       <div className="flex items-center gap-1.5 mb-1.5">
         <Zap className="h-3 w-3 text-amber-500" />
-        <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide">
+        <span className="text-[10px] font-semibold text-muted-foreground">
           Acceso rápido
         </span>
       </div>

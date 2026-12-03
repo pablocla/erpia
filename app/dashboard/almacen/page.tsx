@@ -228,7 +228,7 @@ export default function AlmacenRosarioPage() {
             <ArrowLeft className="h-3 w-3" />
             POS
           </Link>
-          <h1 className="text-2xl font-semibold">Almacén Rosario</h1>
+          <h1 className="text-lg sm:text-xl font-semibold tracking-tight">Almacén Rosario</h1>
           <p className="text-sm text-muted-foreground">
             {modulos.length} módulos visibles · {activosCount} activos
           </p>
@@ -310,7 +310,7 @@ export default function AlmacenRosarioPage() {
           <Card>
             <CardHeader className="pb-2">
               <CardTitle className="text-sm flex items-center gap-2">
-                <Percent className="h-4 w-4 text-emerald-500" />
+                <Percent className="h-4 w-4 text-[var(--status-success)]" />
                 Promos hoy
               </CardTitle>
             </CardHeader>

@@ -110,7 +110,7 @@ export default function NuevoTicketPage() {
             <ChevronLeft className="h-4 w-4 mr-1" /> Balanza
           </Link>
         </Button>
-        <h1 className="text-2xl font-semibold">Nuevo ticket de balanza</h1>
+        <h1 className="text-lg sm:text-xl font-semibold tracking-tight">Nuevo ticket de balanza</h1>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">

@@ -138,7 +138,7 @@ export default function DeliveryPropioPage() {
   const ahorroNeto = Math.round(costoPlataformas - costoEnviosPropios)
 
   return (
-    <MotionPage className="flex h-full flex-col bg-slate-50">
+    <MotionPage className="flex h-full flex-col bg-muted">
       <Topbar />
       <div className="flex-1 p-6 space-y-6 overflow-y-auto max-w-7xl mx-auto w-full">
         
@@ -148,16 +148,16 @@ export default function DeliveryPropioPage() {
             <h2 className="text-3xl font-extrabold tracking-tight text-slate-900">Delivery Propio (Anti-Rappi)</h2>
             <p className="text-slate-500">Maneja tu propia flota de cadetes y ahorrate las comisiones abusivas.</p>
           </div>
-          <Button onClick={() => setModalNuevoOpen(true)} className="bg-blue-600 hover:bg-blue-700 text-white font-medium shadow-md">
+          <Button onClick={() => setModalNuevoOpen(true)} className="bg-blue-600 hover:bg-blue-700 text-white font-medium">
             <Plus className="mr-2 h-4 w-4" /> Tomar Pedido Delivery
           </Button>
         </div>
 
         {/* Tarjetas comparativas de Ahorro Financiero */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <Card className="border-slate-200/80 shadow-sm">
+          <Card className="border-slate-200/80">
             <CardHeader className="pb-2">
-              <span className="text-xs text-slate-500 font-medium uppercase tracking-wider">Costo si usaras Rappi / PedidosYa</span>
+              <span className="text-xs text-slate-500 font-medium">Costo si usaras Rappi / PedidosYa</span>
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold text-rose-600">${Math.round(costoPlataformas).toLocaleString("es-AR")}</div>
@@ -165,31 +165,31 @@ export default function DeliveryPropioPage() {
             </CardContent>
           </Card>
 
-          <Card className="border-slate-200/80 shadow-sm">
+          <Card className="border-slate-200/80">
             <CardHeader className="pb-2">
-              <span className="text-xs text-slate-500 font-medium uppercase tracking-wider">Costo Flota Propia + Claver</span>
+              <span className="text-xs text-slate-500 font-medium">Costo Flota Propia + Claver</span>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-emerald-600">${Math.round(costoEnviosPropios).toLocaleString("es-AR")}</div>
+              <div className="text-2xl font-bold text-[var(--status-success)]">${Math.round(costoEnviosPropios).toLocaleString("es-AR")}</div>
               <p className="text-xs text-slate-400 mt-1">Suscripción fija + honorario de cadetes</p>
             </CardContent>
           </Card>
 
-          <Card className="border-emerald-200 bg-emerald-50/50 shadow-md">
+          <Card className="border-[var(--status-success-border)] bg-[var(--status-success-muted)]">
             <CardHeader className="pb-2">
-              <span className="text-xs text-emerald-800 font-bold uppercase tracking-wider flex items-center gap-1.5">
+              <span className="text-xs text-[var(--status-success-foreground)] font-bold flex items-center gap-1.5">
                 <TrendingDown className="h-4 w-4" /> Ahorro Real Neto Acumulado
               </span>
             </CardHeader>
             <CardContent>
-              <div className="text-3xl font-black text-emerald-700">${ahorroNeto.toLocaleString("es-AR")}</div>
-              <p className="text-xs text-emerald-600 font-medium mt-1">¡Dinero que se quedó en tu negocio!</p>
+              <div className="text-3xl font-black text-[var(--status-success)]">${ahorroNeto.toLocaleString("es-AR")}</div>
+              <p className="text-xs text-[var(--status-success)] font-medium mt-1">¡Dinero que se quedó en tu negocio!</p>
             </CardContent>
           </Card>
         </div>
 
         {/* Lista de Pedidos en Curso */}
-        <Card className="border-slate-200/80 shadow-sm">
+        <Card className="border-slate-200/80">
           <CardHeader className="pb-3 flex flex-row items-center justify-between">
             <div>
               <CardTitle className="text-xl">Pedidos de Delivery Activos</CardTitle>
@@ -198,7 +198,7 @@ export default function DeliveryPropioPage() {
           </CardHeader>
           <CardContent>
             <Table>
-              <TableHeader className="bg-slate-100/50">
+              <TableHeader className="bg-muted/50">
                 <TableRow>
                   <TableHead className="font-semibold text-slate-700">Pedido</TableHead>
                   <TableHead className="font-semibold text-slate-700">Cliente / Dirección</TableHead>
@@ -211,7 +211,7 @@ export default function DeliveryPropioPage() {
               </TableHeader>
               <TableBody>
                 {pedidos.map(p => (
-                  <TableRow key={p.id} className="hover:bg-slate-50/50 transition-colors">
+                  <TableRow key={p.id} className="hover:bg-accent transition-colors">
                     <TableCell className="font-bold text-slate-900">
                       #{p.id}
                       <span className="block text-[10px] font-normal text-slate-400">Vía {p.canal}</span>
@@ -237,10 +237,10 @@ export default function DeliveryPropioPage() {
                       <Badge 
                         className={
                           p.estado === "Entregado"
-                            ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                            ? "bg-[var(--status-success-muted)] text-[var(--status-success)] border-[var(--status-success-border)]"
                             : p.estado === "En viaje"
                               ? "bg-blue-50 text-blue-700 border-blue-200"
-                              : "bg-slate-100 text-slate-700 border-slate-200"
+                              : "bg-muted text-slate-700 border-slate-200"
                         }
                         variant="outline"
                       >
@@ -253,7 +253,7 @@ export default function DeliveryPropioPage() {
                           <Button 
                             size="sm" 
                             onClick={() => updateEstado(p.id, "Listo para Despacho")}
-                            className="bg-slate-800 text-white hover:bg-slate-900 h-8"
+                            className="bg-muted text-white hover:bg-accent h-8"
                           >
                             Listo
                           </Button>
@@ -271,7 +271,7 @@ export default function DeliveryPropioPage() {
                           <Button 
                             size="sm" 
                             onClick={() => updateEstado(p.id, "Entregado")}
-                            className="bg-emerald-600 text-white hover:bg-emerald-700 h-8"
+                            className="bg-primary text-white hover:bg-primary/90 h-8"
                           >
                             <Check className="h-4 w-4 mr-1" /> Entregado
                           </Button>
@@ -291,7 +291,7 @@ export default function DeliveryPropioPage() {
 
       {/* Modal: Nuevo Pedido */}
       <Dialog open={modalNuevoOpen} onOpenChange={setModalNuevoOpen}>
-        <DialogContent className="max-w-md bg-white border border-slate-200 shadow-xl rounded-xl">
+        <DialogContent className="max-w-md bg-white border border-slate-200 rounded-lg">
           <DialogHeader>
             <DialogTitle className="text-lg font-bold">Tomar Pedido Delivery</DialogTitle>
             <DialogDescription>Registrá los datos del cliente para despachar con tu propio cadete.</DialogDescription>

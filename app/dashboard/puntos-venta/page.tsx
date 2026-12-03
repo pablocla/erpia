@@ -131,7 +131,7 @@ export default function PuntosVentaPage() {
     <div className="p-6 space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Puntos de Venta</h1>
+          <h1 className="text-lg sm:text-xl font-semibold tracking-tight">Puntos de Venta</h1>
           <p className="text-muted-foreground text-sm">
             Maestro de puntos de venta habilitados ante AFIP (números 1–9999)
           </p>
@@ -178,8 +178,6 @@ export default function PuntosVentaPage() {
       </div>
 
       {/* Tabla */}
-      <Card>
-        <CardContent className="pt-4">
           <DataTable<PuntoVenta>
             data={items}
             columns={[
@@ -200,8 +198,6 @@ export default function PuntosVentaPage() {
             emptyIcon={<EmptyStateIllustration type="generico" compact title="Sin puntos de venta" description="Configurá tu primer punto de venta." />}
             compact
           />
-        </CardContent>
-      </Card>
 
       {/* Dialog */}
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>

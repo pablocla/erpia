@@ -63,7 +63,7 @@ export default function CarteraChequesPage() {
     <div className="p-6 space-y-6 max-w-7xl mx-auto">
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Cartera de Cheques</h1>
+          <h1 className="text-lg sm:text-xl font-semibold tracking-tight">Cartera de Cheques</h1>
           <p className="text-muted-foreground">Gestioná los cheques de terceros en cartera (recibidos).</p>
         </div>
       </div>

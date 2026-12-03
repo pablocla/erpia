@@ -37,7 +37,7 @@ export function SidebarUserCompact({ onLogout }: { onLogout: () => void }) {
             className="h-9 w-full rounded-lg"
             aria-label={`Cuenta de ${user?.nombre ?? "usuario"}`}
           >
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-primary/20 to-primary/5 text-[10px] font-semibold text-primary ring-1 ring-primary/15">
+            <span className="flex h-7 w-7 items-center justify-center rounded-full text-[10px] font-semibold text-primary ring-1 ring-primary/15">
               {initials}
             </span>
           </Button>

@@ -77,7 +77,7 @@ const ICONS: Record<string, string> = {
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  idle: "bg-emerald-500/20 text-emerald-400 border-emerald-500/30",
+  idle: "bg-[var(--status-success-muted)] text-[var(--status-success)] border-[var(--status-success-border)]",
   running: "bg-blue-500/20 text-blue-400 border-blue-500/30 animate-pulse",
   error: "bg-red-500/20 text-red-400 border-red-500/30",
   disabled: "bg-zinc-500/20 text-zinc-400 border-zinc-500/30",
@@ -87,7 +87,7 @@ const CATEGORY_COLORS: Record<string, string> = {
   operativo: "bg-blue-500/10 text-blue-400",
   comercial: "bg-amber-500/10 text-amber-400",
   marketing: "bg-purple-500/10 text-purple-400",
-  financiero: "bg-emerald-500/10 text-emerald-400",
+  financiero: "bg-[var(--status-success-muted)] text-[var(--status-success)]",
 }
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
@@ -163,7 +163,7 @@ export default function AgentesPage() {
         <div className="h-8 w-64 bg-muted animate-pulse rounded" />
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="h-48 bg-muted/50 animate-pulse rounded-xl border border-border" />
+            <div key={i} className="h-48 bg-muted/50 animate-pulse rounded-lg border border-border" />
           ))}
         </div>
       </div>
@@ -177,7 +177,7 @@ export default function AgentesPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Agentes IA Autónomos</h1>
+          <h1 className="text-lg sm:text-xl font-semibold tracking-tight">Agentes IA Autónomos</h1>
           <p className="text-muted-foreground">
             {data?.activos ?? 0} activos de {data?.total ?? 0} · {data?.ejecutando ?? 0} ejecutándose
           </p>
@@ -190,12 +190,12 @@ export default function AgentesPage() {
             className={cn(
               "px-4 py-2 rounded-lg font-medium text-sm transition-all flex items-center gap-2",
               autopilotData?.autopilot
-                ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 hover:bg-emerald-500/30"
+                ? "bg-[var(--status-success-muted)] text-[var(--status-success)] border border-[var(--status-success-border)] hover:bg-primary/90"
                 : "bg-muted text-muted-foreground border border-border hover:bg-accent",
               togglingAutopilot && "opacity-50 cursor-not-allowed"
             )}
           >
-            <span className={cn("w-2 h-2 rounded-full", autopilotData?.autopilot ? "bg-emerald-400 animate-pulse" : "bg-muted-foreground")} />
+            <span className={cn("w-2 h-2 rounded-full", autopilotData?.autopilot ? "bg-[var(--status-success)] animate-pulse" : "bg-muted-foreground")} />
             {togglingAutopilot ? "Cambiando..." : autopilotData?.autopilot ? "Piloto Automático ON" : "Piloto Automático OFF"}
           </button>
 
@@ -216,12 +216,12 @@ export default function AgentesPage() {
       {/* Stats Bar */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {[
-          { label: "Agentes activos", value: data?.activos ?? 0, color: "text-emerald-400" },
+          { label: "Agentes activos", value: data?.activos ?? 0, color: "text-[var(--status-success)]" },
           { label: "Ejecuciones hoy", value: logsData?.logs.filter((l) => isToday(l.createdAt)).length ?? 0, color: "text-blue-400" },
           { label: "Acciones totales", value: logsData?.stats.reduce((s, x) => s + x.totalAcciones, 0) ?? 0, color: "text-purple-400" },
           { label: "Errores recientes", value: logsData?.logs.filter((l) => l.status === "error").length ?? 0, color: "text-red-400" },
         ].map((stat) => (
-          <div key={stat.label} className="bg-card border border-border rounded-xl p-4">
+          <div key={stat.label} className="bg-card border border-border rounded-lg p-4">
             <div className={cn("text-2xl font-bold", stat.color)}>{stat.value}</div>
             <div className="text-xs text-muted-foreground">{stat.label}</div>
           </div>
@@ -234,7 +234,7 @@ export default function AgentesPage() {
           <div
             key={agent.agentId}
             className={cn(
-              "bg-card border rounded-xl p-5 space-y-3 transition-all",
+              "bg-card border rounded-lg p-5 space-y-3 transition-all",
               agent.enabled ? "border-border hover:border-primary/50" : "border-border/50 opacity-60"
             )}
           >
@@ -321,7 +321,7 @@ export default function AgentesPage() {
       {/* Execution Logs */}
       <div className="space-y-3">
         <h2 className="text-lg font-semibold">Historial de ejecuciones</h2>
-        <div className="bg-card border border-border rounded-xl overflow-hidden">
+        <div className="bg-card border border-border rounded-lg overflow-hidden">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-border bg-muted/30">
@@ -344,7 +344,7 @@ export default function AgentesPage() {
                   <td className="px-4 py-2">
                     <span className={cn(
                       "text-[10px] px-2 py-0.5 rounded-full",
-                      log.status === "success" ? "bg-emerald-500/20 text-emerald-400" : "bg-red-500/20 text-red-400"
+                      log.status === "success" ? "bg-[var(--status-success-muted)] text-[var(--status-success)]" : "bg-red-500/20 text-red-400"
                     )}>
                       {log.status}
                     </span>

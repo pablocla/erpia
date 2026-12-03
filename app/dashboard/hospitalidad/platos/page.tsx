@@ -239,7 +239,7 @@ export default function PlatosPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2">
+          <h1 className="text-lg sm:text-xl font-semibold tracking-tight flex items-center gap-2">
             <UtensilsCrossed className="h-6 w-6 text-amber-500" />
             Platos y Recetas
           </h1>

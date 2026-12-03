@@ -97,8 +97,8 @@ export default function MRPPage() {
     <div className="flex flex-col gap-6 p-4 md:p-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2">
-            <Factory className="h-7 w-7 text-primary" />
+          <h1 className="text-lg sm:text-xl font-semibold tracking-tight flex items-center gap-2">
+            <Factory className="h-7 w-7 text-muted-foreground" />
             MRP — Planificación de Necesidades
           </h1>
           <p className="text-sm text-muted-foreground">Material Requirements Planning — qué comprar y producir</p>
@@ -121,11 +121,11 @@ export default function MRPPage() {
           <p className="text-xs text-muted-foreground">Sugerencias pendientes</p>
           <p className="text-2xl font-bold">{pendientes.length}</p>
         </Card>
-        <Card className="p-4 border-l-4 border-l-red-500">
+        <Card className="p-4">
           <p className="text-xs text-muted-foreground">Críticas</p>
           <p className="text-2xl font-bold text-red-600">{criticas.length}</p>
         </Card>
-        <Card className="p-4 border-l-4 border-l-amber-500">
+        <Card className="p-4">
           <p className="text-xs text-muted-foreground">Alta prioridad</p>
           <p className="text-2xl font-bold text-amber-600">{altas.length}</p>
         </Card>

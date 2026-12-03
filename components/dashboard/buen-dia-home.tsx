@@ -50,7 +50,7 @@ export function BuenDiaHome({ modoLite, rubro }: BuenDiaHomeProps) {
         <div className="flex flex-col gap-4">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div>
-              <h1 className="text-3xl font-bold tracking-tight">
+              <h1 className="text-lg sm:text-xl font-semibold tracking-tight">
                 Buen día, {user?.nombre?.split(" ")[0] || "equipo"}
               </h1>
               <p className="text-muted-foreground capitalize">{hoy}</p>
@@ -77,7 +77,8 @@ export function BuenDiaHome({ modoLite, rubro }: BuenDiaHomeProps) {
         </div>
       </MotionFadeDown>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="overflow-hidden rounded-lg border border-border bg-card">
+      <div className="-mt-px -ml-px grid sm:grid-cols-2 lg:grid-cols-4">
         {config.kpis.map((kpi, i) => {
           const rawValue = data ? data[kpi.id] : null
           const Icon = kpi.icon
@@ -101,28 +102,27 @@ export function BuenDiaHome({ modoLite, rubro }: BuenDiaHomeProps) {
           }
 
           const card = (
-              <Card className={`relative overflow-hidden group h-full ${kpi.fallbackLink ? "hover:border-primary/50 transition-colors cursor-pointer" : ""}`}>
-                <CardHeader className="flex flex-row items-center justify-between pb-2">
-                  <CardTitle className="text-sm font-medium text-muted-foreground">{kpi.label}</CardTitle>
+              <div className={`group h-full border-t border-l border-border px-4 py-3 ${kpi.fallbackLink ? "hover:bg-muted/40 transition-colors cursor-pointer" : ""}`}>
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs text-muted-foreground">{kpi.label}</p>
                   <Icon className="h-4 w-4 text-muted-foreground" />
-                </CardHeader>
-                <CardContent>
-                  <div className="text-2xl font-bold">
-                    {displayValue}
-                  </div>
-                  {(rawValue === null || rawValue === undefined) && !loading && (
-                    <p className="text-xs text-muted-foreground mt-2">Sin datos aún</p>
-                  )}
-                </CardContent>
-              </Card>
+                </div>
+                <div className="mt-1 text-2xl font-semibold tracking-tight">
+                  {displayValue}
+                </div>
+                {(rawValue === null || rawValue === undefined) && !loading && (
+                  <p className="text-xs text-muted-foreground mt-1">Sin datos aún</p>
+                )}
+              </div>
           )
 
           return (
-            <MotionCard key={kpi.id} className="h-full">
+            <div key={kpi.id} className="h-full">
               {kpi.fallbackLink ? <Link href={kpi.fallbackLink} className="block h-full">{card}</Link> : card}
-            </MotionCard>
+            </div>
           )
         })}
+      </div>
       </div>
     </div>
   )

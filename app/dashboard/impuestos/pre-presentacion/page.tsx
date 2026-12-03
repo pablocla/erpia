@@ -92,9 +92,9 @@ export default function PrePresentacionPage() {
   }
 
   const iconoItem = (item: ChecklistItem) => {
-    if (item.ok) return <CheckCircle2 className="h-5 w-5 text-emerald-500 shrink-0" />
-    if (item.severidad === "critico") return <XCircle className="h-5 w-5 text-red-500 shrink-0" />
-    return <AlertTriangle className="h-5 w-5 text-amber-500 shrink-0" />
+    if (item.ok) return <CheckCircle2 className="h-5 w-5 text-[var(--status-success)] shrink-0" />
+    if (item.severidad === "critico") return <XCircle className="h-5 w-5 text-muted-foreground shrink-0" />
+    return <AlertTriangle className="h-5 w-5 text-muted-foreground shrink-0" />
   }
 
   return (
@@ -103,9 +103,9 @@ export default function PrePresentacionPage() {
         <Link href="/dashboard/impuestos">
           <Button variant="ghost" size="icon"><ChevronLeft className="h-4 w-4" /></Button>
         </Link>
-        <ClipboardCheck className="h-6 w-6 text-primary" />
+        <ClipboardCheck className="h-6 w-6 text-muted-foreground" />
         <div>
-          <h1 className="text-2xl font-bold">Checklist Pre-Presentación</h1>
+          <h1 className="text-lg sm:text-xl font-semibold tracking-tight">Checklist Pre-Presentación</h1>
           <p className="text-sm text-muted-foreground">
             Validaciones automáticas antes de presentar IVA / IIBB / SICORE
           </p>

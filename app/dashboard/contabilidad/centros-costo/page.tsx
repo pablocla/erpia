@@ -189,7 +189,7 @@ export default function CentrosCostoPage() {
         description="Estructura de imputación jerárquica para la distribución, análisis y reporte de egresos e ingresos corporativos."
         badge={
           <span className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-xs font-medium text-primary">
-            <Sparkles className="h-3.5 w-3.5 text-primary/80" />
+            <Sparkles className="h-3.5 w-3.5 text-muted-foreground/80" />
             Control de Gestión
           </span>
         }
@@ -222,7 +222,7 @@ export default function CentrosCostoPage() {
                   Sin centros de costo. Cree el primer centro para comenzar.
                 </div>
               ) : (
-                <div className="border border-muted/30 rounded-xl p-3 bg-background/30 space-y-1">
+                <div className="border border-muted/30 rounded-lg p-3 bg-background/30 space-y-1">
                   {renderTree(arbol)}
                 </div>
               )}
@@ -258,7 +258,7 @@ export default function CentrosCostoPage() {
               <CardTitle className="text-base font-semibold">Reporte Mensual</CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
-              <div className="flex flex-wrap gap-4 items-end bg-muted/20 p-4 rounded-xl border border-muted/20">
+              <div className="flex flex-wrap gap-4 items-end bg-muted/20 p-4 rounded-lg border border-muted/20">
                 <div className="space-y-1.5">
                   <Label>Mes de Consulta</Label>
                   <Select value={repMes} onValueChange={setRepMes}>
@@ -282,7 +282,7 @@ export default function CentrosCostoPage() {
               </div>
 
               {reporte.length > 0 ? (
-                <div className="border border-muted/30 rounded-xl overflow-hidden">
+                <div className="border border-muted/30 rounded-lg overflow-hidden">
                   <Table>
                     <TableHeader className="bg-muted/30">
                       <TableRow>

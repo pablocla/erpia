@@ -122,7 +122,7 @@ export function RubroSetupChecklist({ rubro }: RubroSetupChecklistProps) {
 
   if (isDone) {
     return (
-      <Card className="mb-8 border-emerald-200 bg-emerald-50/50">
+      <Card className="mb-8 border-[var(--status-success-border)] bg-[var(--status-success-muted)]">
         <CardContent className="flex items-center justify-between p-4">
           <div className="flex items-center gap-3">
             <CheckCircle2 className="h-6 w-6 text-emerald-600" />
@@ -165,7 +165,7 @@ export function RubroSetupChecklist({ rubro }: RubroSetupChecklistProps) {
             return (
               <div 
                 key={item.id} 
-                className={`flex items-start gap-3 p-3 rounded-lg border transition-colors ${isCompleted ? "bg-muted/50 border-muted" : "bg-card hover:border-primary/50"}`}
+                className={`flex items-start gap-3 p-3 rounded-md border border-transparent transition-colors ${isCompleted ? "bg-muted/50" : "hover:bg-muted/50"}`}
               >
                 <div className="mt-0.5 text-muted-foreground">
                   {isCompleted ? <CheckCircle2 className="h-5 w-5 text-primary" /> : <Circle className="h-5 w-5" />}

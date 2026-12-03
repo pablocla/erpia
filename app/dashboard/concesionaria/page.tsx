@@ -130,7 +130,7 @@ export default function ConcesionariaPage() {
                 <TrendingUp className="h-4 w-4 mr-2" /> Ganancia Proyectada
               </CardTitle>
             </CardHeader>
-            <CardContent className="text-2xl font-bold text-emerald-600">
+            <CardContent className="text-2xl font-bold text-[var(--status-success)]">
               {fmt(gananciaProyectada)}
             </CardContent>
           </Card>
@@ -172,12 +172,12 @@ export default function ConcesionariaPage() {
                           <td className="py-3 px-4 font-mono">{v.patente}</td>
                           <td className="py-3 px-4 text-right">{Number(v.kilometros).toLocaleString("es-AR")} km</td>
                           <td className="py-3 px-4 text-center">
-                            <Badge variant={ESTADO_BADGE[v.estado] || "default"} className="uppercase text-[10px]">
+                            <Badge variant={ESTADO_BADGE[v.estado] || "default"} className="text-[10px]">
                               {v.estado}
                             </Badge>
                           </td>
                           <td className="py-3 px-4 text-right font-medium">{fmt(Number(v.precioVenta))}</td>
-                          <td className="py-3 px-4 text-right text-emerald-600">
+                          <td className="py-3 px-4 text-right text-[var(--status-success)]">
                             {!v.consignacion ? fmt(margen) : "Comisión"}
                           </td>
                           <td className="py-3 px-4 text-right">

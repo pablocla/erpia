@@ -68,7 +68,7 @@ export default function BalanzaPage() {
     <div className="space-y-6 p-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-semibold">Balanza</h1>
+          <h1 className="text-lg sm:text-xl font-semibold tracking-tight">Balanza</h1>
           <p className="text-sm text-muted-foreground">Tickets de pesaje de camiones</p>
         </div>
         <Button asChild>

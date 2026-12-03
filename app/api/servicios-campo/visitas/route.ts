@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getAuthContext } from "@/lib/auth/empresa-guard"
+import { OTRecursoNoEncontradoError } from "@/lib/ot/ot-service"
 import { ServiciosCampoService, type VisitaCampoInput } from "@/lib/servicios-campo/servicios-campo-service"
 
 const campoService = new ServiciosCampoService()
@@ -30,6 +31,9 @@ export async function POST(request: NextRequest) {
     const visita = await campoService.registrarVisita(auth.auth.empresaId, body)
     return NextResponse.json({ ok: true, visita }, { status: 201 })
   } catch (error) {
+    if (error instanceof OTRecursoNoEncontradoError) {
+      return NextResponse.json({ error: error.message }, { status: 404 })
+    }
     console.error("[POST /api/servicios-campo/visitas] Error:", error)
     return NextResponse.json({ error: "Error al registrar visita de campo" }, { status: 500 })
   }

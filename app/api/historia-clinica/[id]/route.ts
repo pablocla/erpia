@@ -1,25 +1,10 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { getAuthContext } from "@/lib/auth/empresa-guard"
-import { historiaClinicaService } from "@/lib/historia-clinica/historia-clinica-service"
+import {
+  historiaClinicaService,
+  actualizarPacienteSchema,
+} from "@/lib/historia-clinica/historia-clinica-service"
 import { prisma } from "@/lib/prisma"
-import { z } from "zod"
-
-/**
- * Lista blanca de campos editables del paciente. `.strict()` rechaza cualquier otra clave
- * (clienteId, id, consultas, relaciones anidadas...) => 400.
- */
-const actualizarPacienteSchema = z
-  .object({
-    nombre: z.string().min(1).max(200).optional(),
-    especie: z.string().max(100).optional(),
-    raza: z.string().max(100).optional(),
-    sexo: z.string().max(20).optional(),
-    peso: z.number().nonnegative().optional(),
-    notas: z.string().max(5000).optional(),
-    activo: z.boolean().optional(),
-  })
-  .strict()
-
 /**
  * GET /api/historia-clinica/[id] — Get patient detail + full history
  * PATCH /api/historia-clinica/[id] — Update patient data

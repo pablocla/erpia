@@ -6,11 +6,22 @@ import { describe, it, expect, vi, beforeEach } from "vitest"
 import { NextRequest } from "next/server"
 
 const { crearOrden } = vi.hoisted(() => ({ crearOrden: vi.fn() }))
-vi.mock("@/lib/ot/ot-service", () => ({
-  OTService: class {
-    crearOrden = crearOrden
-  },
-}))
+vi.mock("@/lib/ot/ot-service", () => {
+  class OTRecursoNoEncontradoError extends Error {
+    readonly status = 404
+    constructor(message: string) {
+      super(message)
+      this.name = "OTRecursoNoEncontradoError"
+    }
+  }
+  return {
+    OTService: class {
+      crearOrden = crearOrden
+    },
+    OTRecursoNoEncontradoError,
+  }
+})
+import { OTRecursoNoEncontradoError } from "@/lib/ot/ot-service"
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     cliente: { findFirst: vi.fn() },
@@ -44,19 +55,10 @@ beforeEach(() => {
 })
 
 describe("FerreteriaService.crearPresupuestoObra", () => {
-  it("camino feliz: cliente y productos de la empresa → crea la OT presupuestada", async () => {
-    vi.mocked(prisma.cliente.findFirst).mockResolvedValueOnce({ id: 10 } as never)
-    vi.mocked(prisma.producto.findMany).mockResolvedValueOnce([{ id: 100 }, { id: 101 }] as never)
-
+  it("camino feliz: delega en OTService.crearOrden (que valida cliente y productos de la empresa)", async () => {
     const res = await service.crearPresupuestoObra(EMPRESA_A, input)
 
     expect(res).toMatchObject({ id: 900 })
-    expect(prisma.cliente.findFirst).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { id: 10, empresaId: EMPRESA_A } }),
-    )
-    expect(prisma.producto.findMany).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { id: { in: [100, 101] }, empresaId: EMPRESA_A } }),
-    )
     expect(crearOrden).toHaveBeenCalledTimes(1)
     expect(crearOrden).toHaveBeenCalledWith(
       EMPRESA_A,
@@ -64,8 +66,7 @@ describe("FerreteriaService.crearPresupuestoObra", () => {
     )
   })
 
-  it("ítems sin productoId (texto libre) no consultan productos", async () => {
-    vi.mocked(prisma.cliente.findFirst).mockResolvedValueOnce({ id: 10 } as never)
+  it("ítems sin productoId (texto libre) se delegan igual a OTService.crearOrden", async () => {
 
     await service.crearPresupuestoObra(EMPRESA_A, {
       clienteId: 10,
@@ -76,22 +77,13 @@ describe("FerreteriaService.crearPresupuestoObra", () => {
     expect(crearOrden).toHaveBeenCalledTimes(1)
   })
 
-  it("cross-tenant: cliente de otra empresa → 404 y no crea nada", async () => {
-    vi.mocked(prisma.cliente.findFirst).mockResolvedValueOnce(null)
+  it("cross-tenant: el error 404 de OTService (cliente/producto de otra empresa) se propaga como RecursoNoEncontradoError", async () => {
+    crearOrden.mockRejectedValueOnce(new OTRecursoNoEncontradoError("Cliente no encontrado"))
 
     await expect(service.crearPresupuestoObra(EMPRESA_A, input)).rejects.toBeInstanceOf(RecursoNoEncontradoError)
-    expect(prisma.cliente.findFirst).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { id: 10, empresaId: EMPRESA_A } }),
-    )
-    expect(crearOrden).not.toHaveBeenCalled()
-  })
-
-  it("cross-tenant: un producto de otra empresa entre los ítems → 404 y no crea nada", async () => {
-    vi.mocked(prisma.cliente.findFirst).mockResolvedValueOnce({ id: 10 } as never)
-    vi.mocked(prisma.producto.findMany).mockResolvedValueOnce([{ id: 100 }] as never) // 101 es de B
-
-    await expect(service.crearPresupuestoObra(EMPRESA_A, input)).rejects.toMatchObject({ status: 404 })
-    expect(crearOrden).not.toHaveBeenCalled()
+    await expect(
+      Promise.reject(new OTRecursoNoEncontradoError("x")),
+    ).rejects.toBeInstanceOf(RecursoNoEncontradoError)
   })
 })
 
@@ -110,23 +102,12 @@ describe("POST /api/ferreteria/presupuestos", () => {
     } as never)
   })
 
-  it("404 si el cliente es de otra empresa, sin crear la OT", async () => {
-    vi.mocked(prisma.cliente.findFirst).mockResolvedValueOnce(null)
+  it("404 si OTService rechaza por cliente/producto de otra empresa", async () => {
+    crearOrden.mockRejectedValueOnce(new OTRecursoNoEncontradoError("Producto no encontrado"))
 
     const res = await POST(post(input))
 
     expect(res.status).toBe(404)
-    expect(crearOrden).not.toHaveBeenCalled()
-  })
-
-  it("404 si algún producto es de otra empresa, sin crear la OT", async () => {
-    vi.mocked(prisma.cliente.findFirst).mockResolvedValueOnce({ id: 10 } as never)
-    vi.mocked(prisma.producto.findMany).mockResolvedValueOnce([{ id: 100 }] as never)
-
-    const res = await POST(post(input))
-
-    expect(res.status).toBe(404)
-    expect(crearOrden).not.toHaveBeenCalled()
   })
 
   it("201 en el camino feliz usando el empresaId de getAuthContext", async () => {

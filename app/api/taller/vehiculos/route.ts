@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getAuthContext } from "@/lib/auth/empresa-guard"
+import { OTRecursoNoEncontradoError } from "@/lib/ot/ot-service"
 import { TallerMecanicoService, type VehiculoTallerInput } from "@/lib/taller/taller-mecanico-service"
 
 const tallerService = new TallerMecanicoService()
@@ -36,6 +37,9 @@ export async function POST(request: NextRequest) {
     const orden = await tallerService.crearOrdenVehiculo(auth.auth.empresaId, body)
     return NextResponse.json({ ok: true, orden }, { status: 201 })
   } catch (error) {
+    if (error instanceof OTRecursoNoEncontradoError) {
+      return NextResponse.json({ error: error.message }, { status: 404 })
+    }
     console.error("[POST /api/taller/vehiculos] Error:", error)
     return NextResponse.json({ error: "Error al registrar ingreso de vehículo" }, { status: 500 })
   }

@@ -10,6 +10,7 @@ import { ScrollArea } from "@/components/ui/scroll-area"
 import { Topbar } from "@/components/topbar"
 import { ImpersonationBanner } from "@/components/ops/impersonation-banner"
 import { PreviewExperienceBanner } from "@/components/ops/preview-experience-banner"
+import { DemoConversionBanner } from "@/components/dashboard/demo-conversion-banner"
 import { OfflineBanner } from "@/components/ui/offline-banner"
 
 import { MobileBottomNav } from "@/components/mobile-bottom-nav"
@@ -215,6 +216,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
       <div className="app-main-frame flex-1 flex flex-col overflow-hidden relative z-10 w-full min-w-0">
         <OfflineBanner />
+        <DemoConversionBanner demoIndustryId={demoIndustryId} />
         <PreviewExperienceBanner />
         <ImpersonationBanner />
         <Topbar

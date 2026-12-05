@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Manrope, Fraunces, Geist_Mono, Inter } from 'next/font/google'
+import { Manrope, Fraunces, Geist_Mono } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import { ThemeProvider } from '@/components/theme-provider'
 import { ThemeConfigProvider } from '@/lib/theme-config'
@@ -27,12 +27,6 @@ const fraunces = Fraunces({
 const geistMono = Geist_Mono({
   subsets: ["latin"],
   variable: "--font-geist-mono",
-  display: "swap",
-  preload: false,
-})
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
   display: "swap",
   preload: false,
 })
@@ -112,7 +106,7 @@ export default async function RootLayout({
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <meta name="mobile-web-app-capable" content="yes" />
       </head>
-      <body className={`${manrope.variable} ${fraunces.variable} ${geistMono.variable} ${inter.variable} font-sans antialiased`}>
+      <body className={`${manrope.variable} ${fraunces.variable} ${geistMono.variable} font-sans antialiased`}>
         <I18nProvider locale={locale} messages={messages}>
           <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
             <ThemeConfigProvider>

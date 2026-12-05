@@ -87,6 +87,23 @@ export async function listarConexionesEmpresa(empresaId: number) {
 
   const map = new Map(rows.map((r) => [r.integracionId, r]))
 
+  // ML, Tienda Nube, Shopify y WooCommerce leen de conexionIntegracion: si no está en `map`, no existe.
+  // Solo AFIP (`empresa.certificadoCRT`) y Mercado Pago (`mercadoPagoConfig`) tienen fallback legacy.
+  const [empAfip, mpLegacy] = await Promise.all([
+    map.has("afip")
+      ? Promise.resolve(null)
+      : prisma.empresa.findUnique({
+          where: { id: empresaId },
+          select: { certificadoCRT: true, cuit: true },
+        }),
+    map.has("mercado_pago")
+      ? Promise.resolve(null)
+      : prisma.mercadoPagoConfig.findUnique({
+          where: { empresaId },
+          select: { accessToken: true, activo: true, nombreCuenta: true },
+        }),
+  ])
+
   const conexiones: ConnectionSummary[] = []
   for (const entry of INTEGRATION_CATALOG) {
     const row = map.get(entry.id)
@@ -99,11 +116,32 @@ export async function listarConexionesEmpresa(empresaId: number) {
         ultimoError: row.ultimoError,
         conexionId: row.id,
       })
+    } else if (entry.id === "mercado_pago" && mpLegacy?.accessToken) {
+      conexiones.push({
+        integracionId: "mercado_pago",
+        estado: mpLegacy.activo ? "conectado" : "pausado",
+        cuentaExterna: mpLegacy.nombreCuenta ?? "Mercado Pago",
+      })
+    } else if (entry.id === "telegram" && TelegramService.isConfigured()) {
+      conexiones.push({
+        integracionId: "telegram",
+        estado: "conectado",
+        cuentaExterna: `@${TelegramService.getBotUsername() ?? "bot"}`,
+      })
+    } else if (entry.id === "whatsapp" && WhatsappService.isConfigured()) {
+      conexiones.push({
+        integracionId: "whatsapp",
+        estado: "conectado",
+        cuentaExterna: "Twilio WhatsApp",
+      })
+    } else if (entry.id === "afip" && empAfip?.certificadoCRT) {
+      conexiones.push({
+        integracionId: "afip",
+        estado: "conectado",
+        cuentaExterna: `CUIT ${empAfip.cuit}`,
+      })
     } else {
-      const legacy = await inferLegacyStatus(empresaId, entry.id)
-      conexiones.push(
-        legacy ?? { integracionId: entry.id, estado: "desconectado" },
-      )
+      conexiones.push({ integracionId: entry.id, estado: "desconectado" })
     }
   }
 

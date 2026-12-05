@@ -105,7 +105,9 @@
       "restApi": "API REST",
       "billing": "Facturación",
       "settings": "Configuración",
-      "facebookCampaigns": "Campañas Facebook"
+      "facebookCampaigns": "Campañas Facebook",
+      "worksBandeja": "Bandeja Works",
+      "protheusFleet": "Flota Protheus"
     }
   },
   "CommandPalette": {

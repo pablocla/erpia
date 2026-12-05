@@ -3,7 +3,6 @@ import { getAnalystEmpresaScope } from "@/lib/auth/claver-analyst"
 import { getEmpresaReadiness } from "@/lib/ops/readiness-service"
 import { ANALYST_PLAYBOOKS } from "@/lib/ops/analyst-playbooks"
 import { CLAVER_OPS_SERVICES } from "@/lib/ops/ops-services-catalog"
-import { ensureTenantEntornos } from "@/lib/ops/ops-service"
 
 function db() {
   return prisma as any
@@ -11,7 +10,18 @@ function db() {
 
 export async function getSuperAdminFleetDashboard(analystEmail: string) {
   const scope = await getAnalystEmpresaScope(analystEmail)
-  const where = scope.mode === "assigned" ? { id: { in: scope.empresaIds } } : {}
+  const baseWhere: Record<string, unknown> = {
+    isPrewarmedDemo: false,
+    NOT: [
+      { email: { startsWith: "demo-" } },
+      { email: { startsWith: "prewarm-" } },
+      { email: { endsWith: "@demo.invalid" } },
+    ],
+  }
+  const where =
+    scope.mode === "assigned"
+      ? { ...baseWhere, id: { in: scope.empresaIds } }
+      : baseWhere
 
   const empresas = await db().empresa.findMany({
     where,
@@ -20,27 +30,74 @@ export async function getSuperAdminFleetDashboard(analystEmail: string) {
     take: 50,
   })
 
+  const empresaIds = empresas.map((e: { id: number }) => e.id)
+
+  // Batch queries en 3 llamadas totales para no saturar el connection pool de Prisma
+  const [tareasGroups, skusGroups, entornosErrorGroups] =
+    empresaIds.length > 0
+      ? await Promise.all([
+          db().marketplaceTareaAnalista.groupBy({
+            by: ["empresaId"],
+            where: {
+              empresaId: { in: empresaIds },
+              estado: { in: ["pendiente", "en_curso", "escalada"] },
+            },
+            _count: { _all: true },
+          }),
+          db().suscripcionModulo.groupBy({
+            by: ["empresaId"],
+            where: { empresaId: { in: empresaIds }, activo: true },
+            _count: { _all: true },
+          }),
+          db().tenantEntorno.groupBy({
+            by: ["empresaId"],
+            where: { empresaId: { in: empresaIds }, estado: "error" },
+            _count: { _all: true },
+          }),
+        ])
+      : [[], [], []]
+
+  const tareasMap = new Map<number, number>(
+    tareasGroups.map((g: { empresaId: number; _count: { _all: number } }) => [
+      g.empresaId,
+      g._count._all,
+    ]),
+  )
+  const skusMap = new Map<number, number>(
+    skusGroups.map((g: { empresaId: number; _count: { _all: number } }) => [
+      g.empresaId,
+      g._count._all,
+    ]),
+  )
+  const entornosErrorMap = new Map<number, number>(
+    entornosErrorGroups.map((g: { empresaId: number; _count: { _all: number } }) => [
+      g.empresaId,
+      g._count._all,
+    ]),
+  )
+
   const tenantRows = []
   for (const e of empresas) {
-    const [readiness, tareas, entornos, skusActivos] = await Promise.all([
-      getEmpresaReadiness(e.id),
-      db().marketplaceTareaAnalista.count({
-        where: { empresaId: e.id, estado: { in: ["pendiente", "en_curso", "escalada"] } },
-      }),
-      ensureTenantEntornos(e.id),
-      db().suscripcionModulo.count({ where: { empresaId: e.id, activo: true } }),
-    ])
-    const entornosError = entornos.filter((en: { estado: string }) => en.estado === "error").length
+    let readinessScore = 0
+    let listoGoLive = false
+    try {
+      const readiness = await getEmpresaReadiness(e.id)
+      readinessScore = readiness.score
+      listoGoLive = readiness.listoGoLive
+    } catch (err) {
+      console.error(`[superadmin-dashboard] readiness fallback empresaId=${e.id}:`, err)
+    }
+
     tenantRows.push({
       id: e.id,
       nombre: e.nombre,
       rubro: e.rubro,
       planHosting: e.planHosting,
-      readinessScore: readiness.score,
-      listoGoLive: readiness.listoGoLive,
-      tareasPendientes: tareas,
-      skusActivos,
-      entornosError,
+      readinessScore,
+      listoGoLive,
+      tareasPendientes: tareasMap.get(e.id) ?? 0,
+      skusActivos: skusMap.get(e.id) ?? 0,
+      entornosError: entornosErrorMap.get(e.id) ?? 0,
     })
   }
 

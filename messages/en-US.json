@@ -111,7 +111,9 @@
       "restApi": "REST API",
       "billing": "Billing",
       "settings": "Settings",
-      "facebookCampaigns": "Facebook campaigns"
+      "facebookCampaigns": "Facebook campaigns",
+      "worksBandeja": "Works Inbox",
+      "protheusFleet": "Protheus Fleet"
     }
   },
   "CommandPalette": {

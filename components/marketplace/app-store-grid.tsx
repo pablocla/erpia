@@ -55,9 +55,8 @@ export function AppStoreGrid() {
   const [highlightSku, setHighlightSku] = useState<string | null>(null)
 
   const categories = [
-    "Todas", 
-    "Inteligencia", "Benchmark", "Contenido", "Cumplimiento", "Capacitación", "Optimización", "CRM", "Partners",
-    "Intangibles", "Integraciones", "Seguridad", "Infraestructura", "Comunicaciones", "Fiscal", "Operaciones", "Datos", "Marketing"
+    "Todas",
+    ...Array.from(new Set((catalog ?? []).map((item) => item.categoria).filter(Boolean))),
   ]
 
   useEffect(() => {
@@ -99,20 +98,6 @@ export function AppStoreGrid() {
     }
   }
 
-  async function pollJob(jobId: string, maxAttempts = 20): Promise<string> {
-    for (let i = 0; i < maxAttempts; i++) {
-      const res = await authFetch(`/api/marketplace/jobs/${jobId}`)
-      if (res.ok) {
-        const job = await res.json()
-        if (job.estado === "ready" || job.estado === "pending" || job.estado === "failed") {
-          return job.estado
-        }
-      }
-      await new Promise((r) => setTimeout(r, 800))
-    }
-    return "running"
-  }
-
   const handleInstall = async (sku: string) => {
     setInstallingSku(sku)
 
@@ -120,18 +105,11 @@ export function AppStoreGrid() {
       const item = catalog?.find((i) => i.sku === sku)
       if (!item) throw new Error("Item not found")
 
-      const checkoutRes = await authFetch("/api/marketplace/checkout", {
-        method: "POST",
-        body: JSON.stringify({
-          items: [{ sku: item.sku, cantidad: 1, precio: item.precioArs }],
-          origen: "dashboard",
-        }),
+      const res = await authFetch("/api/platform/productos", {
+        method: "PATCH",
+        body: JSON.stringify({ tipo: "sku", sku: item.sku, activo: true }),
       })
-      if (!checkoutRes.ok) throw new Error("Checkout failed")
-
-      const checkout = await checkoutRes.json()
-      const jobId = checkout.provisionResults?.[0]?.jobId as string | undefined
-      if (jobId) await pollJob(jobId)
+      if (!res.ok) throw new Error("No se pudo activar el módulo")
 
       setInstallingSku(null)
       mutate()

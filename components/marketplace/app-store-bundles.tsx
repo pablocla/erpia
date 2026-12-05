@@ -18,20 +18,6 @@ const DESTACADOS = [ALMACEN_ROSARIO_BUNDLE_ID, PREMIUM_7_BUNDLE_ID]
 const fmt = (n: number) =>
   new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 }).format(n)
 
-async function pollJob(jobId: string, maxAttempts = 20): Promise<string> {
-  for (let i = 0; i < maxAttempts; i++) {
-    const res = await authFetch(`/api/marketplace/jobs/${jobId}`)
-    if (res.ok) {
-      const job = await res.json()
-      if (job.estado === "ready" || job.estado === "pending" || job.estado === "failed") {
-        return job.estado
-      }
-    }
-    await new Promise((r) => setTimeout(r, 800))
-  }
-  return "running"
-}
-
 interface AppStoreBundlesProps {
   catalog?: CatalogItem[]
   highlightBundleId?: string | null
@@ -69,16 +55,12 @@ export function AppStoreBundles({ catalog, highlightBundleId, onInstalled }: App
         return
       }
 
-      const res = await authFetch("/api/marketplace/checkout", {
-        method: "POST",
-        body: JSON.stringify({ items, origen: "dashboard", bundleId: bundle.id }),
-      })
-      if (!res.ok) throw new Error("Checkout failed")
-
-      const checkout = await res.json()
-      const jobs = (checkout.provisionResults ?? []) as Array<{ jobId?: string }>
-      for (const j of jobs) {
-        if (j.jobId) await pollJob(j.jobId)
+      for (const item of items) {
+        const res = await authFetch("/api/platform/productos", {
+          method: "PATCH",
+          body: JSON.stringify({ tipo: "sku", sku: item.sku, activo: true }),
+        })
+        if (!res.ok) throw new Error(`No se pudo activar ${item.sku}`)
       }
 
       onInstalled?.()

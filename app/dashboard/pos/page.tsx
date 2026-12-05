@@ -39,6 +39,14 @@ import {
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 import { Label } from "@/components/ui/label"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { useToast } from "@/hooks/use-toast"
@@ -254,6 +262,18 @@ export default function POSPage() {
   const [categoriaActiva, setCategoriaActiva] = useState<number | "all">("all")
   const [busqueda, setBusqueda] = useState("")
   const [cargandoProductos, setCargandoProductos] = useState(false)
+  const [mostrarAccesosRapidos, setMostrarAccesosRapidos] = useState<boolean>(() => {
+    if (typeof window === "undefined") return false
+    const saved = localStorage.getItem("pos_show_plu_bar")
+    return saved === "true"
+  })
+
+  const categoriasVisibles = useMemo(() => {
+    const idsConProductos = new Set(
+      productos.map((p) => p.categoria?.id).filter((id): id is number => typeof id === "number"),
+    )
+    return categorias.filter((c) => idsConProductos.has(c.id))
+  }, [categorias, productos])
 
   // ── Carrito ─────────────────────────────────────────────────
   const [carrito, setCarrito] = useState<ItemCarrito[]>([])
@@ -1801,8 +1821,8 @@ export default function POSPage() {
         }
       `}</style>
 
-      {/* ── TOPBAR POS ──────────────────────────────────────── */}
-      <div className={`flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2 border-b shrink-0 overflow-x-auto scrollbar-thin ${modo === "kiosko" ? "bg-gray-900 border-gray-700" : "bg-background"}`}>
+      {/* ── TOPBAR POS (minimalista, 1 sola línea) ───────────── */}
+      <div className={`flex items-center gap-2 px-3 sm:px-4 py-2 border-b shrink-0 ${modo === "kiosko" ? "bg-gray-900 border-gray-700" : "bg-background"}`}>
         {/* Selector de modo */}
         <div className="flex rounded-lg border overflow-hidden shrink-0">
           {([
@@ -1825,61 +1845,39 @@ export default function POSPage() {
           ))}
         </div>
 
-        {/* Tipo factura — AFIP default / cajero elige / solo ticket */}
-        <div className="flex items-center gap-1.5 shrink-0">
-          <Badge
-            variant={
-              etiquetaModoFiscal.toLowerCase().includes("ticket")
-                ? "secondary"
-                : "default"
-            }
-            className="text-[10px] sm:text-xs max-w-[9rem] truncate font-medium"
-            title={
-              selectorTipoBloqueado
-                ? `${etiquetaModoFiscal} — el tipo está fijado por configuración`
-                : etiquetaModoFiscal
-            }
+        {/* Comprobante */}
+        <Select
+          value={tipoFactura}
+          onValueChange={(v) => {
+            setTipoManual(true)
+            setTipoFactura(v as TipoFactura)
+          }}
+          disabled={selectorTipoBloqueado}
+        >
+          <SelectTrigger
+            className="w-[8.5rem] sm:w-40 h-8 text-xs shrink-0"
+            title={selectorTipoBloqueado ? `${etiquetaModoFiscal} (fijado por configuración)` : "Tipo de comprobante"}
           >
-            {etiquetaModoFiscal}
-          </Badge>
-          <Select
-            value={tipoFactura}
-            onValueChange={(v) => {
-              setTipoManual(true)
-              setTipoFactura(v as TipoFactura)
-            }}
-            disabled={selectorTipoBloqueado}
-          >
-            <SelectTrigger
-              className="w-[7.5rem] sm:w-36 h-9 sm:h-9 text-xs shrink-0"
-              title={selectorTipoBloqueado ? "Bloqueado por modo de comprobante" : "Tipo de comprobante"}
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {tiposComprobantePermitidos.includes("ticket") && (
-                <SelectItem value="ticket">Ticket (sin CAE)</SelectItem>
-              )}
-              {tiposComprobantePermitidos.includes("B") && (
-                <SelectItem value="B">Factura B · AFIP</SelectItem>
-              )}
-              {tiposComprobantePermitidos.includes("A") && (
-                <SelectItem value="A">Factura A · AFIP</SelectItem>
-              )}
-              {tiposComprobantePermitidos.includes("C") && (
-                <SelectItem value="C">Factura C · AFIP</SelectItem>
-              )}
-            </SelectContent>
-          </Select>
-        </div>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {tiposComprobantePermitidos.includes("ticket") && (
+              <SelectItem value="ticket">Ticket (sin CAE)</SelectItem>
+            )}
+            {tiposComprobantePermitidos.includes("B") && (
+              <SelectItem value="B">Factura B · AFIP</SelectItem>
+            )}
+            {tiposComprobantePermitidos.includes("A") && (
+              <SelectItem value="A">Factura A · AFIP</SelectItem>
+            )}
+            {tiposComprobantePermitidos.includes("C") && (
+              <SelectItem value="C">Factura C · AFIP</SelectItem>
+            )}
+          </SelectContent>
+        </Select>
 
-        {/* Semáforos + pendientes + accesos */}
-        <div className="flex items-center gap-1.5 ml-auto flex-wrap justify-end">
-          {ventasHoy > 0 && (
-            <Badge variant="outline" className="text-[10px] hidden sm:inline-flex">
-              {ventasHoy} venta{ventasHoy !== 1 ? "s" : ""} hoy
-            </Badge>
-          )}
+        {/* Estado + acciones agrupadas */}
+        <div className="flex items-center gap-1.5 ml-auto shrink-0">
           {!isOnline && (
             <Badge variant="destructive" className="text-xs gap-1">
               <WifiOff className="h-3 w-3" />
@@ -1890,7 +1888,7 @@ export default function POSPage() {
             <Button
               variant="outline"
               size="sm"
-              className="h-7 text-xs gap-1 border-amber-500/40 text-amber-700"
+              className="h-8 text-xs gap-1 border-amber-500/40 text-amber-700"
               disabled={sincronizando}
               onClick={() => void sincronizarOffline()}
             >
@@ -1902,16 +1900,10 @@ export default function POSPage() {
               Sync {ventasOfflineCount}
             </Button>
           )}
-          {isOnline && ventasOfflineCount === 0 && (
-            <Badge variant="outline" className="text-[10px] hidden lg:inline-flex gap-1 text-muted-foreground">
-              <Wifi className="h-3 w-3" />
-              Online
-            </Badge>
-          )}
           {cajaOk && cajasAbiertas.length > 1 && (
             <select
               aria-label="Caja de la venta"
-              className="h-9 min-w-[7.5rem] max-w-[10rem] rounded-md border bg-background px-2 text-sm font-medium"
+              className="h-8 min-w-[7rem] max-w-[9.5rem] rounded-md border bg-background px-2 text-xs font-medium"
               value={cajaId ?? ""}
               onChange={(e) => setCajaId(Number(e.target.value))}
             >
@@ -1923,7 +1915,7 @@ export default function POSPage() {
           {cajaOk === null ? (
             <Badge variant="outline" className="text-xs">Caja...</Badge>
           ) : cajaOk ? (
-            <Badge className="bg-green-600 hover:bg-green-600 text-xs gap-1">
+            <Badge className="bg-emerald-600 hover:bg-emerald-600 text-xs gap-1 font-medium">
               <span className="h-1.5 w-1.5 rounded-full bg-white/90" />
               Caja OK
             </Badge>
@@ -1933,75 +1925,172 @@ export default function POSPage() {
               {labelCajaBadge(cajaOk, cajaMotivo)}
             </Badge>
           )}
-          {afipStatus && (
+          {afipStatus && afipStatus.semaforo !== "ok" && (
             <Badge
-              className={`text-xs gap-1 ${
-                afipStatus.semaforo === "ok"
-                  ? "bg-green-600 hover:bg-green-600"
-                  : afipStatus.semaforo === "atencion"
-                    ? "bg-amber-500 hover:bg-amber-500 text-amber-950"
-                    : "bg-destructive hover:bg-destructive"
+              variant="outline"
+              className={`hidden md:inline-flex text-xs gap-1 ${
+                afipStatus.semaforo === "atencion"
+                  ? "border-amber-500/40 text-amber-700 bg-amber-500/10"
+                  : "border-destructive/40 text-destructive bg-destructive/10"
               }`}
+              title={etiquetaModoFiscal}
             >
-              <span className="h-1.5 w-1.5 rounded-full bg-white/90" />
+              <span className={`h-1.5 w-1.5 rounded-full ${afipStatus.semaforo === "atencion" ? "bg-amber-500" : "bg-destructive"}`} />
               {afipStatus.label}
             </Badge>
           )}
+
           <PosVentasHoyDrawer authHeaders={authH} onAnulada={verificarCaja} />
           <PosPendientesDrawer authHeaders={authH} onRefreshStatus={verificarCaja} />
-          <Button variant="ghost" size="sm" onClick={verificarCaja} className="h-7 w-7 p-0">
-            <RefreshCw className="h-3.5 w-3.5" />
-          </Button>
-          <Link href="/dashboard/pos/cierre" className="shrink-0">
-            <Button variant="outline" size="sm" className="h-8 sm:h-7 text-xs gap-1">
-              <Lock className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Cierre X/Z</span>
-            </Button>
-          </Link>
-          <Link href="/dashboard/caja" className="shrink-0">
-            <Button variant="outline" size="sm" className="h-8 sm:h-7 text-xs gap-1">
-              <Wallet className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Arqueo</span>
-            </Button>
-          </Link>
-          <Link href="/dashboard/almacen" className="shrink-0">
-            <Button variant="outline" size="sm" className="h-8 sm:h-7 text-xs gap-1">
-              <Store className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Almacén</span>
-            </Button>
-          </Link>
-          <Link href="/dashboard/almacen/guia" className="shrink-0 hidden md:inline-flex">
-            <Button variant="ghost" size="sm" className="h-8 sm:h-7 text-xs">
-              Guía
-            </Button>
-          </Link>
-          <PosSkuGateButton
-            activo={envasesActivo}
-            sku="pos.envases_gaseosas"
-            label="Envases"
-            icon={<Package className="h-3.5 w-3.5" />}
-            onClick={() => envasesActivo && setEnvasesDialogOpen(true)}
-          />
-          {fiadoActivo && posLayout.topbar.showFiadoLink && (
-            <Link href="/dashboard/fiado" className="shrink-0">
-              <Button variant="outline" size="sm" className="h-8 sm:h-7 text-xs gap-1">
-                <BookOpen className="h-3.5 w-3.5" />
-                Fiado
+
+          {/* Menú Caja y turno */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" size="sm" className="h-8 text-xs gap-1.5">
+                <Wallet className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Caja</span>
+                <ChevronDown className="h-3 w-3 opacity-60" />
               </Button>
-            </Link>
-          )}
-          <Link href="/dashboard/pos/config" className="shrink-0">
-            <Button variant="outline" size="sm" className="h-8 sm:h-7 text-xs gap-1">
-              <Settings className="h-3.5 w-3.5" />
-              <span>Config PLU</span>
-            </Button>
-          </Link>
-          <Link href="/dashboard/pos/cierre" className="shrink-0">
-            <Button variant="outline" size="sm" className="h-8 sm:h-7 text-xs gap-1">
-              <BarChart3 className="h-3.5 w-3.5" />
-              {posLayout.topbar.showCierreLabel && <span>Cierre X/Z</span>}
-            </Button>
-          </Link>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-64">
+              <DropdownMenuLabel className="text-xs text-muted-foreground font-normal">
+                Control de caja y turno{ventasHoy > 0 ? ` · ${ventasHoy} venta${ventasHoy !== 1 ? "s" : ""} hoy` : ""}
+              </DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem asChild>
+                <Link href="/dashboard/caja" className="flex items-start gap-2.5 py-2 cursor-pointer">
+                  <Wallet className="h-4 w-4 mt-0.5 text-muted-foreground shrink-0" />
+                  <div>
+                    <div className="text-sm font-medium">Arqueo y movimientos</div>
+                    <div className="text-xs text-muted-foreground">Abrir caja, retiros e ingresos de efectivo</div>
+                  </div>
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link href="/dashboard/pos/cierre" className="flex items-start gap-2.5 py-2 cursor-pointer">
+                  <Lock className="h-4 w-4 mt-0.5 text-muted-foreground shrink-0" />
+                  <div>
+                    <div className="text-sm font-medium">Cierre X / Z</div>
+                    <div className="text-xs text-muted-foreground">Resumen del turno y cierre diario</div>
+                  </div>
+                </Link>
+              </DropdownMenuItem>
+              {fiadoActivo && posLayout.topbar.showFiadoLink && (
+                <DropdownMenuItem asChild>
+                  <Link href="/dashboard/fiado" className="flex items-start gap-2.5 py-2 cursor-pointer">
+                    <BookOpen className="h-4 w-4 mt-0.5 text-muted-foreground shrink-0" />
+                    <div>
+                      <div className="text-sm font-medium">Libreta Fiado</div>
+                      <div className="text-xs text-muted-foreground">Cuenta corriente y cobros pendientes</div>
+                    </div>
+                  </Link>
+                </DropdownMenuItem>
+              )}
+              {envasesActivo && (
+                <DropdownMenuItem
+                  onClick={() => setEnvasesDialogOpen(true)}
+                  className="flex items-start gap-2.5 py-2 cursor-pointer"
+                >
+                  <Package className="h-4 w-4 mt-0.5 text-muted-foreground shrink-0" />
+                  <div>
+                    <div className="text-sm font-medium">Envases retornables</div>
+                    <div className="text-xs text-muted-foreground">Registrar entregas y devoluciones</div>
+                  </div>
+                </DropdownMenuItem>
+              )}
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={verificarCaja} className="gap-2 cursor-pointer">
+                <RefreshCw className="h-3.5 w-3.5 text-muted-foreground" />
+                <span>Actualizar estado de caja</span>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+
+          {/* Menú Ajustes POS (parametrización y herramientas) */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" size="sm" className="h-8 text-xs gap-1.5">
+                <Settings className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Ajustes</span>
+                <ChevronDown className="h-3 w-3 opacity-60" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-72">
+              <DropdownMenuLabel className="text-xs text-muted-foreground font-normal">
+                Parametrización del mostrador
+              </DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem asChild>
+                <Link href="/dashboard/pos/config" className="flex items-start gap-2.5 py-2 cursor-pointer">
+                  <Settings className="h-4 w-4 mt-0.5 text-muted-foreground shrink-0" />
+                  <div>
+                    <div className="text-sm font-medium">Configurar botones rápidos (PLU)</div>
+                    <div className="text-xs text-muted-foreground">Elegí productos frecuentes y colores</div>
+                  </div>
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() =>
+                  setMostrarAccesosRapidos((prev) => {
+                    const next = !prev
+                    if (typeof window !== "undefined") localStorage.setItem("pos_show_plu_bar", String(next))
+                    return next
+                  })
+                }
+                className="flex items-start gap-2.5 py-2 cursor-pointer"
+              >
+                <BarChart3 className="h-4 w-4 mt-0.5 text-muted-foreground shrink-0" />
+                <div className="flex-1">
+                  <div className="text-sm font-medium">
+                    {mostrarAccesosRapidos ? "Ocultar barra de acceso rápido" : "Mostrar barra de acceso rápido"}
+                  </div>
+                  <div className="text-xs text-muted-foreground">Botones directos sobre la grilla</div>
+                </div>
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() =>
+                  setModoBalanza((m) => {
+                    const next = m === "price" ? "weight" : "price"
+                    if (typeof window !== "undefined") localStorage.setItem("pos_scale_mode", next)
+                    toast({
+                      title: "Balanza EAN-13",
+                      description: `Modo: ${next === "price" ? "Importe ($)" : "Peso (kg)"}`,
+                      duration: 1800,
+                    })
+                    return next
+                  })
+                }
+                className="flex items-start gap-2.5 py-2 cursor-pointer"
+              >
+                <Scale className="h-4 w-4 mt-0.5 text-muted-foreground shrink-0" />
+                <div>
+                  <div className="text-sm font-medium">
+                    Balanza EAN-13: {modoBalanza === "price" ? "Importe ($)" : "Peso (kg)"}
+                  </div>
+                  <div className="text-xs text-muted-foreground">Tocá para alternar cómo lee códigos de balanza</div>
+                </div>
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem asChild>
+                <Link href="/dashboard/almacen" className="flex items-start gap-2.5 py-2 cursor-pointer">
+                  <Store className="h-4 w-4 mt-0.5 text-muted-foreground shrink-0" />
+                  <div>
+                    <div className="text-sm font-medium">Catálogo y almacén</div>
+                    <div className="text-xs text-muted-foreground">Precios, stock y carga de productos</div>
+                  </div>
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link href="/dashboard/almacen/guia" className="flex items-start gap-2.5 py-2 cursor-pointer">
+                  <BookOpen className="h-4 w-4 mt-0.5 text-muted-foreground shrink-0" />
+                  <div>
+                    <div className="text-sm font-medium">Guía rápida de mostrador</div>
+                    <div className="text-xs text-muted-foreground">Atajos: / buscar · F2 efectivo · F12 cobrar</div>
+                  </div>
+                </Link>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
 
@@ -2040,27 +2129,6 @@ export default function POSPage() {
               )}
             </div>
             <PosBarcodeCamera onScan={buscarYAgregarCodigo} disabled={modalCobroOpen} />
-            <Button
-              variant="outline"
-              size="sm"
-              title={`Modo Balanza EAN-13: ${modoBalanza === "price" ? "Importe ($)" : "Peso (kg)"}`}
-              onClick={() =>
-                setModoBalanza((m) => {
-                  const next = m === "price" ? "weight" : "price"
-                  if (typeof window !== "undefined") localStorage.setItem("pos_scale_mode", next)
-                  toast({
-                    title: "Balanza EAN-13",
-                    description: `Modo: ${next === "price" ? "Importe en centavos ($)" : "Peso en gramos (kg)"}`,
-                    duration: 1500,
-                  })
-                  return next
-                })
-              }
-              className="px-2.5 font-mono text-xs gap-1.5 shrink-0"
-            >
-              <Scale className="h-4 w-4" />
-              {modoBalanza === "price" ? "$" : "kg"}
-            </Button>
             {modo === "mesa" && (
               <Button variant="outline" size="sm" onClick={() => { cargarMesas(); setModalMesasOpen(true) }}>
                 <UtensilsCrossed className="h-4 w-4 mr-1" />
@@ -2069,22 +2137,24 @@ export default function POSPage() {
             )}
           </div>
 
-          <PosPluBar
-            authHeaders={authH}
-            onAgregar={(p) =>
-              agregarProducto({
-                id: p.id,
-                nombre: p.nombre,
-                codigo: "",
-                precioVenta: p.precioVenta,
-                porcentajeIva: p.porcentajeIva,
-                stock: p.stock,
-              })
-            }
-          />
+          {mostrarAccesosRapidos && (
+            <PosPluBar
+              authHeaders={authH}
+              onAgregar={(p) =>
+                agregarProducto({
+                  id: p.id,
+                  nombre: p.nombre,
+                  codigo: "",
+                  precioVenta: p.precioVenta,
+                  porcentajeIva: p.porcentajeIva,
+                  stock: p.stock,
+                })
+              }
+            />
+          )}
 
-          {/* Categorías */}
-          {categorias.length > 0 && (
+          {/* Categorías (solo las que tienen productos cargados) */}
+          {categoriasVisibles.length > 1 && (
             <div className="flex gap-1.5 px-3 py-2 overflow-x-auto shrink-0 border-b scrollbar-thin">
               <button
                 onClick={() => setCategoriaActiva("all")}
@@ -2096,7 +2166,7 @@ export default function POSPage() {
               >
                 Todos
               </button>
-              {categorias.map((cat) => (
+              {categoriasVisibles.map((cat) => (
                 <button
                   key={cat.id}
                   onClick={() => setCategoriaActiva(cat.id)}

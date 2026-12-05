@@ -46,6 +46,11 @@ export function PosPendientesPanel({
   const fmtHora = (iso: string) =>
     new Date(iso).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" })
 
+  // No ocupar espacio visual cuando no hay alertas de caja, ventas suspendidas ni carrito para suspender
+  if (cajaOk !== false && suspendidas.length === 0 && !puedeSuspender) {
+    return null
+  }
+
   return (
     <div className="border-b shrink-0 bg-muted/20">
       <div className="flex items-center justify-between px-3 py-2">

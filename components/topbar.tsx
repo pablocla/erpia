@@ -190,134 +190,43 @@ export function Topbar({ onSearchClick, onMenuClick, modoLite, productosSku }: T
           )}
         </Button>
 
-        <div className="h-4 w-px bg-border mx-0.5 hidden lg:block" />
+        <div className="h-4 w-px bg-border mx-0.5 hidden sm:block" />
 
-        <ExperienceSwitcher className="hidden lg:inline-flex" />
+        {/* Mantiene montado el modal de "Probar como" sin ocupar espacio en la barra */}
+        <ExperienceSwitcher className="hidden" />
 
-        <div className="hidden lg:flex items-center gap-0.5 sm:gap-1">
-          {isClaverAnalyst && (
-            <TooltipProvider delayDuration={300}>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="h-8 gap-1.5 text-xs hidden md:inline-flex text-violet-600 hover:text-violet-700 hover:bg-violet-500/10"
-                    asChild
-                  >
-                    <Link href="/claver-cloud">
-                      <Cloud className="h-3.5 w-3.5" />
-                      <span>Cloud</span>
-                    </Link>
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent side="bottom">
-                  <p className="text-xs">Torre Claver Cloud</p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-          )}
+        {tieneModuloPosOCaja && (
+          <Button variant="ghost" size="sm" className="hidden sm:inline-flex h-8 gap-1.5 text-xs" asChild>
+            <Link href="/dashboard/caja">
+              <Wallet className="h-3.5 w-3.5 text-muted-foreground" />
+              {cajaBadge}
+            </Link>
+          </Button>
+        )}
 
-          {tieneModuloPosOCaja && (
-            <Button variant="ghost" size="sm" className="h-8 gap-1.5 text-xs" asChild>
-              <Link href="/dashboard/caja">
-                <Wallet className="h-3.5 w-3.5" />
-                {cajaBadge}
-              </Link>
-            </Button>
-          )}
-
-          {tieneModuloAfip && afipLabel && afipLabel !== "AFIP OK" && (
-            <Button variant="ghost" size="sm" className="h-8 gap-1.5 text-xs hidden lg:inline-flex" asChild>
-              <Link href="/dashboard/configuracion?seccion=afip">
-                <Badge variant="outline" className="h-4 text-[10px] px-1.5 bg-amber-500/10 text-amber-800 border-amber-200">
-                  {afipLabel}
-                </Badge>
-              </Link>
-            </Button>
-          )}
-
-          <TooltipProvider delayDuration={300}>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button variant="ghost" size="icon" className="h-8 w-8 relative" asChild>
-                  <Link href="/dashboard/mis-tareas">
-                    <CheckSquare className="h-4 w-4 text-muted-foreground" />
-                    {tareasPendientes > 0 && (
-                      <span className="absolute -top-0.5 -right-0.5 h-3.5 w-3.5 rounded-full bg-blue-500 text-[9px] text-white flex items-center justify-center font-bold">
-                        {tareasPendientes > 9 ? "9+" : tareasPendientes}
-                      </span>
-                    )}
-                  </Link>
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="bottom">
-                <p className="text-xs">{tareasPendientes} tarea{tareasPendientes !== 1 ? "s" : ""} pendiente{tareasPendientes !== 1 ? "s" : ""}</p>
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
-
-          <TooltipProvider delayDuration={300}>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button variant="ghost" size="icon" className="h-8 w-8 relative" asChild>
-                  <Link href="/dashboard/soporte">
-                    <TicketCheck className="h-4 w-4 text-muted-foreground" />
-                    {ticketsAbiertos > 0 && (
-                      <span className="absolute -top-0.5 -right-0.5 h-3.5 w-3.5 rounded-full bg-orange-500 text-[9px] text-white flex items-center justify-center font-bold">
-                        {ticketsAbiertos > 9 ? "9+" : ticketsAbiertos}
-                      </span>
-                    )}
-                  </Link>
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="bottom">
-                <p className="text-xs">{ticketsAbiertos} ticket{ticketsAbiertos !== 1 ? "s" : ""} abierto{ticketsAbiertos !== 1 ? "s" : ""}</p>
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
-
-          <TooltipProvider delayDuration={300}>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-8 w-8 relative group"
-                  onClick={() => toggleChatWidget()}
-                >
-                  <Sparkles className="h-4 w-4 text-purple-500" />
-                  <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-purple-500 animate-pulse" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="bottom">
-                <p className="text-xs">Asistente IA (Ctrl+Shift+I)</p>
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
-
-          <LocaleFlagToggle />
-          <ThemeCustomizer />
-          <ContextualHelp />
-          <FontZoomToggle />
-          <ThemeToggle />
-        </div>
-
+        {/* Menú desplegable unificado: herramientas, IA, tareas, soporte y preferencias */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button
               variant="ghost"
-              size="icon"
-              className="h-9 w-9 touch-target lg:hidden"
-              aria-label="Más herramientas"
+              size="sm"
+              className="h-8 gap-1.5 px-2 text-xs text-muted-foreground hover:text-foreground relative touch-target"
+              aria-label="Herramientas y preferencias"
             >
               <MoreHorizontal className="h-4 w-4" />
+              <span className="hidden md:inline">Herramientas</span>
+              {(tareasPendientes > 0 || ticketsAbiertos > 0) && (
+                <span className="h-1.5 w-1.5 rounded-full bg-primary" />
+              )}
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-64">
-            <DropdownMenuLabel>Más herramientas</DropdownMenuLabel>
+            <DropdownMenuLabel className="text-xs text-muted-foreground font-normal">
+              Accesos y herramientas
+            </DropdownMenuLabel>
+            <DropdownMenuSeparator />
             {tieneModuloPosOCaja && (
-              <DropdownMenuItem asChild>
+              <DropdownMenuItem asChild className="sm:hidden">
                 <Link href="/dashboard/caja" className="gap-2">
                   <Wallet className="h-4 w-4" />
                   Caja {cajaBadge}
@@ -326,36 +235,53 @@ export function Topbar({ onSearchClick, onMenuClick, modoLite, productosSku }: T
             )}
             {tieneModuloAfip && afipLabel && afipLabel !== "AFIP OK" && (
               <DropdownMenuItem asChild>
-                <Link href="/dashboard/configuracion?seccion=afip" className="gap-2">
-                  <Badge variant="outline" className="text-[10px]">{afipLabel}</Badge>
-                  Estado AFIP
+                <Link href="/dashboard/configuracion?seccion=afip" className="gap-2 justify-between">
+                  <span>Estado AFIP</span>
+                  <Badge variant="outline" className="text-[10px] bg-amber-500/10 text-amber-800 border-amber-200">
+                    {afipLabel}
+                  </Badge>
                 </Link>
               </DropdownMenuItem>
             )}
-            <DropdownMenuItem asChild>
-              <Link href="/dashboard/mis-tareas" className="gap-2">
-                <CheckSquare className="h-4 w-4" />
-                Mis tareas {tareasPendientes > 0 ? "(" + tareasPendientes + ")" : ""}
-              </Link>
-            </DropdownMenuItem>
-            <DropdownMenuItem asChild>
-              <Link href="/dashboard/soporte" className="gap-2">
-                <TicketCheck className="h-4 w-4" />
-                Soporte {ticketsAbiertos > 0 ? "(" + ticketsAbiertos + ")" : ""}
-              </Link>
-            </DropdownMenuItem>
             <DropdownMenuItem
               className="gap-2 cursor-pointer"
               onSelect={() => toggleChatWidget()}
             >
-              <Sparkles className="h-4 w-4 text-purple-500" />
-              Asistente IA
+              <Sparkles className="h-4 w-4 text-primary" />
+              <span>Asistente IA</span>
+              <kbd className="ml-auto text-[10px] font-mono text-muted-foreground">Ctrl+Shift+I</kbd>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link href="/dashboard/mis-tareas" className="gap-2 justify-between">
+                <span className="inline-flex items-center gap-2">
+                  <CheckSquare className="h-4 w-4 text-muted-foreground" />
+                  Mis tareas
+                </span>
+                {tareasPendientes > 0 && (
+                  <Badge variant="secondary" className="h-5 text-[10px] px-1.5">
+                    {tareasPendientes > 9 ? "9+" : tareasPendientes}
+                  </Badge>
+                )}
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link href="/dashboard/soporte" className="gap-2 justify-between">
+                <span className="inline-flex items-center gap-2">
+                  <TicketCheck className="h-4 w-4 text-muted-foreground" />
+                  Soporte
+                </span>
+                {ticketsAbiertos > 0 && (
+                  <Badge variant="secondary" className="h-5 text-[10px] px-1.5">
+                    {ticketsAbiertos > 9 ? "9+" : ticketsAbiertos}
+                  </Badge>
+                )}
+              </Link>
             </DropdownMenuItem>
             {isClaverAnalyst && (
               <DropdownMenuItem asChild>
-                <Link href="/claver-cloud" className="gap-2 text-violet-600">
+                <Link href="/claver-cloud" className="gap-2 text-primary">
                   <Cloud className="h-4 w-4" />
-                  Claver Cloud
+                  Torre Claver Cloud
                 </Link>
               </DropdownMenuItem>
             )}
@@ -364,13 +290,15 @@ export function Topbar({ onSearchClick, onMenuClick, modoLite, productosSku }: T
                 className="gap-2 cursor-pointer"
                 onSelect={() => window.dispatchEvent(new Event(PREVIEW_OPEN_EVENT))}
               >
-                <Drama className="h-4 w-4 text-violet-600" />
+                <Drama className="h-4 w-4 text-muted-foreground" />
                 Probar como actor / rubro
               </DropdownMenuItem>
             )}
 
             <DropdownMenuSeparator />
-            <DropdownMenuLabel>Preferencias</DropdownMenuLabel>
+            <DropdownMenuLabel className="text-xs text-muted-foreground font-normal">
+              Preferencias visuales
+            </DropdownMenuLabel>
             <div
               className="flex items-center justify-between gap-3 px-2 py-1"
               onPointerDown={(event) => event.stopPropagation()}

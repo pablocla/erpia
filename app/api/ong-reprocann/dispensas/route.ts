@@ -1,7 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { z } from "zod"
 import { getAuthContext } from "@/lib/auth/empresa-guard"
-import { ClubCanabicoError, clubCanabicoService } from "@/lib/club-canabico/club-canabico-service"
+import { OngReprocannError, ongReprocannService } from "@/lib/ong-reprocann/ong-reprocann-service"
 
 const dispensaSchema = z.object({
   clienteId: z.number().int().positive(),
@@ -24,13 +24,13 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const result = await clubCanabicoService.registrarDispensa(ctx.auth.empresaId, parsed.data)
+    const result = await ongReprocannService.registrarDispensa(ctx.auth.empresaId, parsed.data)
     return NextResponse.json({ success: true, ...result }, { status: 201 })
   } catch (error) {
-    if (error instanceof ClubCanabicoError) {
+    if (error instanceof OngReprocannError) {
       return NextResponse.json({ error: error.message, codigo: error.codigo }, { status: error.status })
     }
-    console.error("[POST /api/club-canabico/dispensas]", error)
+    console.error("[POST /api/ong-reprocann/dispensas]", error)
     return NextResponse.json({ error: "No se pudo registrar la dispensa" }, { status: 500 })
   }
 }

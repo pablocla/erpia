@@ -1233,14 +1233,14 @@ export async function seedIndustryDemoData(
     })
   }
 
-  if (template.id === "agro_cannabis" || template.id === "club_canabico" || rubro === "agro_cannabis") {
+  if (template.id === "agro_cannabis" || template.id === "ong_reprocann" || rubro === "agro_cannabis") {
     await safe("cannabis", async () => {
       result.cannabis = await seedCannabisDemo(empresaId)
     })
   }
 
-  if (template.id === "club_canabico") {
-    await safe("club_canabico", async () => {
+  if (template.id === "ong_reprocann") {
+    await safe("ong_reprocann", async () => {
       const clientes = await prisma.cliente.findMany({
         where: { empresaId },
         take: 3,
@@ -1265,7 +1265,7 @@ export async function seedIndustryDemoData(
         await prisma.nicheMovimiento.create({
           data: {
             empresaId,
-            appSku: "niche.club_canabico",
+            appSku: "niche.ong_reprocann",
             categoria: "socio_legal",
             clienteId: c.id,
             titulo: `Legajo REPROCANN — ${c.nombre}`,
@@ -1291,7 +1291,7 @@ export async function seedIndustryDemoData(
         await prisma.nicheMovimiento.create({
           data: {
             empresaId,
-            appSku: "niche.club_canabico",
+            appSku: "niche.ong_reprocann",
             categoria: "dispensa",
             clienteId: clientes[0].id,
             titulo: "Charlotte CBD · 10g",

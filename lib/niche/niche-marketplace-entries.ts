@@ -27,7 +27,7 @@ const APP_NICHO_SEC: Record<string, AutopoolEntry["nicho"]> = {
   peluqueria: "atiende",
   salon: "atiende",
   veterinaria: "ordena",
-  club_canabico: "ordena",
+  ong_reprocann: "ordena",
 }
 
 const APP_TAGS: Record<string, string[]> = {
@@ -52,7 +52,7 @@ const APP_TAGS: Record<string, string[]> = {
   salon: ["salon", "eventos", "fiestas", "quince"],
   veterinaria: ["veterinaria", "mascotas", "vacunas"],
   pena: ["peña", "folklore", "cultural", "musica"],
-  club_canabico: ["cannabis", "club", "reprocann", "ong", "socios", "cultivo", "insumos"],
+  ong_reprocann: ["ong", "reprocann", "asociacion civil", "socios", "cultivo", "insumos"],
 }
 
 export const NICHE_MARKETPLACE_CATALOG: MarketplaceSku[] = NICHE_APPS.map((app) => ({

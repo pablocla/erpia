@@ -342,21 +342,21 @@ export const NICHE_APPS: NicheAppDefinition[] = [
     plantillaWhatsApp: "Hola {{nombre}}, cuota peña {{periodo}}: {{monto}} pendiente.",
   },
   {
-    appId: "club_canabico",
-    sku: "niche.club_canabico",
-    nombre: "Claver Club Cannábico",
+    appId: "ong_reprocann",
+    sku: "niche.ong_reprocann",
+    nombre: "Claver ONG REPROCANN",
     emoji: "🌿",
     lema: "Socios, REPROCANN, cultivo, insumos, compras y aportes en un solo panel.",
     dolorResuelve: "Legajos REPROCANN en carpetas, cupos en Excel, insumos sueltos y avisos manuales uno por uno",
     wowMoment: "Semáforo REPROCANN + cupo por socio + WhatsApp en un clic",
     engine: "cuotas",
-    goldenPath: "/dashboard/club-canabico",
-    redirectPath: "/dashboard/club-canabico",
+    goldenPath: "/dashboard/ong-reprocann",
+    redirectPath: "/dashboard/ong-reprocann",
     precioArs: 34900,
     categorias: ["socio_legal", "dispensa", "cuota", "insumo"],
-    accionPrincipal: "Gestionar club",
+    accionPrincipal: "Gestionar ONG",
     plantillaWhatsApp:
-      "Hola {{nombre}}, te escribimos del Club Cannábico por tu legajo/cuota {{periodo}}: {{concepto}}.",
+      "Hola {{nombre}}, te escribimos de la ONG REPROCANN por tu legajo/cuota {{periodo}}: {{concepto}}.",
   },
 ]
 

@@ -14,11 +14,11 @@ vi.mock("@/lib/prisma", () => ({ prisma: mockPrisma }))
 
 import {
   buildSocioQuickMessages,
-  clubCanabicoService,
+  ongReprocannService,
   evaluarEstadoLegalSocio,
-} from "@/lib/club-canabico/club-canabico-service"
+} from "@/lib/ong-reprocann/ong-reprocann-service"
 
-describe("ClubCanabicoService", () => {
+describe("OngReprocannService", () => {
   beforeEach(() => {
     vi.clearAllMocks()
   })
@@ -87,7 +87,7 @@ describe("ClubCanabicoService", () => {
     mockPrisma.cliente.findFirst.mockResolvedValue(null)
 
     await expect(
-      clubCanabicoService.upsertLegajoSocio(1, {
+      ongReprocannService.upsertLegajoSocio(1, {
         clienteId: 999,
         reprocannCodigo: "REP-999",
       }),
@@ -110,7 +110,7 @@ describe("ClubCanabicoService", () => {
     mockPrisma.nicheMovimiento.findMany.mockResolvedValue([])
 
     await expect(
-      clubCanabicoService.registrarDispensa(1, {
+      ongReprocannService.registrarDispensa(1, {
         clienteId: 5,
         gramos: 10,
         cepa: "CBD Charlotte",
@@ -132,7 +132,7 @@ describe("ClubCanabicoService", () => {
     mockPrisma.nicheMovimiento.findMany.mockResolvedValue([{ metadata: { gramos: 35 } }])
 
     await expect(
-      clubCanabicoService.registrarDispensa(1, {
+      ongReprocannService.registrarDispensa(1, {
         clienteId: 5,
         gramos: 10,
         cepa: "CBD Charlotte",
@@ -140,7 +140,7 @@ describe("ClubCanabicoService", () => {
     ).rejects.toThrow("Supera el cupo mensual")
 
     mockPrisma.nicheMovimiento.create.mockResolvedValue({ id: 77 })
-    const ok = await clubCanabicoService.registrarDispensa(1, {
+    const ok = await ongReprocannService.registrarDispensa(1, {
       clienteId: 5,
       gramos: 5,
       cepa: "CBD Charlotte",

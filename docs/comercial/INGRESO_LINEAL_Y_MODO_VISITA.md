@@ -206,7 +206,7 @@ Que el panel "Guion" muestre esto. Salido de `GO_LIVE_PRD.md` §3.1, para que lo
 | Gimnasio / Club | Alta de socio con plan | Ver morosos en semáforo | Cobrar la cuota en caja | "Molinete", "débito automático" |
 | Bar (piloto) | Abrir mesa y cargar comanda | Ver el pedido en cocina | Cobrar con QR de Mercado Pago | "Carta QR con pedido", "dividir cuenta" |
 | Taller (piloto) | Crear orden con el auto | Marcar listo y mandar WhatsApp | Facturar la orden | "Software de taller completo" |
-| Club Cannábico / ONG (piloto) | Ver padrón de socios con semáforo REPROCANN y cupo mensual | Registrar dispensa con control de cupo y mandar WhatsApp rápido al socio | Mostrar pestañas de Insumos/Compras, Ventas/Aportes y Cultivo ONG todo en un panel | "Integración automática con API oficial de REPROCANN" |
+| ONG REPROCANN (piloto) | Ver padrón de socios con semáforo REPROCANN y cupo mensual | Registrar entrega con control de cupo y mandar WhatsApp rápido al socio | Mostrar pestañas de Insumos/Compras, Ventas/Aportes y Cultivo ONG todo en un panel | "Integración automática con API oficial de REPROCANN" |
 
 ### 3.5 Qué pasa si no hay señal en el local
 

@@ -14,7 +14,7 @@ const CRITICAL_INDUSTRIES = [
   "ferreteria",
   "servicios_pro",
   "gimnasio",
-  "club_canabico",
+  "ong_reprocann",
 ]
 
 export async function GET(request: NextRequest) {

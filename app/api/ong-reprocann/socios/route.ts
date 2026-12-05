@@ -1,7 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { z } from "zod"
 import { getAuthContext } from "@/lib/auth/empresa-guard"
-import { ClubCanabicoError, clubCanabicoService } from "@/lib/club-canabico/club-canabico-service"
+import { OngReprocannError, ongReprocannService } from "@/lib/ong-reprocann/ong-reprocann-service"
 
 const legajoSchema = z.object({
   clienteId: z.number().int().positive(),
@@ -28,13 +28,13 @@ async function handleUpsert(request: NextRequest) {
   }
 
   try {
-    const result = await clubCanabicoService.upsertLegajoSocio(ctx.auth.empresaId, parsed.data)
+    const result = await ongReprocannService.upsertLegajoSocio(ctx.auth.empresaId, parsed.data)
     return NextResponse.json({ success: true, ...result })
   } catch (error) {
-    if (error instanceof ClubCanabicoError) {
+    if (error instanceof OngReprocannError) {
       return NextResponse.json({ error: error.message, codigo: error.codigo }, { status: error.status })
     }
-    console.error("[club-canabico/socios]", error)
+    console.error("[ong-reprocann/socios]", error)
     return NextResponse.json({ error: "No se pudo guardar el legajo del socio" }, { status: 500 })
   }
 }

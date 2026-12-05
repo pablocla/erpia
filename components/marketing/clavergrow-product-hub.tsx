@@ -47,8 +47,8 @@ export function ClavergrowProductHub() {
             <p className="mt-6 max-w-2xl text-lg text-slate-400">{CLAVERGROW_PRODUCT.descriptor}</p>
             <div className="mt-10 flex flex-wrap gap-3">
               <Button size="lg" className="bg-emerald-600 hover:bg-emerald-500" asChild>
-                <Link href="/demo/club_canabico" data-meta-event="Lead">
-                  Probar demo Club Cannábico
+                <Link href="/demo/ong_reprocann" data-meta-event="Lead">
+                  Probar demo ONG REPROCANN
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </Link>
               </Button>

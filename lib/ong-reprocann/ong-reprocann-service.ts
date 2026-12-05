@@ -1,5 +1,5 @@
 /**
- * Club Cannábico Service — Gestión integral multi-tenant para Asociaciones Civiles / Clubes REPROCANN.
+ * ONG REPROCANN Service — Gestión integral multi-tenant para Asociaciones Civiles y ONGs REPROCANN.
  *
  * Conglomera en un solo dominio:
  * - Socios (Cliente + Membresia) + Legajo legal REPROCANN (NicheMovimiento `socio_legal`)
@@ -12,7 +12,7 @@
 import { prisma } from "@/lib/prisma"
 import { buildWaMeUrl, formatCurrencyArs } from "@/lib/comercial/whatsapp-copy"
 
-export const CLUB_CANABICO_SKU = "niche.club_canabico"
+export const ONG_REPROCANN_SKU = "niche.ong_reprocann"
 export const CAT_SOCIO_LEGAL = "socio_legal"
 export const CAT_DISPENSA = "dispensa"
 
@@ -55,7 +55,7 @@ export interface RegistrarDispensaInput {
   notas?: string | null
 }
 
-export class ClubCanabicoError extends Error {
+export class OngReprocannError extends Error {
   status: number
   codigo: string
   constructor(message: string, status: number, codigo: string) {
@@ -168,7 +168,7 @@ function periodoActual(d: Date = new Date()): string {
   return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`
 }
 
-export class ClubCanabicoService {
+export class OngReprocannService {
   async getResumenConsolidado(empresaId: number) {
     const ahora = new Date()
     const inicioMes = new Date(ahora.getFullYear(), ahora.getMonth(), 1)
@@ -209,7 +209,7 @@ export class ClubCanabicoService {
       prisma.nicheMovimiento.findMany({
         where: {
           empresaId,
-          appSku: CLUB_CANABICO_SKU,
+          appSku: ONG_REPROCANN_SKU,
           categoria: CAT_SOCIO_LEGAL,
         },
         orderBy: { updatedAt: "desc" },
@@ -217,7 +217,7 @@ export class ClubCanabicoService {
       prisma.nicheMovimiento.findMany({
         where: {
           empresaId,
-          appSku: CLUB_CANABICO_SKU,
+          appSku: ONG_REPROCANN_SKU,
           categoria: CAT_DISPENSA,
           periodo,
         },
@@ -297,7 +297,7 @@ export class ClubCanabicoService {
       }
     }
 
-    const clubNombre = perfilOng?.nombreOng ?? "Club Cannábico"
+    const clubNombre = perfilOng?.nombreOng ?? "ONG REPROCANN"
 
     const socios = clientes.map((c) => {
       const mem = membresiaByCliente.get(c.id)
@@ -445,7 +445,7 @@ export class ClubCanabicoService {
       select: { id: true, nombre: true },
     })
     if (!cliente) {
-      throw new ClubCanabicoError("Socio no encontrado en esta empresa", 404, "CLIENTE_NO_ENCONTRADO")
+      throw new OngReprocannError("Socio no encontrado en esta empresa", 404, "CLIENTE_NO_ENCONTRADO")
     }
 
     const meta: SocioLegalMeta = {
@@ -473,7 +473,7 @@ export class ClubCanabicoService {
     const existente = await prisma.nicheMovimiento.findFirst({
       where: {
         empresaId,
-        appSku: CLUB_CANABICO_SKU,
+        appSku: ONG_REPROCANN_SKU,
         categoria: CAT_SOCIO_LEGAL,
         clienteId: cliente.id,
       },
@@ -495,7 +495,7 @@ export class ClubCanabicoService {
       : await prisma.nicheMovimiento.create({
           data: {
             empresaId,
-            appSku: CLUB_CANABICO_SKU,
+            appSku: ONG_REPROCANN_SKU,
             categoria: CAT_SOCIO_LEGAL,
             clienteId: cliente.id,
             monto: 0,
@@ -513,11 +513,11 @@ export class ClubCanabicoService {
 
   async registrarDispensa(empresaId: number, input: RegistrarDispensaInput) {
     if (!Number.isFinite(input.gramos) || input.gramos <= 0) {
-      throw new ClubCanabicoError("Los gramos deben ser mayores a cero", 400, "GRAMOS_INVALIDOS")
+      throw new OngReprocannError("Los gramos deben ser mayores a cero", 400, "GRAMOS_INVALIDOS")
     }
     const cepa = input.cepa.trim()
     if (!cepa) {
-      throw new ClubCanabicoError("Indicá la cepa o producto a entregar", 400, "CEPA_REQUERIDA")
+      throw new OngReprocannError("Indicá la cepa o producto a entregar", 400, "CEPA_REQUERIDA")
     }
 
     const cliente = await prisma.cliente.findFirst({
@@ -525,7 +525,7 @@ export class ClubCanabicoService {
       select: { id: true, nombre: true },
     })
     if (!cliente) {
-      throw new ClubCanabicoError("Socio no encontrado en esta empresa", 404, "CLIENTE_NO_ENCONTRADO")
+      throw new OngReprocannError("Socio no encontrado en esta empresa", 404, "CLIENTE_NO_ENCONTRADO")
     }
 
     const periodo = periodoActual()
@@ -533,7 +533,7 @@ export class ClubCanabicoService {
       prisma.nicheMovimiento.findFirst({
         where: {
           empresaId,
-          appSku: CLUB_CANABICO_SKU,
+          appSku: ONG_REPROCANN_SKU,
           categoria: CAT_SOCIO_LEGAL,
           clienteId: cliente.id,
         },
@@ -541,7 +541,7 @@ export class ClubCanabicoService {
       prisma.nicheMovimiento.findMany({
         where: {
           empresaId,
-          appSku: CLUB_CANABICO_SKU,
+          appSku: ONG_REPROCANN_SKU,
           categoria: CAT_DISPENSA,
           clienteId: cliente.id,
           periodo,
@@ -553,7 +553,7 @@ export class ClubCanabicoService {
     const metaLegal = (legajo?.metadata ?? {}) as SocioLegalMeta
     const evalLegal = evaluarEstadoLegalSocio(metaLegal)
     if (evalLegal.reprocannEstado === "vencido") {
-      throw new ClubCanabicoError(
+      throw new OngReprocannError(
         "El REPROCANN del socio está vencido. Actualizá el legajo antes de registrar la dispensa.",
         409,
         "REPROCANN_VENCIDO",
@@ -571,7 +571,7 @@ export class ClubCanabicoService {
 
     if (consumido + input.gramos > cupoMensualGr + 0.001) {
       const restante = Math.max(0, Number((cupoMensualGr - consumido).toFixed(2)))
-      throw new ClubCanabicoError(
+      throw new OngReprocannError(
         `Supera el cupo mensual del socio (${cupoMensualGr}g). Disponible este mes: ${restante}g.`,
         409,
         "CUPO_EXCEDIDO",
@@ -584,7 +584,7 @@ export class ClubCanabicoService {
     const created = await prisma.nicheMovimiento.create({
       data: {
         empresaId,
-        appSku: CLUB_CANABICO_SKU,
+        appSku: ONG_REPROCANN_SKU,
         categoria: CAT_DISPENSA,
         clienteId: cliente.id,
         titulo: `${cepa} · ${input.gramos}g`,
@@ -613,4 +613,4 @@ export class ClubCanabicoService {
   }
 }
 
-export const clubCanabicoService = new ClubCanabicoService()
+export const ongReprocannService = new OngReprocannService()

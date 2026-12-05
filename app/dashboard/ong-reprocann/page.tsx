@@ -196,9 +196,9 @@ function reprocannBadge(estado: SocioClub["reprocannEstado"]) {
   }
 }
 
-export default function ClubCanabicoPage() {
+export default function OngReprocannPage() {
   const { toast } = useToast()
-  const { data, isLoading, error, mutate } = useAuthFetch<ResumenClub>("/api/club-canabico/resumen")
+  const { data, isLoading, error, mutate } = useAuthFetch<ResumenClub>("/api/ong-reprocann/resumen")
 
   const [busqueda, setBusqueda] = useState("")
   const [filtroLegal, setFiltroLegal] = useState<"todos" | "alerta" | "vigente" | "sin_reprocann">("todos")
@@ -282,7 +282,7 @@ export default function ClubCanabicoPage() {
     if (!socioEditando) return
     setSavingLegal(true)
     try {
-      const res = await authFetch("/api/club-canabico/socios", {
+      const res = await authFetch("/api/ong-reprocann/socios", {
         method: "PUT",
         body: JSON.stringify({
           clienteId: socioEditando.clienteId,
@@ -331,7 +331,7 @@ export default function ClubCanabicoPage() {
     if (!socioDispensa) return
     setSavingDispensa(true)
     try {
-      const res = await authFetch("/api/club-canabico/dispensas", {
+      const res = await authFetch("/api/ong-reprocann/dispensas", {
         method: "POST",
         body: JSON.stringify({
           clienteId: socioDispensa.clienteId,
@@ -422,7 +422,7 @@ export default function ClubCanabicoPage() {
       <PageShell>
         <EmptyState
           icon={AlertTriangle}
-          title="No se pudo cargar el panel del Club Cannábico"
+          title="No se pudo cargar el panel de ONG REPROCANN"
           description="Revisá tu conexión o sesión e intentá nuevamente."
           action={<Button onClick={() => void mutate()}>Reintentar</Button>}
         />
@@ -434,7 +434,7 @@ export default function ClubCanabicoPage() {
     <PageShell>
       <PageHeader
         variant="surface"
-        title={data.perfilOng?.nombreOng || "Club Cannábico · Gestión Integral"}
+        title={data.perfilOng?.nombreOng || "ONG REPROCANN · Gestión Integral"}
         description="Socios, legajo legal REPROCANN, cupos, dispensas, cultivo, insumos, compras y aportes en un solo lugar."
         actions={
           <div className="flex flex-wrap items-center gap-2">

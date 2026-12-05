@@ -63,7 +63,7 @@ Resumen consolidado de [`MEJORAS_POR_BOT.md`](../../MEJORAS_POR_BOT.md) actualiz
 
 #### A. 23 Niche Apps sobre 5 Motores Genéricos (`lib/niche/niche-apps-catalog.ts`)
 - **Motor `movimientos` (10 apps):** `taller` (Claver Taller), `fumigacion` (Claver Fumigación — piloto con mapa OSM), `obras` (Claver Obras), `acopio` (Claver Acopio), `remis` (Claver Remis), `plancha` (Claver Plancha / tintorería), `feria` (Claver Feria), `garantia` (Claver Garantía / inmobiliaria), `delivery` (Claver Delivery), `salon` (Claver Salón de eventos).
-- **Motor `cuotas` (7 apps):** `gimnasio`, `club`, `club_canabico` (**Claver Club Cannábico / ONG REPROCANN** — panel conglomerado `/dashboard/club-canabico` con socios, legajo legal REPROCANN, cupos en gramos, dispensas, cultivo, insumos, compras, ventas y WhatsApp rápido por socio), `mutuo` (cooperativas), `escuela` (cuotas escolares), `colonia` (colonia de verano), `pena` (peñas/cultura).
+- **Motor `cuotas` (7 apps):** `gimnasio`, `club`, `ong_reprocann` (**Claver ONG REPROCANN** — panel conglomerado `/dashboard/ong-reprocann` con socios, legajo legal REPROCANN, cupos en gramos, entregas, cultivo, insumos, compras, ventas y WhatsApp rápido por socio), `mutuo` (cooperativas), `escuela` (cuotas escolares), `colonia` (colonia de verano), `pena` (peñas/cultura).
 - **Motor `agenda` (4 apps):** `consultorio`, `cancha` (reservas + seña), `peluqueria`, `veterinaria`.
 - **Motor `consorcio` (1 app):** `consorcios` (liquidación de expensas).
 - **Motor `libreta` (1 app):** `prestamista` (cuotas y cobranza).

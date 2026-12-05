@@ -1,6 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
-import { verificarToken } from "@/lib/auth/middleware"
+import { getAuthContext } from "@/lib/auth/empresa-guard"
 import {
   parsePkcs12,
   normalizePemToStorage,
@@ -16,27 +16,25 @@ import {
  */
 export async function POST(request: NextRequest) {
   try {
-    const usuario = await verificarToken(request)
-    if (!usuario) return NextResponse.json({ error: "No autorizado" }, { status: 401 })
+    const auth = await getAuthContext(request)
+    if (!auth.ok) return auth.response
 
     const formData = await request.formData()
-    const cuit = (formData.get("cuit") as string | null)?.replace(/\D/g, "")
-    if (!cuit) {
-      return NextResponse.json({ error: "CUIT requerido" }, { status: 400 })
-    }
+    const cuitRaw = (formData.get("cuit") as string | null)?.replace(/\D/g, "") || ""
 
-    const empresa = await prisma.empresa.findUnique({ where: { cuit } })
+    const empresa = await prisma.empresa.findUnique({
+      where: { id: auth.auth.empresaId },
+    })
     if (!empresa) {
       return NextResponse.json(
-        { error: "Empresa no encontrada. Créela primero." },
+        { error: "Empresa no encontrada." },
         { status: 404 },
       )
     }
 
-    // Multi-tenant: solo la empresa del usuario (salvo superadmin implícito)
-    const userEmpresaId = (usuario as { empresaId?: number }).empresaId
-    if (userEmpresaId && empresa.id !== userEmpresaId) {
-      return NextResponse.json({ error: "CUIT no pertenece a tu empresa" }, { status: 403 })
+    const cuitFinal = cuitRaw || empresa.cuit?.replace(/\D/g, "") || ""
+    if (!cuitFinal) {
+      return NextResponse.json({ error: "CUIT requerido" }, { status: 400 })
     }
 
     let crtBase64: string
@@ -62,8 +60,13 @@ export async function POST(request: NextRequest) {
         )
       }
     } else {
-      const certificadoCRT = formData.get("certificadoCRT") as string | null
-      const certificadoKEY = formData.get("certificadoKEY") as string | null
+      const rawCrt = formData.get("certificadoCRT")
+      const rawKey = formData.get("certificadoKEY")
+      const certificadoCRT =
+        rawCrt instanceof File ? await rawCrt.text() : (rawCrt as string | null)
+      const certificadoKEY =
+        rawKey instanceof File ? await rawKey.text() : (rawKey as string | null)
+
       if (!certificadoCRT || !certificadoKEY) {
         return NextResponse.json(
           {
@@ -93,12 +96,28 @@ export async function POST(request: NextRequest) {
 
     const keyStored = encryptPrivateKeyIfConfigured(keyBase64)
 
+    // Actualizar también el CUIT de la empresa si el usuario lo cargó en el formulario y no choca con otro tenant
+    const updateData: {
+      certificadoCRT: string
+      certificadoKEY: string
+      cuit?: string
+    } = {
+      certificadoCRT: crtBase64,
+      certificadoKEY: keyStored,
+    }
+    if (cuitRaw && cuitRaw !== empresa.cuit?.replace(/\D/g, "")) {
+      const conflicto = await prisma.empresa.findFirst({
+        where: { cuit: cuitRaw, id: { not: empresa.id } },
+        select: { id: true },
+      })
+      if (!conflicto) {
+        updateData.cuit = cuitRaw
+      }
+    }
+
     await prisma.empresa.update({
-      where: { cuit },
-      data: {
-        certificadoCRT: crtBase64,
-        certificadoKEY: keyStored,
-      },
+      where: { id: empresa.id },
+      data: updateData,
     })
 
     return NextResponse.json({
@@ -116,6 +135,14 @@ export async function POST(request: NextRequest) {
     })
   } catch (error) {
     console.error("Error al subir certificados:", error)
-    return NextResponse.json({ error: "Error al guardar certificados" }, { status: 500 })
+    return NextResponse.json(
+      {
+        error:
+          error instanceof Error
+            ? error.message
+            : "Error al guardar certificados",
+      },
+      { status: 500 },
+    )
   }
 }

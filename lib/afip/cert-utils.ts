@@ -123,14 +123,27 @@ export function normalizePemToStorage(pemOrBase64: string): string {
  * Formato: enc:v1:<iv_b64>:<cipher_b64> (AES-256-GCM via WebCrypto no disponible en todos
  * los entornos Node sin crypto nativo — usamos createCipheriv).
  */
+function resolveAfipCertSecret(): string | null {
+  const candidates = [
+    process.env.AFIP_CERT_SECRET,
+    process.env.ENCRYPTION_SECRET,
+    process.env.JWT_SECRET,
+  ]
+  for (const c of candidates) {
+    const trimmed = c?.trim()
+    if (trimmed && trimmed.length >= 16) return trimmed
+  }
+  return null
+}
+
 export function encryptPrivateKeyIfConfigured(keyBase64: string): string {
-  const secret = process.env.AFIP_CERT_SECRET
-  if (process.env.NODE_ENV === "production" && (!secret || secret.length < 16)) {
+  const secret = resolveAfipCertSecret()
+  if (process.env.NODE_ENV === "production" && !secret) {
     throw new Error(
-      "AFIP_CERT_SECRET no está configurado o tiene menos de 16 caracteres en producción. Se requiere obligatoriamente para cifrar claves privadas fiscales.",
+      "AFIP_CERT_SECRET (o JWT_SECRET) no está configurado o tiene menos de 16 caracteres en producción.",
     )
   }
-  if (!secret || secret.length < 16) {
+  if (!secret) {
     console.warn(
       "[AFIP Security Warning] AFIP_CERT_SECRET no configurado. La clave se almacenará sin cifrar (solo permitido en desarrollo).",
     )
@@ -153,7 +166,7 @@ export function encryptPrivateKeyIfConfigured(keyBase64: string): string {
 
 export function decryptPrivateKeyIfNeeded(stored: string): string {
   if (!stored.startsWith("enc:v1:")) return stored
-  const secret = process.env.AFIP_CERT_SECRET
+  const secret = resolveAfipCertSecret()
   if (!secret) {
     throw new Error(
       "Clave AFIP cifrada pero AFIP_CERT_SECRET no está configurado",

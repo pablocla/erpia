@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { ScrollArea } from "@/components/ui/scroll-area"
+import { parseApiList } from "@/lib/api/parse-list-response"
 import { useToast } from "@/hooks/use-toast"
 import {
   ArrowLeft,
@@ -84,7 +85,16 @@ export default function PosConfigPage() {
       const resProd = await fetch("/api/productos?soloActivos=true", { headers: authHeaders() })
       if (!resProd.ok) throw new Error("Error al cargar productos")
       const productsData = await resProd.json()
-      setProductos(Array.isArray(productsData) ? productsData : [])
+      const rawProducts = parseApiList<any>(productsData)
+      setProductos(
+        rawProducts.map((p) => ({
+          id: Number(p.id),
+          nombre: String(p.nombre ?? ""),
+          codigo: String(p.codigo ?? ""),
+          precioVenta: Number(p.precioVenta ?? 0),
+          stock: Number(p.stock ?? 0),
+        })),
+      )
 
       // 2. Load configured PLUs
       const resPlu = await fetch("/api/pos/plu", { headers: authHeaders() })
@@ -102,7 +112,7 @@ export default function PosConfigPage() {
               etiqueta: item.etiqueta || null,
               orden: item.orden,
               codigo: item.codigo || "",
-              precioVenta: item.precioVenta || 0,
+              precioVenta: Number(item.precioVenta ?? 0),
             }
           }
         })
@@ -297,7 +307,7 @@ export default function PosConfigPage() {
                     >
                       <div className="flex justify-between w-full">
                         <span className="font-bold truncate max-w-[180px]">{p.nombre}</span>
-                        <span className="font-semibold text-muted-foreground">${p.precioVenta.toFixed(2)}</span>
+                        <span className="font-semibold text-muted-foreground">${Number(p.precioVenta ?? 0).toFixed(2)}</span>
                       </div>
                       <span className="text-[10px] text-muted-foreground mt-0.5">SKU: {p.codigo}</span>
                     </button>
@@ -363,7 +373,7 @@ export default function PosConfigPage() {
                           {slot.etiqueta ?? slot.nombre}
                         </p>
                         <p className="text-[10px] text-right font-bold w-full">
-                          ${slot.precioVenta.toFixed(0)}
+                          ${Number(slot.precioVenta ?? 0).toFixed(0)}
                         </p>
                       </>
                     ) : (

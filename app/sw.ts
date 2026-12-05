@@ -20,8 +20,8 @@ const serwist = new Serwist({
   runtimeCaching: [
     ...defaultCache,
     {
-      // Estrategia StaleWhileRevalidate para páginas principales del POS
-      matcher: ({ url }: any) => url.pathname.startsWith("/dashboard/pos"),
+      // Estrategia StaleWhileRevalidate solo para la terminal POS exacta (/dashboard/pos)
+      matcher: ({ url }: any) => url.pathname === "/dashboard/pos",
       handler: new StaleWhileRevalidate({
         cacheName: "pos-pages-cache",
         expiration: {
@@ -42,7 +42,7 @@ function shouldBypassSw(request: Request, url: URL): boolean {
   if (request.headers.get("RSC") === "1" || url.searchParams.has("_rsc")) return true
   if (url.pathname === "/" || url.pathname === "") return true
   if (url.pathname.startsWith("/claver-cloud")) return true
-  if (url.pathname.startsWith("/dashboard") && !url.pathname.startsWith("/dashboard/pos")) {
+  if (url.pathname.startsWith("/dashboard") && url.pathname !== "/dashboard/pos") {
     return true
   }
   return false

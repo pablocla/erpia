@@ -15,9 +15,23 @@ import { LandingFChrome, LandingWrap } from "@/components/marketing/landing-f-ch
 function DemoSensorPageContent() {
   const searchParams = useSearchParams()
   const activarParam = searchParams.get("activar")
+  const refParam = searchParams.get("ref")
   const { loginConToken } = useAuth()
   const [loadingId, setLoadingId] = useState<string | null>(null)
   const [error, setError] = useState("")
+
+  const registerCtaHref = (() => {
+    const base = activarRegisterHref(activarParam)
+    const [pathPart, qsPart] = base.split("?")
+    const params = new URLSearchParams(qsPart ?? "")
+    if (refParam?.trim()) params.set("ref", refParam.trim())
+    for (const k of ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"]) {
+      const v = searchParams.get(k)
+      if (v?.trim()) params.set(k, v.trim())
+    }
+    const qs = params.toString()
+    return qs ? `${pathPart}?${qs}` : pathPart
+  })()
 
   async function handleSelect(industryId: string) {
     setError("")
@@ -55,7 +69,7 @@ function DemoSensorPageContent() {
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--landing-accent)]/25 bg-[var(--landing-badge-free)]/60 px-4 py-3 text-sm">
             <span>¿Te gustó la demo? Guardá tu cuenta con el mismo producto. Sin tarjeta.</span>
             <Button size="sm" className="bg-[var(--landing-cta)] text-[var(--landing-cta-fg)] hover:bg-[var(--landing-cta-hover)]" asChild>
-              <Link href={activarRegisterHref(activarParam)}>Crear mi cuenta</Link>
+              <Link href={registerCtaHref} data-meta-event="Lead">Crear mi cuenta</Link>
             </Button>
           </div>
         )}

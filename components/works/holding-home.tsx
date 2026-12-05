@@ -1,78 +1,90 @@
 import Link from "next/link"
-import { ArrowRight, Blocks, Building2, Cpu, Sun, Zap } from "lucide-react"
+import { ArrowRight, Blocks, Building2, Cpu, Sun } from "lucide-react"
 import { BrandLogo } from "@/components/marketing/brand-logo"
 import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
 
 const DOORS = [
   {
     href: "/software",
     title: "Software (Soft)",
-    blurb: "POS, Fiado, Oficios, Gym y trial Tier A. El camino SaaS existente.",
+    tag: "PyMEs y comercios",
+    blurb: "Caja, stock, fiado, presupuestos, socios y facturación AFIP. Arrancás sin tarjeta.",
     icon: Cpu,
-    accent: "from-violet-500/20 to-fuchsia-500/5 border-violet-500/30",
-    cta: "Entrar a Soft",
+    cta: "Entrar a Software",
+    primary: true,
   },
   {
     href: "/energy",
     title: "Energy",
-    blurb: "Solar / EPC: lead → presupuesto → seña → partner → cobrado.",
+    tag: "Works · Solar / EPC",
+    blurb: "Cotización, ingeniería y ejecución de proyectos solares con partners verificados.",
     icon: Sun,
-    accent: "from-amber-500/20 to-orange-500/5 border-amber-500/30",
     cta: "Cotizar Energy",
-    badge: "MVP",
+    primary: false,
   },
   {
     href: "/infra",
     title: "Infra",
-    blurb: "Obra civil / DC orchestration. Form vivo al motor Works.",
+    tag: "Works · Obra civil / DC",
+    blurb: "Orquestación de infraestructura y obra civil con red de partners técnicos.",
     icon: Building2,
-    accent: "from-sky-500/20 to-cyan-500/5 border-sky-500/30",
     cta: "Consulta Infra",
+    primary: false,
   },
   {
     href: "/blockchain",
     title: "Blockchain",
-    blurb: "Audit / solidity partners. Sin custody. Form → Works lead.",
+    tag: "Works · Auditoría",
+    blurb: "Auditoría y arquitectura Solidity con partners especializados. Sin custodia.",
     icon: Blocks,
-    accent: "from-emerald-500/20 to-teal-500/5 border-emerald-500/30",
     cta: "Consulta Blockchain",
+    primary: false,
   },
 ] as const
 
-/** Holding chooser: Soft door + Works segmentos. Replaces Soft-only root carefully. */
+/** Holding home: editorial claro OKLCH, sin gradientes cliché ni mezcla de rubros. */
 export function HoldingHome() {
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-50 antialiased">
-      <header className="border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
-          <Link href="/" className="flex items-center gap-2" aria-label="Claver Holding">
-            <BrandLogo size="sm" theme="dark" variant="group-full" />
+    <div
+      data-page="landing"
+      className="min-h-screen overflow-x-hidden bg-[var(--background)] text-[var(--foreground)] antialiased"
+    >
+      <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--background)]/90 backdrop-blur">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+          <Link href="/" className="flex shrink-0 items-center gap-2" aria-label="Grupo Claver">
+            <BrandLogo size="sm" theme="light" variant="group-full" />
           </Link>
-          <div className="flex items-center gap-2">
-            <Button asChild variant="ghost" size="sm" className="text-slate-300">
-              <Link href="/tenant">Protheus</Link>
+          <div className="flex items-center gap-2 sm:gap-3">
+            <Button asChild variant="ghost" size="sm" className="text-[var(--muted-foreground)]">
+              <Link href="/claver/protheus">Protheus</Link>
             </Button>
-            <Button asChild variant="ghost" size="sm" className="text-slate-300">
-              <Link href="/login">Login</Link>
+            <Button asChild variant="ghost" size="sm" className="text-[var(--muted-foreground)]">
+              <Link href="/login">Ingresar</Link>
             </Button>
-            <Button asChild size="sm">
-              <Link href="/software">Soft trial</Link>
+            <Button
+              asChild
+              size="sm"
+              className="bg-[var(--landing-cta)] font-semibold text-[var(--landing-cta-fg)] hover:bg-[var(--landing-cta-hover)]"
+            >
+              <Link href="/software" data-meta-event="Lead">
+                Probar Software
+              </Link>
             </Button>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-14 sm:py-20">
+      <main className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
         <div className="max-w-2xl space-y-4">
-          <Badge className="bg-amber-500/15 text-amber-200 border-amber-500/30">Grupo Claver · Holding</Badge>
-          <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
-            Soft para operar.{" "}
-            <span className="text-amber-300">Works</span> para orquestar.
+          <p className="inline-flex rounded-full bg-[var(--landing-badge-free)] px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-[var(--landing-badge-free-fg)]">
+            Grupo Claver · Argentina
+          </p>
+          <h1 className="font-[var(--font-fraunces)] text-4xl font-semibold leading-[1.1] tracking-tight sm:text-5xl">
+            Software para operar. Works para orquestar.
           </h1>
-          <p className="text-slate-400 text-lg">
-            Elegí la puerta: software de gestión (Tier A) o proyectos Energy / Infra / Blockchain
-            terciarizados con partners.
+          <p className="text-base leading-relaxed text-[var(--muted-foreground)] sm:text-lg">
+            Elegí tu unidad: gestión diaria para comercios y servicios, o proyectos de Energy, Infra y
+            Blockchain ejecutados con partners.
           </p>
         </div>
 
@@ -81,32 +93,50 @@ export function HoldingHome() {
             <Link
               key={d.href}
               href={d.href}
-              className={`group relative overflow-hidden rounded-2xl border bg-gradient-to-br p-6 transition hover:scale-[1.01] ${d.accent}`}
+              className={`group flex flex-col justify-between rounded-2xl border bg-[var(--card)] p-6 shadow-sm transition-colors hover:border-[var(--foreground)]/30 ${
+                d.primary ? "border-[var(--landing-accent)]/40 ring-1 ring-[var(--landing-accent)]/15" : "border-[var(--border)]"
+              }`}
             >
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-950/50">
-                  <d.icon className="h-5 w-5 text-white" />
+              <div>
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--landing-accent)]">
+                    <d.icon className="h-5 w-5" aria-hidden />
+                  </div>
+                  <span className="text-xs font-medium text-[var(--muted-foreground)]">{d.tag}</span>
                 </div>
-                {"badge" in d && d.badge ? (
-                  <Badge variant="secondary" className="bg-amber-400 text-slate-950">
-                    {d.badge}
-                  </Badge>
-                ) : null}
+                <h2 className="mt-5 font-[var(--font-fraunces)] text-2xl font-semibold tracking-tight">
+                  {d.title}
+                </h2>
+                <p className="mt-2 text-sm leading-relaxed text-[var(--muted-foreground)]">{d.blurb}</p>
               </div>
-              <h2 className="mt-4 text-xl font-semibold">{d.title}</h2>
-              <p className="mt-2 text-sm text-slate-300/90">{d.blurb}</p>
-              <span className="mt-5 inline-flex items-center gap-1 text-sm font-medium text-white">
-                {d.cta} <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
+              <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--foreground)]">
+                {d.cta}
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
               </span>
             </Link>
           ))}
         </div>
-
-        <p className="mt-10 flex items-center gap-2 text-xs text-slate-500">
-          <Zap className="h-3.5 w-3.5" />
-          Soft path (/login, /dashboard, /claver/apps) intacto — Works no intercepta register activar= SaaS.
-        </p>
       </main>
+
+      <footer className="border-t border-[var(--border)]">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-8 text-xs text-[var(--muted-foreground)] sm:flex-row sm:px-6 lg:px-8">
+          <p>© {new Date().getFullYear()} Grupo Claver · República Argentina</p>
+          <div className="flex flex-wrap items-center gap-5">
+            <Link href="/demo" className="underline-offset-2 hover:underline">
+              Demos por rubro
+            </Link>
+            <Link href="/claver/partners" className="underline-offset-2 hover:underline">
+              Partners
+            </Link>
+            <Link href="/legal/terminos" className="underline-offset-2 hover:underline">
+              Términos
+            </Link>
+            <Link href="/legal/privacidad" className="underline-offset-2 hover:underline">
+              Privacidad
+            </Link>
+          </div>
+        </div>
+      </footer>
     </div>
   )
 }

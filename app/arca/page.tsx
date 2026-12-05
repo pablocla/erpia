@@ -1,12 +1,10 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { ArrowRight, CheckCircle2, FileText, Receipt, ShieldCheck, Sparkles, Zap } from "lucide-react"
-import { BrandLogo } from "@/components/marketing/brand-logo"
+import { Receipt, ShieldCheck, Zap } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
+import { LandingFChrome, LandingWrap } from "@/components/marketing/landing-f-chrome"
 import { PactarImplementacionArca } from "@/components/comercial/pactar-implementacion-arca"
-import { CLAVER_GROUP } from "@/lib/marketing/brand-system"
+import { LANDING_F_CTA_CLASS } from "@/lib/comercial/landing-f"
 import { getSiteUrl } from "@/lib/marketing/landing-seo"
 
 const siteUrl = getSiteUrl()
@@ -20,94 +18,86 @@ export const metadata: Metadata = {
 
 export default function ArcaLandingPage() {
   return (
-    <div data-page="landing-arca" className="min-h-screen bg-slate-950 text-slate-50 antialiased selection:bg-amber-500 selection:text-slate-950">
-      {/* Header */}
-      <header className="sticky top-0 z-50 border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <Link href="/" className="flex items-center gap-2">
-            <BrandLogo size="sm" theme="dark" variant="group-full" />
-          </Link>
-          <div className="flex items-center gap-3">
-            <Button variant="ghost" size="sm" className="text-slate-300 hover:text-white" asChild>
-              <Link href="/">Volver a Oficios</Link>
-            </Button>
-            <Button size="sm" className="bg-amber-500 font-semibold text-slate-950 hover:bg-amber-400" asChild>
-              <Link href="/login">Ingresar</Link>
-            </Button>
-          </div>
-        </div>
-      </header>
-
-      <main className="py-16 sm:py-24">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-          {/* Hero */}
-          <div className="text-center max-w-3xl mx-auto">
-            <Badge className="bg-amber-500/10 text-amber-300 border-amber-500/20 mb-4">
-              Módulo Fiscal Autónomo
-            </Badge>
-            <h1 className="font-[var(--font-fraunces)] text-4xl font-semibold sm:text-5xl text-white">
+    <LandingFChrome
+      homeHref="/software"
+      extraFooter={
+        <Link href="/software" className="underline underline-offset-2">
+          Ver soluciones Claver Software
+        </Link>
+      }
+    >
+      <main className="py-12 sm:py-20">
+        <LandingWrap className="max-w-5xl">
+          <div className="mx-auto max-w-3xl text-center">
+            <p className="mb-3 inline-flex rounded-full bg-[var(--landing-badge-free)] px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-[var(--landing-badge-free-fg)]">
+              Módulo Fiscal ARCA / AFIP · Argentina
+            </p>
+            <h1 className="font-[var(--font-fraunces)] text-3xl font-semibold leading-[1.12] tracking-tight sm:text-5xl">
               Facturación ARCA / AFIP oficial en 1 clic.
-              <span className="block text-amber-400">Sin entrar a la web del gobierno.</span>
+              <span className="block text-[var(--landing-accent)]">Sin entrar a la web del organismo.</span>
             </h1>
-            <p className="mt-5 text-base sm:text-lg text-slate-300">
-              Conexión directa por Web Services (WSFE + CAEA Offline). Emití Facturas A, B, C, Notas de Crédito y Débito
-              al instante en PDF con código QR fiscal para enviar por WhatsApp o imprimir.
+            <p className="mt-4 text-base leading-relaxed text-[var(--muted-foreground)] sm:text-lg">
+              Conexión directa por Web Services (WSFE + contingencia CAEA). Emití Facturas A, B, C, Notas de
+              Crédito y Débito en PDF con QR fiscal listas para enviar o imprimir.
             </p>
           </div>
 
-          {/* Cards de características */}
-          <div className="mt-16 grid gap-6 sm:grid-cols-3">
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-6">
-              <div className="h-10 w-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 mb-4">
-                <Zap className="h-5 w-5" />
+          <div className="mt-12 grid gap-5 sm:grid-cols-3">
+            <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6">
+              <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--landing-accent)]">
+                <Zap className="h-5 w-5" aria-hidden />
               </div>
-              <h3 className="font-bold text-white text-base">Emisión Ultrarrápida</h3>
-              <p className="text-xs text-slate-400 mt-2 leading-relaxed">
-                Obtené el CAE y el QR fiscal en menos de 1 segundo directamente desde tu celular o computadora.
+              <h2 className="text-base font-semibold">Emisión directa con CAE</h2>
+              <p className="mt-2 text-sm leading-relaxed text-[var(--muted-foreground)]">
+                Obtené el CAE y el QR fiscal directo desde tu caja o celular sin duplicar carga.
               </p>
             </div>
 
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-6">
-              <div className="h-10 w-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 mb-4">
-                <Receipt className="h-5 w-5" />
+            <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6">
+              <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--landing-accent)]">
+                <Receipt className="h-5 w-5" aria-hidden />
               </div>
-              <h3 className="font-bold text-white text-base">Facturas A, B, C y MiPyME</h3>
-              <p className="text-xs text-slate-400 mt-2 leading-relaxed">
-                Soporte total para Monotributistas, Responsables Inscriptos, Facturas de Crédito Electrónica MiPyME y Exportación.
+              <h2 className="text-base font-semibold">Facturas A, B, C y MiPyME</h2>
+              <p className="mt-2 text-sm leading-relaxed text-[var(--muted-foreground)]">
+                Soporte para Monotributistas, Responsables Inscriptos, Notas de Crédito y Exportación.
               </p>
             </div>
 
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-6">
-              <div className="h-10 w-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 mb-4">
-                <ShieldCheck className="h-5 w-5" />
+            <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6">
+              <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--landing-accent)]">
+                <ShieldCheck className="h-5 w-5" aria-hidden />
               </div>
-              <h3 className="font-bold text-white text-base">Contingencia Offline CAEA</h3>
-              <p className="text-xs text-slate-400 mt-2 leading-relaxed">
-                Si AFIP se cae o se te corta internet, el sistema sigue emitiendo comprobantes bajo régimen CAEA sin frenar tus ventas.
+              <h2 className="text-base font-semibold">Contingencia CAEA</h2>
+              <p className="mt-2 text-sm leading-relaxed text-[var(--muted-foreground)]">
+                Certificados independientes por CUIT y soporte CAEA para no frenar ventas si cae el servicio.
               </p>
             </div>
           </div>
 
-          {/* Formulario / Modal de Implementación Asistida ARCA */}
-          <div className="mt-16 rounded-3xl border border-amber-500/30 bg-slate-900/90 p-8 sm:p-12 text-center">
-            <h2 className="font-[var(--font-fraunces)] text-2xl sm:text-3xl font-bold text-white">
-              ¿Querés que configuremos tu facturación ARCA de punta a punta?
+          <div className="mt-12 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-8 text-center sm:p-10">
+            <h2 className="font-[var(--font-fraunces)] text-2xl font-semibold sm:text-3xl">
+              ¿Querés que configuremos tu certificado ARCA?
             </h2>
-            <p className="mt-3 text-sm text-slate-300 max-w-xl mx-auto">
-              Nuestro equipo de soporte te asiste en la delegación de certificados digitales en AFIP,
-              alta de puntos de venta y habilitación inmediata en tu cuenta.
+            <p className="mx-auto mt-3 max-w-xl text-sm text-[var(--muted-foreground)]">
+              Nuestro equipo te acompaña en la delegación de certificados digitales, alta de punto de venta y
+              primera factura con CAE.
             </p>
-            <div className="mt-8 flex justify-center">
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
               <PactarImplementacionArca
-                triggerLabel="Solicitar Implementación ARCA"
-                triggerClassName="bg-amber-500 text-slate-950 font-semibold hover:bg-amber-400 px-6 py-2.5 h-auto text-sm"
+                triggerLabel="Solicitar implementación ARCA"
+                triggerClassName={LANDING_F_CTA_CLASS}
                 variant="landing"
                 pagina="/arca"
               />
+              <Button variant="outline" size="lg" asChild>
+                <Link href="/login" data-meta-event="Lead">
+                  Ingresar a mi cuenta
+                </Link>
+              </Button>
             </div>
           </div>
-        </div>
+        </LandingWrap>
       </main>
-    </div>
+    </LandingFChrome>
   )
 }

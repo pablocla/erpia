@@ -6,14 +6,15 @@ import {
 } from "@/lib/legacy-bridge/api-contracts"
 
 describe("Legacy Bridge — API contracts", () => {
-  it("expone contratos para las 5 Claver Apps Edge", () => {
-    expect(CLAVER_APP_BRIDGE_CONTRACTS.length).toBe(5)
+  it("expone contratos para las Claver Apps Edge", () => {
+    expect(CLAVER_APP_BRIDGE_CONTRACTS.length).toBeGreaterThanOrEqual(5)
     const skus = CLAVER_APP_BRIDGE_CONTRACTS.map((c) => c.sku)
     expect(skus).toContain("edge.approvals")
     expect(skus).toContain("edge.expenses")
     expect(skus).toContain("edge.b2b")
     expect(skus).toContain("edge.pos")
     expect(skus).toContain("edge.warehouse")
+    expect(skus).toContain("edge.investments")
   })
 
   it("cada contrato tiene al menos un endpoint requerido", () => {

@@ -30,7 +30,7 @@ export function ClavergrowProductHub() {
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
           <MotionFadeDown>
             <Link
-              href="/claver"
+              href="/"
               className="mb-6 inline-flex items-center text-sm text-slate-400 hover:text-white"
             >
               ← Grupo {CLAVER_GROUP.name}
@@ -47,8 +47,8 @@ export function ClavergrowProductHub() {
             <p className="mt-6 max-w-2xl text-lg text-slate-400">{CLAVERGROW_PRODUCT.descriptor}</p>
             <div className="mt-10 flex flex-wrap gap-3">
               <Button size="lg" className="bg-emerald-600 hover:bg-emerald-500" asChild>
-                <Link href="/login">
-                  Probar demo
+                <Link href="/demo/club_canabico" data-meta-event="Lead">
+                  Probar demo Club Cannábico
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </Link>
               </Button>

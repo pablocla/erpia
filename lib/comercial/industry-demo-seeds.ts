@@ -1233,9 +1233,80 @@ export async function seedIndustryDemoData(
     })
   }
 
-  if (template.id === "agro_cannabis" || rubro === "agro_cannabis") {
+  if (template.id === "agro_cannabis" || template.id === "club_canabico" || rubro === "agro_cannabis") {
     await safe("cannabis", async () => {
       result.cannabis = await seedCannabisDemo(empresaId)
+    })
+  }
+
+  if (template.id === "club_canabico") {
+    await safe("club_canabico", async () => {
+      const clientes = await prisma.cliente.findMany({
+        where: { empresaId },
+        take: 3,
+        orderBy: { id: "asc" },
+        select: { id: true, nombre: true },
+      })
+      const hoy = new Date()
+      const en180d = new Date(hoy.getTime() + 180 * 86_400_000).toISOString().slice(0, 10)
+      const en12d = new Date(hoy.getTime() + 12 * 86_400_000).toISOString().slice(0, 10)
+      const hace15d = new Date(hoy.getTime() - 15 * 86_400_000).toISOString().slice(0, 10)
+      const periodo = `${hoy.getUTCFullYear()}-${String(hoy.getUTCMonth() + 1).padStart(2, "0")}`
+
+      const perfiles = [
+        { nroSocio: "SOC-001", codigo: "REP-2026-10421", venc: en180d, cupo: 40, estado: "vigente", ok: true },
+        { nroSocio: "SOC-002", codigo: "REP-2026-08914", venc: en12d, cupo: 30, estado: "por_vencer", ok: true },
+        { nroSocio: "SOC-003", codigo: "REP-2025-04410", venc: hace15d, cupo: 40, estado: "vencido", ok: false },
+      ]
+
+      for (let i = 0; i < clientes.length && i < perfiles.length; i++) {
+        const c = clientes[i]
+        const p = perfiles[i]
+        await prisma.nicheMovimiento.create({
+          data: {
+            empresaId,
+            appSku: "niche.club_canabico",
+            categoria: "socio_legal",
+            clienteId: c.id,
+            titulo: `Legajo REPROCANN — ${c.nombre}`,
+            monto: 0,
+            estado: p.estado,
+            venceEn: new Date(p.venc),
+            metadata: {
+              nroSocio: p.nroSocio,
+              reprocannCodigo: p.codigo,
+              reprocannVencimiento: p.venc,
+              cupoMensualGr: p.cupo,
+              medicoTratante: "Dra. M. Ferreyra (MP 14892)",
+              vinculacionOng: p.ok ? "vinculado" : "pendiente",
+              dniVerificado: true,
+              consentimientoFirmado: p.ok,
+              actaIngresoFirmada: true,
+            },
+          },
+        })
+      }
+
+      if (clientes[0]) {
+        await prisma.nicheMovimiento.create({
+          data: {
+            empresaId,
+            appSku: "niche.club_canabico",
+            categoria: "dispensa",
+            clienteId: clientes[0].id,
+            titulo: "Charlotte CBD · 10g",
+            monto: 38000,
+            estado: "entregado",
+            periodo,
+            metadata: {
+              gramos: 10,
+              cepa: "Charlotte CBD",
+              lote: "CIC-2026-01",
+              medioPago: "transferencia",
+            },
+          },
+        })
+      }
     })
   }
 

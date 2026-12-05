@@ -168,13 +168,14 @@ export default function PorQueClaverPage() {
         </h1>
 
         <p className="text-lg sm:text-xl text-slate-400 max-w-3xl mx-auto leading-relaxed mb-10">
-          Claver transforma tus audios de WhatsApp en <strong className="text-white">presupuestos profesionales en 3 niveles</strong>, 
-          cobra señas automáticas con <strong className="text-white">Mercado Pago</strong> y factura en <strong className="text-white">AFIP</strong> sin que pierdas el día en la computadora.
+          Con Claver armás <strong className="text-white">presupuestos profesionales en 3 niveles</strong> desde el celular en 2 minutos, 
+          cobrás señas con <strong className="text-white">Mercado Pago</strong> y facturás en <strong className="text-white">AFIP</strong> sin perder el día en la computadora.
         </p>
 
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
           <Link
-            href="/login"
+            href="/login/register"
+            data-meta-event="Lead"
             className="w-full sm:w-auto px-8 py-4 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-black font-bold text-base shadow-xl shadow-cyan-500/20 flex items-center justify-center gap-2 transition"
           >
             <span>Probar Claver Gratis por 14 Días</span>

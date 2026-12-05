@@ -341,6 +341,23 @@ export const NICHE_APPS: NicheAppDefinition[] = [
     accionPrincipal: "Registrar cuota",
     plantillaWhatsApp: "Hola {{nombre}}, cuota peña {{periodo}}: {{monto}} pendiente.",
   },
+  {
+    appId: "club_canabico",
+    sku: "niche.club_canabico",
+    nombre: "Claver Club Cannábico",
+    emoji: "🌿",
+    lema: "Socios, REPROCANN, cultivo, insumos, compras y aportes en un solo panel.",
+    dolorResuelve: "Legajos REPROCANN en carpetas, cupos en Excel, insumos sueltos y avisos manuales uno por uno",
+    wowMoment: "Semáforo REPROCANN + cupo por socio + WhatsApp en un clic",
+    engine: "cuotas",
+    goldenPath: "/dashboard/club-canabico",
+    redirectPath: "/dashboard/club-canabico",
+    precioArs: 34900,
+    categorias: ["socio_legal", "dispensa", "cuota", "insumo"],
+    accionPrincipal: "Gestionar club",
+    plantillaWhatsApp:
+      "Hola {{nombre}}, te escribimos del Club Cannábico por tu legajo/cuota {{periodo}}: {{concepto}}.",
+  },
 ]
 
 /** Apps estrella para vendedor de calle — demo y cierre rápido */

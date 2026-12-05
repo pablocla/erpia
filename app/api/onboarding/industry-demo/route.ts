@@ -23,8 +23,9 @@ export async function POST(request: NextRequest) {
     const body = await request.json().catch(() => ({}))
     const demoSecret = typeof body.demo_secret === "string" ? body.demo_secret.trim() : ""
     
-    // Bypass rate limit para automatización QA / Deep links comerciales confiables
-    const isQA = demoSecret === (process.env.QA_DEMO_SECRET || "bypass_demo_rate_limit_123")
+    // Bypass rate limit solo si QA_DEMO_SECRET está configurado en el entorno
+    const envDemoSecret = process.env.QA_DEMO_SECRET?.trim()
+    const isQA = Boolean(envDemoSecret && demoSecret && demoSecret === envDemoSecret)
     
     if (!isQA) {
       const blocked = checkRateLimit(request, "industry-demo", 15, 15 * 60 * 1000)

@@ -8,7 +8,14 @@ export const maxDuration = 60
 export const dynamic = "force-dynamic"
 
 const TARGET_PREWARMED_COUNT = 3
-const CRITICAL_INDUSTRIES = ["almacen", "kiosco", "pos", "servicios"]
+const CRITICAL_INDUSTRIES = [
+  "almacen",
+  "kiosco",
+  "ferreteria",
+  "servicios_pro",
+  "gimnasio",
+  "club_canabico",
+]
 
 export async function GET(request: NextRequest) {
   const denied = requireCronAuth(request)

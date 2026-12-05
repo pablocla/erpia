@@ -68,3 +68,13 @@ jobs:
           fi
 
           echo "Dispatcher OK"
+
+          # Pre-calentar pool de demos para Ads / tablet (no bloqueante)
+          echo "GET ${BASE}/api/cron/prewarm-demos"
+          curl -sS -m 55 -H "Authorization: Bearer ${CRON_SECRET}" "${BASE}/api/cron/prewarm-demos" || true
+          echo ""
+
+          # Purgar demos viejas > 24h (no bloqueante)
+          echo "GET ${BASE}/api/cron/purge-demos"
+          curl -sS -m 55 -H "Authorization: Bearer ${CRON_SECRET}" "${BASE}/api/cron/purge-demos" || true
+          echo ""

@@ -340,6 +340,26 @@ export const INDUSTRY_TEMPLATES: IndustryTemplate[] = [
     menuLabels: {
       "/dashboard/agro/cannabis": "Cultivo regulado",
       "/dashboard/agro/cannabis/ciclos": "Ciclos",
+      "/dashboard/club-canabico": "Club Cannábico",
+    },
+  }),
+  tpl({
+    id: "club_canabico",
+    rubro: "agro_cannabis",
+    label: "Club Cannábico / ONG",
+    emoji: "🌿",
+    group: "Salud, bienestar y estética",
+    tagline: "Socios, REPROCANN, cultivo, insumos, compras y aportes en un panel.",
+    wowMoment: "Legajo legal por socio, cupo mensual y WhatsApp rápido en 1 clic.",
+    productLine: "clavergrow",
+    goldenPath: "/dashboard/club-canabico",
+    menuLabels: {
+      "/dashboard/club-canabico": "Club Cannábico",
+      "/dashboard/agro/cannabis": "Cultivo & Ciclos",
+      "/dashboard/agro/cannabis/insumos": "Insumos cultivo",
+      "/dashboard/membresias": "Cuotas socios",
+      "/dashboard/compras": "Compras",
+      "/dashboard/ventas": "Ventas / Aportes",
     },
   }),
   tpl({

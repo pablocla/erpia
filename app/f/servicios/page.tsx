@@ -62,7 +62,7 @@ export default async function LandingFServiciosPage({
             </p>
             <div className="mt-6 space-y-3">
               <Button size="lg" className={LANDING_F_CTA_CLASS} asChild>
-                <Link href={registerHref}>Armar presupuesto ahora</Link>
+                <Link href={registerHref} data-meta-event="Lead">Armar presupuesto ahora</Link>
               </Button>
               <p className="text-xs text-[var(--muted-foreground)] sm:text-sm">
                 No calcula tableros ni CIRSOC. Cuida tu plata: presupuesto, seña y margen de la obra.
@@ -128,7 +128,7 @@ export default async function LandingFServiciosPage({
               <div>
                 <p className="font-semibold">En la obra, con una mano</p>
                 <p className="mt-1 text-sm text-[var(--muted-foreground)]">
-                  Celular. Sin bajar una app pesada. Fotos del antes/después en el trabajo, no en el chat perdido.
+                  Celular. Sin bajar una app pesada. Presupuestos, señas y saldos ordenados por cliente.
                 </p>
               </div>
             </li>
@@ -144,8 +144,8 @@ export default async function LandingFServiciosPage({
             {[
               { k: "Seña", t: "Depto 4B no pagó la seña. ¿Le mando el link?" },
               { k: "Presupuesto", t: "PH San Martín lleva 6 días sin responder." },
-              { k: "Obra", t: "En Casa López gastaste $32.000 de materiales. El margen está verde." },
-              { k: "Cuadrilla", t: "El viernes hay 2 jornales sin cerrar." },
+              { k: "Cobro", t: "Casa López aprobó la opción recomendada. Cobrás la seña y queda en caja." },
+              { k: "Agenda", t: "Tenés 2 visitas programadas para mañana con dirección y teléfono a mano." },
             ].map((c) => (
               <p
                 key={c.k}
@@ -224,15 +224,15 @@ export default async function LandingFServiciosPage({
               <AccordionItem value="kiosco">
                 <AccordionTrigger className="text-sm">¿Esto es una caja de kiosco?</AccordionTrigger>
                 <AccordionContent className="text-sm text-[var(--muted-foreground)]">
-                  No. No vas a ver fiado de almacén ni mesas de bar. Presupuestos, trabajos, seña y cuadrilla. El
-                  kiosco tiene otra puerta: claver.com.ar/f
+                  No. No vas a ver fiado de almacén ni mesas de bar. Presupuestos en 3 niveles, seña, agenda y cuenta
+                  corriente. El kiosco tiene otra puerta: claver.com.ar/f
                 </AccordionContent>
               </AccordionItem>
               <AccordionItem value="cuadrilla">
-                <AccordionTrigger className="text-sm">¿Y si tengo ayudantes?</AccordionTrigger>
+                <AccordionTrigger className="text-sm">¿Incluye control de cuadrillas o contratos de mantenimiento?</AccordionTrigger>
                 <AccordionContent className="text-sm text-[var(--muted-foreground)]">
-                  Cargás el jornal en el trabajo y ves el margen. El segundo usuario (ayudante en el celu) es extra
-                  cuando ya estás operando.
+                  Este pack inicial está enfocado en cotizar en 3 niveles, cobrar la seña por link y llevar agenda +
+                  saldos. No promete despacho de cuadrillas ni contratos de mantenimiento preventivo.
                 </AccordionContent>
               </AccordionItem>
             </Accordion>

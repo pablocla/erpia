@@ -23,27 +23,31 @@ export async function createPlanSubscriptionCheckout(params: {
   email: string
   /** Preferir crédito partner si alcanza */
   preferCredit?: boolean
+  billingCycle?: "monthly" | "annual"
 }) {
+  const billingCycle: "monthly" | "annual" = params.billingCycle === "annual" ? "annual" : "monthly"
   const oferta = await getOfertaEmpresa(params.empresaId)
   const skus = oferta.monetizar.length > 0 ? oferta.monetizar : ["core.claver"]
   let priceArs = oferta.precioPackArs ?? 0
   if (!priceArs) {
     priceArs = skus.reduce((s, sku) => s + resolvePrecioSku(sku), 0)
   }
-  priceArs = aplicarPisoPrecioSuscripcion(priceArs || 39_900)
+  const monthlyPriceArs = aplicarPisoPrecioSuscripcion(priceArs || 39_900)
+  const finalPriceArs = billingCycle === "annual" ? monthlyPriceArs * 10 : monthlyPriceArs
 
   if (params.preferCredit !== false) {
     const credit = await tryPayWithPartnerCredit({
       usuarioId: params.userId,
       empresaId: params.empresaId,
       skus,
-      priceArs,
+      priceArs: finalPriceArs,
     })
     if (credit.paid) {
       return {
         success: true,
         paidWithCredit: true,
         free: false,
+        billingCycle,
         message: credit.message,
         skus,
         monto: credit.monto,
@@ -59,21 +63,23 @@ export async function createPlanSubscriptionCheckout(params: {
 
   const sub = await createMercadoPagoSubscription({
     empresaId: params.empresaId,
-    planName: `Claver · ${oferta.nombre}`,
-    priceArs,
+    planName: `Claver · ${oferta.nombre}${billingCycle === "annual" ? " (Anual · 2 meses gratis)" : ""}`,
+    priceArs: finalPriceArs,
     payerEmail: params.email || empresa?.email || "billing@claver.com.ar",
     sku: skus.join("+"),
+    billingCycle,
   })
 
   return {
     success: true,
     paidWithCredit: false,
     free: false,
+    billingCycle,
     mock: sub.mock,
     init_point: sub.init_point ?? null,
     subscriptionId: sub.id,
     skus,
-    monto: priceArs,
+    monto: finalPriceArs,
     message: sub.mock
       ? "Checkout simulado (MP mock). Confirmá con el retorno."
       : "Redirigí al pagador de Mercado Pago",

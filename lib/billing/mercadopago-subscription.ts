@@ -1,3 +1,4 @@
+import crypto from "crypto"
 import { prisma } from "@/lib/prisma"
 import { getSiteUrl } from "@/lib/marketing/landing-seo"
 import { getOfertaEmpresa } from "@/lib/comercial/ofertas-comerciales"
@@ -17,6 +18,7 @@ export interface CreateSubscriptionParams {
   priceArs: number
   payerEmail: string
   sku?: string
+  billingCycle?: "monthly" | "annual"
 }
 
 interface MpPreapprovalResponse {
@@ -26,7 +28,8 @@ interface MpPreapprovalResponse {
 }
 
 export async function createMercadoPagoSubscription(params: CreateSubscriptionParams) {
-  const externalRef = `claver-empresa-${params.empresaId}-sku-${params.sku ?? "plan"}`
+  const isAnnual = params.billingCycle === "annual"
+  const externalRef = `claver-empresa-${params.empresaId}-sku-${params.sku ?? "plan"}${isAnnual ? "-annual" : ""}`
   const priceArs = aplicarPisoPrecioSuscripcion(params.priceArs)
   if (priceArs <= 0) {
     throw new Error("Monto de suscripción inválido (mínimo $10.000 o plan gratis por otro flujo)")
@@ -71,7 +74,7 @@ export async function createMercadoPagoSubscription(params: CreateSubscriptionPa
       external_reference: externalRef,
       payer_email: params.payerEmail,
       auto_recurring: {
-        frequency: 1,
+        frequency: isAnnual ? 12 : 1,
         frequency_type: "months",
         transaction_amount: priceArs,
         currency_id: "ARS",
@@ -304,6 +307,55 @@ export async function activarSuscripcionPagada(
     } catch (err) {
       console.warn("[billing] comisiones afiliado no aplicadas:", err)
     }
+
+    const valueArs = opts?.montoOverride ?? oferta.precioPackArs ?? 39_900
+    const eventId = `mp-sub-${empresaId}-${new Date().toISOString().slice(0, 10)}`
+    void enviarEventoPurchaseMetaCapi({ empresaId, valueArs, eventId })
+  }
+}
+
+async function enviarEventoPurchaseMetaCapi(params: {
+  empresaId: number
+  valueArs: number
+  eventId: string
+}) {
+  const pixelId = process.env.META_PIXEL_ID || process.env.NEXT_PUBLIC_META_PIXEL_ID
+  const token = process.env.META_CAPI_ACCESS_TOKEN
+  if (!pixelId || !token) return
+
+  try {
+    const empresa = await prisma.empresa.findUnique({
+      where: { id: params.empresaId },
+      select: { email: true },
+    })
+    const userData: Record<string, unknown> = {
+      external_id: [crypto.createHash("sha256").update(String(params.empresaId)).digest("hex")],
+    }
+    if (empresa?.email) {
+      userData.em = [crypto.createHash("sha256").update(empresa.email.trim().toLowerCase()).digest("hex")]
+    }
+
+    await fetch(`https://graph.facebook.com/v20.0/${pixelId}/events?access_token=${token}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        data: [
+          {
+            event_name: "Purchase",
+            event_time: Math.floor(Date.now() / 1000),
+            event_id: params.eventId,
+            action_source: "website",
+            user_data: userData,
+            custom_data: {
+              currency: "ARS",
+              value: params.valueArs,
+            },
+          },
+        ],
+      }),
+    })
+  } catch (err) {
+    console.warn("[Meta CAPI] No se pudo enviar Purchase:", err)
   }
 }
 

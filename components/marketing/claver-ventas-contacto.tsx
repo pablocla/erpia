@@ -102,7 +102,7 @@ export function ClaverVentasContacto({
             <div className="flex flex-wrap gap-3">
               <Button
                 size="lg"
-                className={dark ? "bg-white text-slate-900 hover:bg-slate-100" : "bg-blue-600 hover:bg-blue-500 text-white"}
+                className={dark ? "bg-white text-slate-900 hover:bg-slate-100" : "bg-primary hover:bg-primary/90 text-primary-foreground"}
                 asChild
               >
                 <Link href={registerHref}>
@@ -174,8 +174,8 @@ export function ClaverVentasContacto({
                       "rounded-full px-3 py-1.5 text-xs font-medium transition border",
                       tipo === t
                         ? dark
-                          ? "border-blue-400/50 bg-blue-500/20 text-blue-100"
-                          : "border-blue-300 bg-blue-50 text-blue-800"
+                          ? "border-primary/50 bg-primary/20 text-white"
+                          : "border-primary/40 bg-primary/10 text-primary"
                         : dark
                           ? "border-white/10 text-slate-400 hover:bg-white/5"
                           : "border-slate-200 text-slate-600 hover:bg-slate-50",
@@ -268,12 +268,7 @@ export function ClaverVentasContacto({
                 <Button
                   type="submit"
                   disabled={saving}
-                  className={cn(
-                    "w-full",
-                    dark
-                      ? "bg-emerald-600 text-white hover:bg-emerald-500"
-                      : "bg-blue-600 text-white hover:bg-blue-500",
-                  )}
+                  className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
                 >
                   {saving
                     ? (isUs ? "Sending..." : "Enviando…")

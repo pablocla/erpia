@@ -78,17 +78,17 @@ export function ClaverShell({ children, context = "matrix", theme = "dark-hero",
     }
   }, [navOpen])
 
-  const navDark = theme === "dark-hero" || scrolled
+  const navDark = theme === "dark-hero"
 
   const navLinkClass = cn(
-    "rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+    "rounded-lg px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors",
     navDark
       ? "text-slate-300 hover:bg-white/10 hover:text-white"
       : "text-slate-600 hover:bg-slate-100 hover:text-slate-900",
   )
 
   const ghostActionClass = cn(
-    "text-sm",
+    "text-sm whitespace-nowrap",
     navDark ? "text-slate-300 hover:bg-white/10 hover:text-white" : "text-slate-600 hover:text-slate-900",
   )
 
@@ -99,7 +99,9 @@ export function ClaverShell({ children, context = "matrix", theme = "dark-hero",
           "fixed inset-x-0 top-0 z-50 transition-all duration-300",
           navDark
             ? "border-b border-white/10 bg-slate-950/90 backdrop-blur-xl shadow-lg shadow-black/5"
-            : "bg-white/80 backdrop-blur-md border-b border-slate-200/60",
+            : scrolled
+              ? "bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm"
+              : "bg-white/80 backdrop-blur-md border-b border-slate-200/60",
         )}
       >
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6 lg:gap-6">
@@ -142,7 +144,7 @@ export function ClaverShell({ children, context = "matrix", theme = "dark-hero",
             </Button>
             <Button
               size="sm"
-              className="bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm"
+              className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm whitespace-nowrap"
               asChild
             >
               <Link href={registerHref}>
@@ -221,7 +223,7 @@ export function ClaverShell({ children, context = "matrix", theme = "dark-hero",
                   {isUs ? "Log in" : "Iniciar sesión"}
                 </Link>
               </Button>
-              <Button className="bg-emerald-600 hover:bg-emerald-500" asChild>
+              <Button className="bg-primary hover:bg-primary/90 text-primary-foreground" asChild>
                 <Link href={registerHref} onClick={() => setNavOpen(false)}>
                   {isUs ? "14-Day Free Trial" : "Probar 14 días"}
                 </Link>
@@ -264,6 +266,9 @@ export function ClaverShell({ children, context = "matrix", theme = "dark-hero",
               <li><Link href="/" className="hover:text-white">{isUs ? "Home" : "Inicio"}</Link></li>
               <li><Link href={registerHref} className="hover:text-white">{isUs ? "Start Free Trial" : "Registro gratis"}</Link></li>
               <li><Link href="/claver/contacto" className="hover:text-white">{isUs ? "Contact Sales" : "Contacto / ventas"}</Link></li>
+              <li><Link href="/claver/protheus" className="hover:text-white">Protheus</Link></li>
+              <li><Link href="/claver/partners" className="hover:text-white">Partners</Link></li>
+              <li><Link href="/claver/agent-city" className="hover:text-white">Agent City</Link></li>
               <li><Link href="/claver-cloud" className="hover:text-white">Claver Cloud</Link></li>
               <li><Link href="/login" className="hover:text-white">{isUs ? "Log in" : "Iniciar sesión"}</Link></li>
             </ul>

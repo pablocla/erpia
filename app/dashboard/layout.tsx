@@ -233,8 +233,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           <div className="p-3 sm:p-6 dashboard-main-pb">
             {!isPosShell && !pathname.startsWith("/dashboard/fumigacion") && (
               <div className="mx-auto w-full max-w-[1400px] mb-3 space-y-3">
-                <TrialBanner />
-                <EspecialistaLaunchBanner forceOpen={freshSignup} />
+                {!demoIndustryId && <TrialBanner />}
+                <EspecialistaLaunchBanner
+                  forceOpen={freshSignup}
+                  disabled={Boolean(demoIndustryId) || !freshSignup}
+                />
                 <DashboardAlertsHub />
               </div>
             )}

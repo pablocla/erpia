@@ -55,7 +55,7 @@ export function ClaverPricingSection({ compact = false }: ClaverPricingSectionPr
 
         {/* Hero pricing */}
         <ScrollReveal className="text-center">
-          <Badge variant="outline" className="border-blue-300 bg-blue-50 text-blue-700">
+          <Badge variant="outline" className="border-primary/30 bg-primary/10 text-primary">
             Planes 2026 · Empaquetado comercial
           </Badge>
           <h2 className="mt-4 font-[var(--font-fraunces)] text-3xl font-semibold text-slate-900 sm:text-4xl">
@@ -164,7 +164,7 @@ export function ClaverPricingSection({ compact = false }: ClaverPricingSectionPr
         {/* Bundle cards */}
         <div>
           <ScrollReveal className="text-center mb-10">
-            <Badge className="bg-blue-600 text-white hover:bg-blue-600">
+            <Badge className="bg-primary text-primary-foreground hover:bg-primary/90">
               <Sparkles className="mr-1.5 h-3.5 w-3.5 inline" />
               Bundles recomendados
             </Badge>
@@ -195,7 +195,7 @@ export function ClaverPricingSection({ compact = false }: ClaverPricingSectionPr
                       <Badge
                         className={cn(
                           "mb-2 w-fit text-white font-medium",
-                          bundle.highlighted ? "bg-blue-600 hover:bg-blue-600" : "bg-slate-700 hover:bg-slate-700",
+                          bundle.highlighted ? "bg-primary hover:bg-primary/90 text-primary-foreground" : "bg-slate-700 hover:bg-slate-700",
                         )}
                       >
                         {bundle.badge}
@@ -251,7 +251,7 @@ export function ClaverPricingSection({ compact = false }: ClaverPricingSectionPr
                       className={cn(
                         "mt-4 w-full h-10 text-sm",
                         bundle.highlighted
-                          ? "bg-blue-600 hover:bg-blue-500 text-white"
+                          ? "bg-primary hover:bg-primary/90 text-primary-foreground"
                           : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50",
                       )}
                       variant={bundle.highlighted ? "default" : "outline"}
@@ -409,7 +409,7 @@ export function ClaverPricingSection({ compact = false }: ClaverPricingSectionPr
                   En el mes 2, Omnicanal suele ser el upgrade natural.
                 </p>
                 <div className="mt-6 flex flex-wrap justify-center gap-3">
-                  <Button size="lg" className="bg-blue-600 hover:bg-blue-500" asChild>
+                  <Button size="lg" className="bg-primary hover:bg-primary/90 text-primary-foreground" asChild>
                     <Link href="/login">
                       Probar demo gratis
                       <ArrowRight className="ml-2 h-4 w-4" />

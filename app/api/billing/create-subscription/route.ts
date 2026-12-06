@@ -14,12 +14,14 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json().catch(() => ({}))
     const preferCredit = body.preferCredit !== false
+    const billingCycle: "monthly" | "annual" = body.billingCycle === "annual" ? "annual" : "monthly"
 
     const result = await createPlanSubscriptionCheckout({
       empresaId: ctx.auth.empresaId,
       userId: ctx.auth.userId,
       email: ctx.auth.email,
       preferCredit,
+      billingCycle,
     })
 
     return NextResponse.json(result)

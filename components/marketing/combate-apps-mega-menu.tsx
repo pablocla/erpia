@@ -25,7 +25,7 @@ export function CombateAppsMegaMenu({ className, triggerClassName, dark }: Comba
     <DropdownMenu>
       <DropdownMenuTrigger
         className={cn(
-          "inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+          "inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors",
           dark
             ? "text-slate-300 hover:bg-white/10 hover:text-white"
             : "text-slate-600 hover:bg-slate-100 hover:text-slate-900",

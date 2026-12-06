@@ -25,11 +25,15 @@ export default function MiPlanPage() {
   const { trial, access, loading } = useComercialAccess()
   const [checkoutLoading, setCheckoutLoading] = useState(false)
   const [skuLoading, setSkuLoading] = useState<string | null>(null)
+  const [billingCycle, setBillingCycle] = useState<"monthly" | "annual">("monthly")
 
   async function handleUpgrade() {
     setCheckoutLoading(true)
     try {
-      const res = await authFetch("/api/billing/create-subscription", { method: "POST" })
+      const res = await authFetch("/api/billing/create-subscription", {
+        method: "POST",
+        body: JSON.stringify({ billingCycle }),
+      })
       const data = await res.json()
       if (res.ok && data.paidWithCredit) {
         toast({
@@ -213,14 +217,52 @@ export default function MiPlanPage() {
 
           {!access?.mpAutorizado && precioUpgrade > 0 && (
             <Card>
-              <CardHeader>
-                <CardTitle className="text-base">Activar plan completo</CardTitle>
-                <CardDescription>
-                  Incluye caja, stock y facturación según tu oferta actual.
-                </CardDescription>
+              <CardHeader className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <CardTitle className="text-base">Activar plan completo</CardTitle>
+                    <CardDescription>
+                      Incluye caja, stock y facturación según tu oferta actual.
+                    </CardDescription>
+                  </div>
+                  <div className="inline-flex rounded-lg border bg-muted/40 p-0.5 text-xs">
+                    <button
+                      type="button"
+                      onClick={() => setBillingCycle("monthly")}
+                      className={`rounded-md px-2.5 py-1 font-medium transition ${
+                        billingCycle === "monthly" ? "bg-background shadow-xs text-foreground" : "text-muted-foreground"
+                      }`}
+                    >
+                      Mensual
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setBillingCycle("annual")}
+                      className={`rounded-md px-2.5 py-1 font-medium transition ${
+                        billingCycle === "annual" ? "bg-background shadow-xs text-foreground" : "text-muted-foreground"
+                      }`}
+                    >
+                      Anual · 2 meses gratis
+                    </button>
+                  </div>
+                </div>
               </CardHeader>
               <CardContent className="flex flex-col sm:flex-row sm:items-center gap-4">
-                <p className="text-2xl font-bold tabular-nums">{fmtPrecioArs(precioUpgrade)}<span className="text-sm font-normal text-muted-foreground">/mes</span></p>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <p className="text-2xl font-bold tabular-nums">
+                      {fmtPrecioArs(billingCycle === "annual" ? precioUpgrade * 10 : precioUpgrade)}
+                      <span className="text-sm font-normal text-muted-foreground">
+                        {billingCycle === "annual" ? "/año + IVA" : "/mes + IVA"}
+                      </span>
+                    </p>
+                    {billingCycle === "annual" && (
+                      <Badge variant="secondary" className="text-[11px]">
+                        Ahorrás {fmtPrecioArs(precioUpgrade * 2)}
+                      </Badge>
+                    )}
+                  </div>
+                </div>
                 <Button className="sm:ml-auto" disabled={checkoutLoading} onClick={() => void handleUpgrade()}>
                   <CreditCard className="h-4 w-4 mr-2" />
                   {checkoutLoading ? "Redirigiendo…" : "Pagar con Mercado Pago"}
@@ -228,6 +270,23 @@ export default function MiPlanPage() {
               </CardContent>
             </Card>
           )}
+
+          <Card>
+            <CardContent className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-4">
+              <div>
+                <p className="text-sm font-medium">¿Preferís que te lo dejemos listo?</p>
+                <p className="text-xs text-muted-foreground">
+                  Puesta en marcha 1 a 1 + alta certificado ARCA: {fmtPrecioArs(35000)} pago único.
+                </p>
+              </div>
+              <Button variant="outline" size="sm" asChild>
+                <Link href="/dashboard/especialista">
+                  Ver puesta en marcha
+                  <ArrowRight className="h-3.5 w-3.5 ml-1.5" />
+                </Link>
+              </Button>
+            </CardContent>
+          </Card>
 
           {upsells.length > 0 && !access?.mpAutorizado && (
             <Card>

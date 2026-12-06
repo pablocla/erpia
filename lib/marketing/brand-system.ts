@@ -188,17 +188,13 @@ export const CLAVER_ROUTES = {
   dashboard: "/dashboard",
 } as const
 
-/** Nav principal comercial — pocas entradas, logo cubre inicio */
+/** Nav principal comercial — máximo 5 entradas, una sola línea; empresas/partners en footer */
 export const CLAVER_NAV = [
-  { href: "/claver/apps", label: "Apps & Herramientas" },
+  { href: "/claver/apps", label: "Rubros" },
   { href: "/claver/claverp", label: "ERP" },
-  { href: "/demo", label: "Demos Interactivos" },
-  { href: "/claver/agent-city", label: "Agent City" },
-  { href: "/claver/protheus", label: "Protheus" },
-  { href: "/claver/partners", label: "Partners" },
+  { href: "/demo", label: "Demos" },
   { href: "/claver/claverp/precios", label: "Precios" },
   { href: "/claver/contacto", label: "Contacto" },
-  { href: "/claver-cloud", label: "Claver Cloud" },
 ] as const
 
 /** @deprecated Usar CLAVER_NAV */

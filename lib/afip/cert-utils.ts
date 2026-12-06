@@ -186,3 +186,94 @@ export function decryptPrivateKeyIfNeeded(stored: string): string {
   const dec = Buffer.concat([decipher.update(data), decipher.final()])
   return dec.toString("utf8")
 }
+
+function decodePemFromStorage(pemOrBase64: string, expectedMarker: string): string {
+  const trimmed = pemOrBase64.trim()
+  if (trimmed.includes(expectedMarker) || trimmed.includes("BEGIN ")) {
+    return trimmed
+  }
+  return Buffer.from(trimmed, "base64").toString("utf8")
+}
+
+/**
+ * Genera par RSA-2048 (nativo en Node) y CSR X.509 compatible con ARCA/AFIP.
+ */
+export function generateAfipCsrAndKey(params: {
+  cuit: string
+  razonSocial: string
+  alias?: string
+}): {
+  csrPem: string
+  keyPem: string
+  keyBase64: string
+  cuitClean: string
+  alias: string
+} {
+  const cuitClean = params.cuit.replace(/\D/g, "")
+  if (cuitClean.length !== 11) {
+    throw new Error("El CUIT debe tener exactamente 11 dígitos")
+  }
+
+  const orgName =
+    params.razonSocial
+      .replace(/[^\p{L}\p{N}\s.,-]/gu, " ")
+      .trim()
+      .slice(0, 64) || "Empresa"
+  const cn =
+    (params.alias || "ClaverERP")
+      .replace(/[^a-zA-Z0-9_-]/g, "")
+      .trim()
+      .slice(0, 32) || "ClaverERP"
+
+  // lazy require para evitar bundling en edge
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const crypto = require("crypto") as typeof import("crypto")
+  const { publicKey: pubPem, privateKey: keyPem } = crypto.generateKeyPairSync("rsa", {
+    modulusLength: 2048,
+    publicKeyEncoding: { type: "spki", format: "pem" },
+    privateKeyEncoding: { type: "pkcs8", format: "pem" },
+  })
+
+  const publicKey = forge.pki.publicKeyFromPem(pubPem)
+  const privateKey = forge.pki.privateKeyFromPem(keyPem)
+
+  const csr = forge.pki.createCertificationRequest()
+  csr.publicKey = publicKey
+  csr.setSubject([
+    { name: "countryName", value: "AR" },
+    { name: "organizationName", value: orgName },
+    { name: "commonName", value: cn },
+    { name: "serialNumber", value: `CUIT ${cuitClean}` },
+  ])
+  csr.sign(privateKey, forge.md.sha256.create())
+
+  return {
+    csrPem: forge.pki.certificationRequestToPem(csr),
+    keyPem,
+    keyBase64: toStorageBase64(keyPem),
+    cuitClean,
+    alias: cn,
+  }
+}
+
+/**
+ * Verifica criptográficamente que un certificado (.crt) corresponda a una clave privada (.key).
+ */
+export function verifyCertMatchesPrivateKey(
+  certPemOrBase64: string,
+  keyPemOrBase64: string,
+): boolean {
+  try {
+    const decryptedKey = decryptPrivateKeyIfNeeded(keyPemOrBase64)
+    const certPem = decodePemFromStorage(certPemOrBase64, "BEGIN CERTIFICATE")
+    const keyPem = decodePemFromStorage(decryptedKey, "PRIVATE KEY")
+
+    const cert = forge.pki.certificateFromPem(certPem)
+    const priv = forge.pki.privateKeyFromPem(keyPem) as forge.pki.rsa.PrivateKey
+    const pub = cert.publicKey as forge.pki.rsa.PublicKey
+    if (!pub?.n || !priv?.n) return false
+    return pub.n.toString(16) === priv.n.toString(16)
+  } catch {
+    return false
+  }
+}

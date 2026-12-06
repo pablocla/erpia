@@ -6,6 +6,7 @@ import {
   normalizePemToStorage,
   encryptPrivateKeyIfConfigured,
   readCertMeta,
+  verifyCertMatchesPrivateKey,
 } from "@/lib/afip/cert-utils"
 
 /**
@@ -67,17 +68,26 @@ export async function POST(request: NextRequest) {
       const certificadoKEY =
         rawKey instanceof File ? await rawKey.text() : (rawKey as string | null)
 
-      if (!certificadoCRT || !certificadoKEY) {
+      if (!certificadoCRT) {
         return NextResponse.json(
           {
             error:
-              "Faltan datos: enviá certificadoCRT+certificadoKEY (PEM) o archivo p12+password",
+              "Falta el certificado (.crt) o el archivo .p12",
+          },
+          { status: 400 },
+        )
+      }
+      if (!certificadoKEY && !empresa.certificadoKEY) {
+        return NextResponse.json(
+          {
+            error:
+              "Falta la clave privada (.key). Generá primero la solicitud (.csr) en el Paso 1 o subí tu archivo .key.",
           },
           { status: 400 },
         )
       }
       crtBase64 = normalizePemToStorage(certificadoCRT)
-      keyBase64 = normalizePemToStorage(certificadoKEY)
+      keyBase64 = certificadoKEY ? normalizePemToStorage(certificadoKEY) : ""
       try {
         meta = readCertMeta(crtBase64)
       } catch {
@@ -94,7 +104,19 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const keyStored = encryptPrivateKeyIfConfigured(keyBase64)
+    const keyStored = keyBase64
+      ? encryptPrivateKeyIfConfigured(keyBase64)
+      : (empresa.certificadoKEY as string)
+
+    if (!verifyCertMatchesPrivateKey(crtBase64, keyStored)) {
+      return NextResponse.json(
+        {
+          error:
+            "El certificado .crt no coincide con la clave privada guardada. Si generaste un nuevo CSR, bajá el .crt de ese mismo pedido en ARCA o subí ambos archivos (.crt y .key).",
+        },
+        { status: 400 },
+      )
+    }
 
     // Actualizar también el CUIT de la empresa si el usuario lo cargó en el formulario y no choca con otro tenant
     const updateData: {

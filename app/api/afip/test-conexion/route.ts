@@ -1,30 +1,27 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { AFIPSoapClient } from "@/lib/afip/soap-client"
 import { prisma } from "@/lib/prisma"
-import { verificarToken } from "@/lib/auth/middleware"
+import { getAuthContext } from "@/lib/auth/empresa-guard"
 import { readCertMeta } from "@/lib/afip/cert-utils"
 import { getTaCacheStats } from "@/lib/afip/wsaa-service"
 
 /**
  * POST /api/afip/test-conexion
- * Body opcional: { cuit?, services?: ("wsfe"|"wsfex"|"wscdc"|"ws_sr_padron_a5"|"wsfecred")[] }
+ * Body opcional: { services?: ("wsfe"|"wsfex"|"wscdc"|"ws_sr_padron_a5"|"wsfecred")[] }
  */
 export async function POST(request: NextRequest) {
   try {
-    const usuario = await verificarToken(request)
-    if (!usuario) return NextResponse.json({ error: "No autorizado" }, { status: 401 })
+    const authCtx = await getAuthContext(request)
+    if (!authCtx.ok) return authCtx.response
 
     const body = await request.json().catch(() => ({}))
-    const cuitBody = (body as { cuit?: string }).cuit
     const services = ((body as { services?: string[] }).services ?? [
       "wsfe",
     ]) as Array<"wsfe" | "wsfex" | "wscdc" | "ws_sr_padron_a5" | "wsfecred">
 
-    const empresa = cuitBody
-      ? await prisma.empresa.findUnique({ where: { cuit: cuitBody } })
-      : await prisma.empresa.findFirst({
-          where: { id: (usuario as { empresaId?: number }).empresaId },
-        })
+    const empresa = await prisma.empresa.findUnique({
+      where: { id: authCtx.auth.empresaId },
+    })
 
     if (!empresa) {
       return NextResponse.json({ error: "Empresa no encontrada" }, { status: 404 })

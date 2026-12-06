@@ -55,7 +55,7 @@ import { useKeyboardShortcuts, erpShortcuts } from "@/hooks/use-keyboard-shortcu
 import { useAuthStore } from "@/lib/stores"
 import { ROLES_SISTEMA, type RolSistema, tienePermiso } from "@/lib/auth/roles"
 import { MipymeFceConfig } from "@/components/fiscal/mipyme-fce-config"
-import { AfipConnectionTest } from "@/components/fiscal/afip-connection-test"
+import { ArcaSelfServiceWizard } from "@/components/fiscal/arca-self-service-wizard"
 import { CaeaPanel } from "@/components/fiscal/caea-panel"
 import { CaeaConfigPanel } from "@/components/fiscal/caea-config-panel"
 import { FiscalEmisionConfigPanel } from "@/components/fiscal/fiscal-emision-config-panel"
@@ -884,60 +884,17 @@ function ConfiguracionPageContent() {
                 </div>
               </CardContent>
             </Card>
-            <Card>
-              <CardHeader className="pb-3">
-                <CardTitle className="text-sm">Certificados Digitales</CardTitle>
-                <CardDescription>Certificado .crt y clave privada .key generados en el portal AFIP</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="space-y-1.5">
-                  <Label>CUIT empresa</Label>
-                  <Input
-                    value={empresaCuit}
-                    onChange={(e) => updateCuit(e.target.value)}
-                    disabled={!puedeEditarConfig || cargandoEmpresa}
-                    placeholder="20-12345678-9"
-                  />
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="space-y-1.5">
-                    <Label>Certificado (.crt)</Label>
-                    <Input type="file" accept=".crt" onChange={(e) => setCrtFile(e.target.files?.[0] ?? null)} disabled={!puedeEditarConfig} />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label>Clave privada (.key)</Label>
-                    <Input type="file" accept=".key" onChange={(e) => setKeyFile(e.target.files?.[0] ?? null)} disabled={!puedeEditarConfig} />
-                  </div>
-                </div>
-                <Button
-                  onClick={subirCertificados}
-                  className="gap-2"
-                  disabled={!puedeEditarConfig || subiendoCert}
-                >
-                  <Upload className="h-4 w-4" />
-                  {subiendoCert ? "Subiendo..." : "Subir certificados"}
-                </Button>
-                {tieneCertificado && (
-                  <div className="flex items-center gap-2 text-green-600 text-sm">
-                    <Check className="h-4 w-4" />
-                    Certificados cargados correctamente
-                  </div>
-                )}
-                <AfipConnectionTest
-                  cuit={empresaCuit}
-                  disabled={!puedeEditarConfig || !tieneCertificado}
-                />
-                <div className="p-3 bg-muted rounded-lg">
-                  <p className="text-xs font-medium mb-1">Estado actual</p>
-                  <div className="flex items-center gap-2">
-                    <div className={cn("h-2 w-2 rounded-full", tieneCertificado ? "bg-green-500" : "bg-red-500")} />
-                    <p className="text-xs text-muted-foreground">
-                      {tieneCertificado ? "Certificados activos" : "Sin certificados — facturación deshabilitada"}
-                    </p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+            <ArcaSelfServiceWizard
+              cuit={empresaCuit}
+              onCuitChange={updateCuit}
+              tieneCertificado={tieneCertificado}
+              puedeEditar={puedeEditarConfig}
+              cargandoEmpresa={cargandoEmpresa}
+              onCertificadosGuardados={async () => {
+                setTieneCertificado(true)
+                await cargarEmpresaConfig()
+              }}
+            />
             <CaeaConfigPanel puedeEditar={puedeEditarConfig} />
             <CaeaPanel
               puedeEditar={puedeEditarConfig}

@@ -10,18 +10,24 @@
  */
 
 import { NextRequest, NextResponse } from "next/server"
+import { getAuthContext } from "@/lib/auth/empresa-guard"
 import { tablaAuxiliarService } from "@/lib/config/tabla-auxiliar-service"
 
 export async function GET(request: NextRequest) {
+  const auth = await getAuthContext(request)
+  if (!auth.ok) return auth.response
+
   try {
     const { searchParams } = new URL(request.url)
-    const empresaId = Number(searchParams.get("empresaId") || "1")
+    const empresaId = auth.auth.empresaId
     const codigo = searchParams.get("codigo")
     const id = searchParams.get("id")
 
     if (id) {
       const tabla = await tablaAuxiliarService.obtenerTabla(Number(id))
-      if (!tabla) return NextResponse.json({ error: "Tabla no encontrada" }, { status: 404 })
+      if (!tabla || tabla.empresaId !== empresaId) {
+        return NextResponse.json({ error: "Tabla no encontrada" }, { status: 404 })
+      }
       return NextResponse.json({ tabla })
     }
 
@@ -40,19 +46,27 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const auth = await getAuthContext(request)
+  if (!auth.ok) return auth.response
+
   try {
     const body = await request.json()
+    const empresaId = auth.auth.empresaId
 
     if (body.action === "valor") {
       const { tablaId, codigo, valor, descripcion, orden } = body
       if (!tablaId || !codigo || !valor) {
         return NextResponse.json({ error: "tablaId, codigo y valor requeridos" }, { status: 400 })
       }
-      const v = await tablaAuxiliarService.agregarValor(tablaId, { codigo, valor, descripcion, orden })
+      const existing = await tablaAuxiliarService.obtenerTabla(Number(tablaId))
+      if (!existing || existing.empresaId !== empresaId) {
+        return NextResponse.json({ error: "Tabla no encontrada" }, { status: 404 })
+      }
+      const v = await tablaAuxiliarService.agregarValor(Number(tablaId), { codigo, valor, descripcion, orden })
       return NextResponse.json({ valor: v }, { status: 201 })
     }
 
-    const { empresaId = 1, ...data } = body
+    const { empresaId: _ignoredEmpresaId, ...data } = body
     if (!data.codigo || !data.nombre) {
       return NextResponse.json({ error: "codigo y nombre requeridos" }, { status: 400 })
     }
@@ -66,12 +80,20 @@ export async function POST(request: NextRequest) {
 }
 
 export async function PUT(request: NextRequest) {
+  const auth = await getAuthContext(request)
+  if (!auth.ok) return auth.response
+
   try {
     const body = await request.json()
-    const { id, ...data } = body
+    const { id, empresaId: _ignoredEmpresaId, ...data } = body
     if (!id) return NextResponse.json({ error: "id requerido" }, { status: 400 })
 
-    const tabla = await tablaAuxiliarService.actualizarTabla(id, data)
+    const existing = await tablaAuxiliarService.obtenerTabla(Number(id))
+    if (!existing || existing.empresaId !== auth.auth.empresaId) {
+      return NextResponse.json({ error: "Tabla no encontrada" }, { status: 404 })
+    }
+
+    const tabla = await tablaAuxiliarService.actualizarTabla(Number(id), data)
     return NextResponse.json({ tabla })
   } catch (error) {
     console.error("Error actualizar tabla:", error)
@@ -80,11 +102,19 @@ export async function PUT(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
+  const auth = await getAuthContext(request)
+  if (!auth.ok) return auth.response
+
   try {
     const body = await request.json()
     if (!body.id) return NextResponse.json({ error: "id requerido" }, { status: 400 })
 
-    await tablaAuxiliarService.eliminarTabla(body.id)
+    const existing = await tablaAuxiliarService.obtenerTabla(Number(body.id))
+    if (!existing || existing.empresaId !== auth.auth.empresaId) {
+      return NextResponse.json({ error: "Tabla no encontrada" }, { status: 404 })
+    }
+
+    await tablaAuxiliarService.eliminarTabla(Number(body.id))
     return NextResponse.json({ ok: true })
   } catch (error) {
     console.error("Error eliminar tabla:", error)

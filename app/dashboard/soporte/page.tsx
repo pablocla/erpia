@@ -219,7 +219,7 @@ export default function SoportePage() {
           <Card>
             <CardContent className="pt-4">
               <p className="text-xs text-muted-foreground">MTTR</p>
-              <p className="text-2xl font-bold">{metricas.resumen.mttrHoras.toFixed(1)} h</p>
+              <p className="text-2xl font-bold">{Number(metricas.resumen.mttrHoras ?? 0).toFixed(1)} h</p>
               <p className="text-xs text-muted-foreground mt-1">Tiempo promedio de resolución</p>
             </CardContent>
           </Card>

@@ -12,6 +12,7 @@
  */
 
 import { NextRequest, NextResponse } from "next/server"
+import { getAuthContext } from "@/lib/auth/empresa-guard"
 import { maestroService } from "@/lib/config/maestro-service"
 
 const MODELOS_VALIDOS = [
@@ -28,16 +29,18 @@ function validarModelo(modelo: string | null): modelo is MaestroModel {
 }
 
 export async function GET(request: NextRequest) {
+  const auth = await getAuthContext(request)
+  if (!auth.ok) return auth.response
+
   try {
     const { searchParams } = new URL(request.url)
     const modelo = searchParams.get("modelo")
-    const empresaId = Number(searchParams.get("empresaId") || "1")
 
     if (!validarModelo(modelo)) {
       return NextResponse.json({ error: "Modelo inválido", modelosValidos: MODELOS_VALIDOS }, { status: 400 })
     }
 
-    const data = await maestroService.listar(modelo, empresaId)
+    const data = await maestroService.listar(modelo, auth.auth.empresaId)
     return NextResponse.json({ data, modelo, total: data.length })
   } catch (error) {
     console.error("Error al listar maestro:", error)
@@ -46,15 +49,18 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const auth = await getAuthContext(request)
+  if (!auth.ok) return auth.response
+
   try {
     const body = await request.json()
-    const { modelo, empresaId = 1, ...data } = body
+    const { modelo, empresaId: _ignoredEmpresaId, ...data } = body
 
     if (!validarModelo(modelo)) {
       return NextResponse.json({ error: "Modelo inválido", modelosValidos: MODELOS_VALIDOS }, { status: 400 })
     }
 
-    const registro = await maestroService.crear(modelo, data, empresaId)
+    const registro = await maestroService.crear(modelo, data, auth.auth.empresaId)
     return NextResponse.json({ registro }, { status: 201 })
   } catch (error) {
     console.error("Error al crear maestro:", error)
@@ -63,15 +69,23 @@ export async function POST(request: NextRequest) {
 }
 
 export async function PUT(request: NextRequest) {
+  const auth = await getAuthContext(request)
+  if (!auth.ok) return auth.response
+
   try {
     const body = await request.json()
-    const { modelo, id, ...data } = body
+    const { modelo, id, empresaId: _ignoredEmpresaId, ...data } = body
 
     if (!validarModelo(modelo) || !id) {
       return NextResponse.json({ error: "modelo e id requeridos" }, { status: 400 })
     }
 
-    const registro = await maestroService.actualizar(modelo, id, data)
+    const existing = await maestroService.obtener(modelo, Number(id))
+    if (!existing || existing.empresaId !== auth.auth.empresaId) {
+      return NextResponse.json({ error: "No encontrado" }, { status: 404 })
+    }
+
+    const registro = await maestroService.actualizar(modelo, Number(id), data)
     return NextResponse.json({ registro })
   } catch (error) {
     console.error("Error al actualizar maestro:", error)
@@ -80,6 +94,9 @@ export async function PUT(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
+  const auth = await getAuthContext(request)
+  if (!auth.ok) return auth.response
+
   try {
     const body = await request.json()
     const { modelo, id } = body
@@ -88,7 +105,12 @@ export async function DELETE(request: NextRequest) {
       return NextResponse.json({ error: "modelo e id requeridos" }, { status: 400 })
     }
 
-    await maestroService.desactivar(modelo, id)
+    const existing = await maestroService.obtener(modelo, Number(id))
+    if (!existing || existing.empresaId !== auth.auth.empresaId) {
+      return NextResponse.json({ error: "No encontrado" }, { status: 404 })
+    }
+
+    await maestroService.desactivar(modelo, Number(id))
     return NextResponse.json({ ok: true })
   } catch (error) {
     console.error("Error al eliminar maestro:", error)

@@ -177,17 +177,17 @@ export default function TESPage() {
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Subtotal neto</span>
-                    <span>${(simResultado.subtotalNeto as number).toFixed(2)}</span>
+                    <span>${Number(simResultado.subtotalNeto ?? 0).toFixed(2)}</span>
                   </div>
                   {(simResultado.impuestos as { codigo: string; nombre: string; alicuota: number; monto: number }[]).map((imp) => (
                     <div key={imp.codigo} className="flex justify-between text-orange-700">
                       <span>{imp.nombre} ({imp.alicuota}%)</span>
-                      <span>+${imp.monto.toFixed(2)}</span>
+                      <span>+${Number(imp.monto ?? 0).toFixed(2)}</span>
                     </div>
                   ))}
                   <div className="flex justify-between font-bold border-t pt-2">
                     <span>Total</span>
-                    <span>${(simResultado.total as number).toFixed(2)}</span>
+                    <span>${Number(simResultado.total ?? 0).toFixed(2)}</span>
                   </div>
                 </div>
 

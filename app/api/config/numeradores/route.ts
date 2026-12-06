@@ -7,15 +7,16 @@
  */
 
 import { NextRequest, NextResponse } from "next/server"
+import { getAuthContext, whereEmpresa } from "@/lib/auth/empresa-guard"
 import { prisma } from "@/lib/prisma"
 
 export async function GET(request: NextRequest) {
-  try {
-    const { searchParams } = new URL(request.url)
-    const empresaId = Number(searchParams.get("empresaId") || "1")
+  const auth = await getAuthContext(request)
+  if (!auth.ok) return auth.response
 
+  try {
     const numeradores = await prisma.numerador.findMany({
-      where: { empresaId },
+      where: whereEmpresa(auth.auth.empresaId),
       orderBy: { tipoDocumento: "asc" },
     })
 
@@ -27,17 +28,20 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const auth = await getAuthContext(request)
+  if (!auth.ok) return auth.response
+
   try {
     const body = await request.json()
-    const { empresaId, tipoDocumento, prefijo, digitos, sucursal } = body
+    const { tipoDocumento, prefijo, digitos, sucursal } = body
 
-    if (!empresaId || !tipoDocumento || !prefijo) {
-      return NextResponse.json({ error: "empresaId, tipoDocumento, prefijo requeridos" }, { status: 400 })
+    if (!tipoDocumento || !prefijo) {
+      return NextResponse.json({ error: "tipoDocumento y prefijo requeridos" }, { status: 400 })
     }
 
     const numerador = await prisma.numerador.create({
       data: {
-        empresaId,
+        empresaId: auth.auth.empresaId,
         tipoDocumento,
         prefijo,
         digitos: digitos ?? 6,
@@ -56,6 +60,9 @@ export async function POST(request: NextRequest) {
 }
 
 export async function PUT(request: NextRequest) {
+  const auth = await getAuthContext(request)
+  if (!auth.ok) return auth.response
+
   try {
     const body = await request.json()
     const { id, prefijo, digitos, activo } = body
@@ -64,8 +71,15 @@ export async function PUT(request: NextRequest) {
       return NextResponse.json({ error: "id requerido" }, { status: 400 })
     }
 
+    const existing = await prisma.numerador.findFirst({
+      where: { id: Number(id), ...whereEmpresa(auth.auth.empresaId) },
+    })
+    if (!existing) {
+      return NextResponse.json({ error: "Numerador no encontrado" }, { status: 404 })
+    }
+
     const numerador = await prisma.numerador.update({
-      where: { id },
+      where: { id: Number(id) },
       data: {
         ...(prefijo !== undefined ? { prefijo } : {}),
         ...(digitos !== undefined ? { digitos } : {}),

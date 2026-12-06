@@ -283,7 +283,7 @@ export default function CampusPage() {
         `🤖 Agentes Activos: ${currentAgents.filter((a) => a.estado !== "idle").length}/${currentAgents.length}`,
         `✅ Tareas Completadas: ${m.tareasCompletadas}`,
         `🔢 Tokens Hoy: ${m.tokensUsados.toLocaleString()}`,
-        `💵 Costo IA: $${m.costoTotalUSD.toFixed(4)} USD`,
+        `💵 Costo IA: $${Number(m.costoTotalUSD ?? 0).toFixed(4)} USD`,
       ]
       metricLines.forEach((line, i) => {
         ctx.fillText(line, 660, 95 + i * 22)
@@ -491,7 +491,7 @@ export default function CampusPage() {
           <span>🤖 {agents.filter((a) => a.estado !== "idle").length} activos</span>
           <span>💰 ${metrics.ventasHoy.toLocaleString("es-AR")}</span>
           <span>🔢 {metrics.tokensUsados.toLocaleString()} tokens</span>
-          <span>💵 ${metrics.costoTotalUSD.toFixed(4)} USD</span>
+          <span>💵 ${Number(metrics.costoTotalUSD ?? 0).toFixed(4)} USD</span>
           <Link
             href="/dashboard"
             className="text-slate-400 hover:text-white ml-2 text-xs px-2 py-1 bg-muted rounded border border-slate-700"
@@ -563,7 +563,7 @@ export default function CampusPage() {
                 </div>
                 <div className="bg-muted/60 rounded p-2 text-center">
                   <div className="text-xs text-slate-400">Costo USD</div>
-                  <div className="text-sm text-white font-mono">${selectedAgent.costoUSD.toFixed(4)}</div>
+                  <div className="text-sm text-white font-mono">${Number(selectedAgent.costoUSD ?? 0).toFixed(4)}</div>
                 </div>
               </div>
             </div>
@@ -607,7 +607,7 @@ export default function CampusPage() {
                   <div>{log.mensaje}</div>
                   {log.tokens !== undefined && (
                     <span className="text-slate-500 text-[10px]">
-                      {log.tokens}t · ${log.costoUSD?.toFixed(6)}
+                      {log.tokens}t · ${Number(log.costoUSD ?? 0).toFixed(6)}
                     </span>
                   )}
                 </div>

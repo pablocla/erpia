@@ -254,7 +254,7 @@ export default function CajaPage() {
       if (res.status === 422) {
         // Significant variance — need justification
         setArqueoResultado((prev) => prev ? { ...prev, diferencia: data.diferencia } : null)
-        setError(`Diferencia de $${Math.abs(data.diferencia).toFixed(2)} detectada. Justifique para continuar.`)
+        setError(`Diferencia de $${Math.abs(Number(data.diferencia ?? 0)).toFixed(2)} detectada. Justifique para continuar.`)
         return
       }
       if (!res.ok) {
@@ -262,14 +262,14 @@ export default function CajaPage() {
         return
       }
 
-      const diff = data.resumenArqueo?.diferencia ?? 0
+      const diff = Number(data.resumenArqueo?.diferencia ?? 0)
       setArqueoDialogOpen(false)
       setCierreMensaje(
-        `Caja cerrada. Saldo final: $${data.saldoFinal?.toFixed(2)}` +
+        `Caja cerrada. Saldo final: $${Number(data.saldoFinal ?? 0).toFixed(2)}` +
         (Math.abs(diff) > 0 ? ` | Diferencia: $${diff.toFixed(2)}` : " | Sin diferencias")
       )
       cargarCaja()
-      toast({ title: "Caja cerrada", description: `Saldo final: $${data.saldoFinal?.toFixed(2)}${Math.abs(diff) > 0 ? ` — Diferencia: $${diff.toFixed(2)}` : ""}` })
+      toast({ title: "Caja cerrada", description: `Saldo final: $${Number(data.saldoFinal ?? 0).toFixed(2)}${Math.abs(diff) > 0 ? ` — Diferencia: $${diff.toFixed(2)}` : ""}` })
     } catch {
       setError("Error al cerrar caja")
       toast({ title: "Error al cerrar caja", description: "No se pudo completar el cierre", variant: "destructive" })
@@ -527,9 +527,9 @@ export default function CajaPage() {
               columns={[
                 { key: "fecha", header: "Fecha", sortable: true, cell: (c) => new Date(c.fecha).toLocaleDateString("es-AR") },
                 { key: "turno" as any, header: "Turno", cell: (c) => <span className="capitalize">{c.turno ?? "—"}</span> },
-                { key: "saldoInicial", header: "Saldo Inicial", align: "right", cell: (c) => `$${c.saldoInicial.toFixed(2)}` },
-                { key: "saldoFinal" as any, header: "Saldo Final", align: "right", cell: (c) => <span className="font-bold">${c.saldoFinal?.toFixed(2) ?? "—"}</span> },
-                { key: "diferencia" as any, header: "Diferencia", align: "right", cell: (c) => c.diferencia != null ? <span className={Math.abs(c.diferencia) > 0 ? "text-amber-600 font-medium" : "text-green-600"}>${c.diferencia.toFixed(2)}{c.diferenciaJustif && <span className="text-xs text-muted-foreground ml-1" title={c.diferenciaJustif}>ⓘ</span>}</span> : <span>—</span> },
+                { key: "saldoInicial", header: "Saldo Inicial", align: "right", cell: (c) => `$${Number(c.saldoInicial ?? 0).toFixed(2)}` },
+                { key: "saldoFinal" as any, header: "Saldo Final", align: "right", cell: (c) => <span className="font-bold">{c.saldoFinal != null ? `$${Number(c.saldoFinal).toFixed(2)}` : "—"}</span> },
+                { key: "diferencia" as any, header: "Diferencia", align: "right", cell: (c) => c.diferencia != null ? <span className={Math.abs(Number(c.diferencia)) > 0 ? "text-amber-600 font-medium" : "text-green-600"}>${Number(c.diferencia).toFixed(2)}{c.diferenciaJustif && <span className="text-xs text-muted-foreground ml-1" title={c.diferenciaJustif}>ⓘ</span>}</span> : <span>—</span> },
                 { key: "movimientos" as any, header: "Movimientos", cell: (c) => { const tot = calcularTotales(c.movimientos); return <><span className="text-green-700 dark:text-green-400">+${tot.ingresos.toFixed(2)}</span>{" / "}<span className="text-red-700 dark:text-red-400">-${tot.egresos.toFixed(2)}</span></> } },
                 { key: "estado", header: "Estado", cell: () => <StatusBadge variant={cajaEstadoVariant("cerrada")} label={cajaEstadoLabel("cerrada")} /> },
               ] as DataTableColumn<Caja>[]}

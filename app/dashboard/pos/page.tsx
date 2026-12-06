@@ -2783,7 +2783,7 @@ export default function POSPage() {
                       <Input
                         type="number"
                         className={`flex-1 h-9 text-right font-bold text-sm ${numpadTarget === idx ? "ring-2 ring-primary" : ""}`}
-                        value={numpadTarget === idx ? numpadInput : pago.monto.toFixed(2)}
+                        value={numpadTarget === idx ? numpadInput : Number(pago.monto ?? 0).toFixed(2)}
                         onFocus={() => { setNumpadTarget(idx); setNumpadInput(String(pago.monto)) }}
                         onChange={(e) => {
                           const val = parseFloat(e.target.value) || 0

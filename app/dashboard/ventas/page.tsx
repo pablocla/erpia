@@ -572,7 +572,7 @@ export default function VentasPage() {
             }
           />
           <p className="text-sm text-muted-foreground px-1">
-            Cliente: <strong>{resultado.cliente}</strong> · Total: <strong>${resultado.total.toFixed(2)}</strong>
+            Cliente: <strong>{resultado.cliente}</strong> · Total: <strong>${Number(resultado.total ?? 0).toFixed(2)}</strong>
             {resultado.tes && <> · TES: {resultado.tes}</>}
           </p>
         </div>

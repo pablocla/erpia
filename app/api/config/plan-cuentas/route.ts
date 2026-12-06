@@ -8,18 +8,21 @@
  */
 
 import { NextRequest, NextResponse } from "next/server"
+import { getAuthContext, whereEmpresa } from "@/lib/auth/empresa-guard"
 import { prisma } from "@/lib/prisma"
 import { obtenerPlanCuentasPorRubro, obtenerConfigAsientosPorDefecto, obtenerParametrosFiscalesPorDefecto, obtenerNumeradoresPorDefecto } from "@/lib/contabilidad/plan-cuentas-seeds"
 
 export async function GET(request: NextRequest) {
+  const auth = await getAuthContext(request)
+  if (!auth.ok) return auth.response
+
   try {
     const { searchParams } = new URL(request.url)
-    const empresaId = Number(searchParams.get("empresaId") || "1")
     const tipo = searchParams.get("tipo")
 
     const cuentas = await prisma.cuentaContable.findMany({
       where: {
-        empresaId,
+        ...whereEmpresa(auth.auth.empresaId),
         ...(tipo ? { tipo } : {}),
         activo: true,
       },
@@ -34,14 +37,18 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const auth = await getAuthContext(request)
+  if (!auth.ok) return auth.response
+
   try {
     const body = await request.json()
+    const empresaId = auth.auth.empresaId
 
     // ─── SEED: populate plan de cuentas + config asientos + parámetros + numeradores ───
     if (body.action === "seed") {
-      const { empresaId, rubro, pais } = body
-      if (!empresaId || !rubro) {
-        return NextResponse.json({ error: "empresaId y rubro requeridos" }, { status: 400 })
+      const { rubro, pais } = body
+      if (!rubro) {
+        return NextResponse.json({ error: "rubro requerido" }, { status: 400 })
       }
 
       // Check if already seeded
@@ -122,10 +129,10 @@ export async function POST(request: NextRequest) {
     }
 
     // ─── CREATE: single account ───
-    const { empresaId, codigo, nombre, tipo, categoria, nivel, imputable, parentId } = body
+    const { codigo, nombre, tipo, categoria, nivel, imputable, parentId } = body
 
-    if (!empresaId || !codigo || !nombre || !tipo || !categoria) {
-      return NextResponse.json({ error: "empresaId, codigo, nombre, tipo, categoria requeridos" }, { status: 400 })
+    if (!codigo || !nombre || !tipo || !categoria) {
+      return NextResponse.json({ error: "codigo, nombre, tipo, categoria requeridos" }, { status: 400 })
     }
 
     const cuenta = await prisma.cuentaContable.create({

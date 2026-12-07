@@ -1359,6 +1359,182 @@ export async function seedIndustryDemoData(
     )
   }
 
+  if (template.id === "concesionaria") {
+    await safe("concesionaria", async () => {
+      const existing = await prisma.vehiculoConcesionaria.count({ where: { empresaId } })
+      if (existing > 0) return
+
+      const unidades = [
+        {
+          patente: "AF482KL",
+          marca: "Toyota",
+          modelo: "Hilux",
+          anio: 2022,
+          kilometros: 48000,
+          estado: "salon",
+          precioToma: 34000,
+          precioVenta: 39500,
+          consignacion: false,
+          observaciones: "Única mano, service oficiales, cobertor y lona.",
+          ficha: {
+            version: "SRX 4x4 AT",
+            combustible: "Diésel",
+            transmision: "Automática",
+            color: "Blanco Perlado",
+            moneda: "USD",
+            precioTomaUsd: 34000,
+            precioVentaUsd: 39500,
+            compartirRedB2B: true,
+            precioColega: 37900,
+            legajo: { tiene08Firmado: true, tieneTitulo: true, tieneCedula: true, tieneInformeDominio: true, tieneVerificacionPolicial: true, tieneLibreDeudaMultas: true, tieneLibreDeudaPatentes: true, tieneVtv: true, estadoTransferencia: "pendiente" },
+          },
+          gasto: { concepto: "Service 50.000 km + limpieza", rubroGasto: "Mecánica", monto: 420000 },
+        },
+        {
+          patente: "AG119TR",
+          marca: "Fiat",
+          modelo: "Cronos",
+          anio: 2023,
+          kilometros: 22500,
+          estado: "salon",
+          precioToma: 17500000,
+          precioVenta: 21200000,
+          consignacion: false,
+          observaciones: "Apto crédito prendario y permuta menor valor.",
+          ficha: {
+            version: "Drive 1.3 GSE",
+            combustible: "Nafta",
+            transmision: "Manual",
+            color: "Gris Silverstone",
+            moneda: "ARS",
+            compartirRedB2B: true,
+            precioColega: 19900000,
+            legajo: { tiene08Firmado: true, tieneTitulo: true, tieneCedula: true, tieneInformeDominio: false, tieneVerificacionPolicial: true, tieneLibreDeudaMultas: true, tieneLibreDeudaPatentes: true, tieneVtv: true, estadoTransferencia: "pendiente" },
+          },
+          gasto: { concepto: "Tratamiento acrílico y detailing", rubroGasto: "Estética / Lavado", monto: 190000 },
+        },
+        {
+          patente: "AE830MN",
+          marca: "Volkswagen",
+          modelo: "Amarok",
+          anio: 2021,
+          kilometros: 69000,
+          estado: "salon",
+          precioToma: 31000,
+          precioVenta: 35800,
+          consignacion: true,
+          observaciones: "Consignación directa, cubiertas Pirelli Scorpion nuevas.",
+          ficha: {
+            version: "V6 Extreme",
+            combustible: "Diésel",
+            transmision: "Automática",
+            color: "Azul Atlántida",
+            moneda: "USD",
+            precioTomaUsd: 31000,
+            precioVentaUsd: 35800,
+            consignanteNombre: "Martín Gómez",
+            comisionPct: 5,
+            compartirRedB2B: true,
+            legajo: { tiene08Firmado: true, tieneTitulo: true, tieneCedula: true, tieneInformeDominio: true, tieneVerificacionPolicial: false, tieneLibreDeudaMultas: true, tieneLibreDeudaPatentes: false, tieneVtv: true, estadoTransferencia: "pendiente" },
+          },
+        },
+        {
+          patente: "AD204QP",
+          marca: "Ford",
+          modelo: "Ka",
+          anio: 2019,
+          kilometros: 58000,
+          estado: "preparacion",
+          precioToma: 11200000,
+          precioVenta: 13900000,
+          consignacion: false,
+          observaciones: "En chapa y pintura paragolpes trasero.",
+          ficha: {
+            version: "SE 1.5",
+            combustible: "Nafta",
+            transmision: "Manual",
+            color: "Rojo Bari",
+            moneda: "ARS",
+            legajo: { tiene08Firmado: false, tieneTitulo: true, tieneCedula: true, tieneInformeDominio: false, tieneVerificacionPolicial: false, tieneLibreDeudaMultas: false, tieneLibreDeudaPatentes: false, tieneVtv: false, estadoTransferencia: "pendiente" },
+          },
+        },
+      ]
+
+      let primerVehiculoId: number | null = null
+      for (const u of unidades) {
+        const created = await prisma.vehiculoConcesionaria.create({
+          data: {
+            empresaId,
+            patente: u.patente,
+            marca: u.marca,
+            modelo: u.modelo,
+            anio: u.anio,
+            kilometros: u.kilometros,
+            estado: u.estado,
+            precioToma: u.precioToma,
+            precioVenta: u.precioVenta,
+            consignacion: u.consignacion,
+            observaciones: u.observaciones,
+          },
+        })
+        if (!primerVehiculoId) primerVehiculoId = created.id
+
+        await prisma.nicheMovimiento.create({
+          data: {
+            empresaId,
+            appSku: "niche.concesionaria",
+            categoria: "ficha_vehiculo",
+            titulo: `Ficha ${u.patente}`,
+            monto: 0,
+            estado: "activo",
+            metadata: { vehiculoId: created.id, ...u.ficha },
+          },
+        })
+
+        if (u.gasto) {
+          await prisma.nicheMovimiento.create({
+            data: {
+              empresaId,
+              appSku: "niche.concesionaria",
+              categoria: "gasto_unidad",
+              titulo: `${u.gasto.concepto} (${u.patente})`,
+              monto: u.gasto.monto,
+              estado: "registrado",
+              metadata: {
+                vehiculoId: created.id,
+                patente: u.patente,
+                rubroGasto: u.gasto.rubroGasto,
+                moneda: "ARS",
+                fecha: new Date().toISOString().slice(0, 10),
+              },
+            },
+          })
+        }
+      }
+
+      const ayer = new Date(Date.now() - 86_400_000)
+      await prisma.nicheMovimiento.create({
+        data: {
+          empresaId,
+          appSku: "niche.concesionaria",
+          categoria: "consulta_lead",
+          titulo: "Lucas Fernández",
+          monto: 38500,
+          estado: "negociando",
+          venceEn: ayer,
+          metadata: {
+            vehiculoId: primerVehiculoId,
+            vehiculoLabel: "Toyota Hilux 2022 (AF482KL)",
+            telefono: "1155558899",
+            canal: "whatsapp",
+            vendedorAsignado: "Nicolás",
+            notas: "Entrega Corolla 2019 en parte de pago",
+          },
+        },
+      })
+    })
+  }
+
   if (template.id === "fumigacion" && template.engancheId !== "niche.fumigacion") {
     await safe("ot:fumigacion", () => seedFumigacionOTDemo(empresaId))
   }

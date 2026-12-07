@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -19,8 +19,16 @@ import { Calculator, ExternalLink } from "lucide-react"
 import type { TasacionResultado } from "@/lib/concesionaria/meli-autos-service"
 
 export function TasadorPanel({
+  externalPreset,
   onUsarEnIngreso,
 }: {
+  externalPreset?: {
+    marca: string
+    modelo: string
+    anio: number
+    valorInfoAuto?: number
+    nonce: number
+  } | null
   onUsarEnIngreso?: (preset: {
     marca: string
     modelo: string
@@ -42,19 +50,44 @@ export function TasadorPanel({
   const [loading, setLoading] = useState(false)
   const [resultado, setResultado] = useState<TasacionResultado | null>(null)
 
-  async function handleTasar(e: React.FormEvent) {
-    e.preventDefault()
+  useEffect(() => {
+    if (!externalPreset) return
+    setMarca(externalPreset.marca)
+    setModelo(externalPreset.modelo)
+    setAnio(String(externalPreset.anio))
+    if (externalPreset.valorInfoAuto != null) {
+      setValorInfoAuto(String(externalPreset.valorInfoAuto))
+    }
+    void runTasar({
+      marca: externalPreset.marca,
+      modelo: externalPreset.modelo,
+      anio: externalPreset.anio,
+      kilometros: Number(kilometros || 0),
+      estadoEstetico,
+      valorInfoAuto: externalPreset.valorInfoAuto,
+    })
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [externalPreset?.nonce])
+
+  async function runTasar(params: {
+    marca: string
+    modelo: string
+    anio: number
+    kilometros: number
+    estadoEstetico: "excelente" | "bueno" | "regular"
+    valorInfoAuto?: number
+  }) {
     setLoading(true)
     try {
       const res = await authFetch("/api/concesionaria/tasar", {
         method: "POST",
         body: JSON.stringify({
-          marca,
-          modelo,
-          anio: Number(anio),
-          kilometros: Number(kilometros || 0),
-          estadoEstetico,
-          valorInfoAutoManual: valorInfoAuto ? Number(valorInfoAuto) : undefined,
+          marca: params.marca,
+          modelo: params.modelo,
+          anio: params.anio,
+          kilometros: params.kilometros,
+          estadoEstetico: params.estadoEstetico,
+          valorInfoAutoManual: params.valorInfoAuto,
         }),
       })
       const json = await res.json()
@@ -66,6 +99,18 @@ export function TasadorPanel({
     } finally {
       setLoading(false)
     }
+  }
+
+  async function handleTasar(e: React.FormEvent) {
+    e.preventDefault()
+    await runTasar({
+      marca,
+      modelo,
+      anio: Number(anio),
+      kilometros: Number(kilometros || 0),
+      estadoEstetico,
+      valorInfoAuto: valorInfoAuto ? Number(valorInfoAuto) : undefined,
+    })
   }
 
   const fmtVal = (n: number, cur: string) =>

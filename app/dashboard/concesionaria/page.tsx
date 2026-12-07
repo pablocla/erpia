@@ -38,12 +38,20 @@ import { VehiculoFormDialog, type VehiculoData } from "@/components/concesionari
 import { OperacionVentaDialog } from "@/components/concesionaria/operacion-venta-dialog"
 import { UnidadDetalleDialog } from "@/components/concesionaria/unidad-detalle-dialog"
 import { TasadorPanel } from "@/components/concesionaria/tasador-panel"
+import { InfoGridComparador } from "@/components/concesionaria/infogrid-comparador"
 import { authFetch } from "@/lib/stores"
 import { useToast } from "@/hooks/use-toast"
 import {
   buildWhatsAppFichaUrl,
   type FichaVehiculoMeta,
 } from "@/lib/concesionaria/concesionaria-service"
+import {
+  LUCY_WA_TEMPLATES,
+  buildLucyQuickReplyUrl,
+  calcularLiquidacionConsignacion,
+  calcularRankingVendedores,
+  type LucyPlantillaKey,
+} from "@/lib/concesionaria/infoauto-grid"
 
 type VehiculoEnriquecido = {
   id: number
@@ -178,6 +186,13 @@ export default function ConcesionariaPage() {
   const [leadVehiculoId, setLeadVehiculoId] = useState<string>("none")
   const [leadVendedor, setLeadVendedor] = useState("")
   const [savingLead, setSavingLead] = useState(false)
+  const [tasadorPreset, setTasadorPreset] = useState<{
+    marca: string
+    modelo: string
+    anio: number
+    valorInfoAuto?: number
+    nonce: number
+  } | null>(null)
 
   const cargar = useCallback(async () => {
     setLoading(true)
@@ -415,9 +430,64 @@ export default function ConcesionariaPage() {
     win.document.close()
   }
 
+  function imprimirLiquidacion(
+    op: ResumenConcesionaria["operaciones"][number],
+    vehiculo: VehiculoEnriquecido,
+  ) {
+    const win = window.open("", "_blank", "width=760,height=720")
+    if (!win) return
+    const agencia = resumen?.empresa?.nombre ?? "Agencia Automotor"
+    const liq = calcularLiquidacionConsignacion({
+      precioVenta: op.precioCierre,
+      comisionPct: vehiculo.ficha.comisionPct ?? 5,
+      comisionFija: vehiculo.ficha.comisionFija,
+      gastosUnidad: vehiculo.gastosTotal,
+    })
+    win.document.write(`
+      <html>
+        <head>
+          <title>Liquidación Consignante - ${vehiculo.patente}</title>
+          <style>
+            body { font-family: system-ui, sans-serif; padding: 32px; color: #111; line-height: 1.5; }
+            h1 { font-size: 20px; margin: 0 0 4px; }
+            .meta { color: #555; font-size: 13px; margin-bottom: 20px; }
+            .box { border: 1px solid #ddd; border-radius: 8px; padding: 16px; }
+            .row { display: flex; justify-content: space-between; margin: 8px 0; font-size: 14px; }
+            .total { border-top: 2px solid #111; padding-top: 10px; margin-top: 12px; font-weight: 700; font-size: 16px; }
+          </style>
+        </head>
+        <body>
+          <h1>${agencia} — LIQUIDACIÓN AL CONSIGNANTE</h1>
+          <div class="meta">Unidad: ${op.vehiculoLabel} · Consignante: ${vehiculo.ficha.consignanteNombre || "Propietario"}</div>
+          <div class="box">
+            <div class="row"><span>Precio de venta cerrado</span><span>${fmtPrecio(liq.precioVenta, op.moneda)}</span></div>
+            <div class="row"><span>(-) Comisión agencia (${vehiculo.ficha.comisionPct ?? 5}%)</span><span>-${fmtPrecio(liq.comisionAgencia, op.moneda)}</span></div>
+            <div class="row"><span>(-) Gastos de alistamiento / gestoría</span><span>-${fmtArs(liq.gastosUnidad)}</span></div>
+            <div class="row total"><span>Neto a rendir al consignante</span><span>${fmtPrecio(liq.netoConsignante, op.moneda)}</span></div>
+          </div>
+          <script>window.print();</script>
+        </body>
+      </html>
+    `)
+    win.document.close()
+  }
+
   const vehiculos = resumen?.vehiculos ?? []
+  const tramitesPorVencer = vehiculos.filter((v) => {
+    if (v.estado === "vendido") return false
+    const limit = v.ficha.legajo.fechaLimiteTransferencia
+    if (!limit) return false
+    const diffDias = (new Date(limit).getTime() - Date.now()) / 86_400_000
+    return diffDias <= 5 && v.ficha.legajo.estadoTransferencia !== "transferido"
+  })
+
   const vehiculosFiltrados = vehiculos.filter((v) => {
-    const matchEstado = estadoFilter === "todos" || v.estado === estadoFilter
+    const matchEstado =
+      estadoFilter === "todos"
+        ? true
+        : estadoFilter === "tramites"
+          ? v.estado !== "vendido" && v.legajoScore.completos < 8
+          : v.estado === estadoFilter
     const q = search.trim().toLowerCase()
     const matchSearch =
       !q ||
@@ -426,6 +496,8 @@ export default function ConcesionariaPage() {
       v.modelo.toLowerCase().includes(q)
     return matchEstado && matchSearch
   })
+
+  const rankingVendedores = calcularRankingVendedores(resumen?.operaciones ?? [])
 
   const kpis = resumen?.kpis
   const empresaId = resumen?.empresa?.id
@@ -547,16 +619,27 @@ export default function ConcesionariaPage() {
               className="max-w-xs"
             />
             <Select value={estadoFilter} onValueChange={setEstadoFilter}>
-              <SelectTrigger className="w-44"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="w-52"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="todos">Todos los estados</SelectItem>
                 <SelectItem value="salon">En Salón</SelectItem>
                 <SelectItem value="preparacion">En Preparación</SelectItem>
                 <SelectItem value="reservado">Reservados</SelectItem>
                 <SelectItem value="vendido">Vendidos</SelectItem>
+                <SelectItem value="tramites">Trámites pendientes (&lt;8/8)</SelectItem>
               </SelectContent>
             </Select>
           </div>
+
+          {tramitesPorVencer.length > 0 && (
+            <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs flex items-center gap-2">
+              <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0" />
+              <span>
+                <strong>Gestoría:</strong> {tramitesPorVencer.length} unidad(es) con transferencia por vencer o vencida (
+                {tramitesPorVencer.map((v) => v.patente).join(", ")}).
+              </span>
+            </div>
+          )}
 
           <Card>
             <CardContent className="p-0">
@@ -846,19 +929,35 @@ export default function ConcesionariaPage() {
                           {c.notas ? ` · ${c.notas}` : ""}
                         </p>
                       </div>
-                      <div className="flex items-center gap-2">
-                        {c.telefono && (
-                          <Button variant="outline" size="sm" className="h-8 text-xs gap-1" asChild>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {(Object.keys(LUCY_WA_TEMPLATES) as LucyPlantillaKey[]).map((key) => (
+                          <Button
+                            key={key}
+                            variant="outline"
+                            size="sm"
+                            className="h-7 text-[11px] gap-1"
+                            asChild
+                          >
                             <a
-                              href={`https://wa.me/${c.telefono.replace(/\D/g, "")}`}
+                              href={buildLucyQuickReplyUrl({
+                                plantilla: key,
+                                telefono: c.telefono,
+                                clienteNombre: c.nombre,
+                                agenciaNombre: resumen?.empresa?.nombre ?? "Agencia",
+                                vehiculoLabel: c.vehiculoLabel,
+                                vitrinaUrl:
+                                  typeof window !== "undefined" && empresaId
+                                    ? `${window.location.origin}/agencia/${empresaId}`
+                                    : undefined,
+                              })}
                               target="_blank"
                               rel="noopener noreferrer"
                             >
-                              <MessageCircle className="h-3.5 w-3.5 text-emerald-600" />
-                              WhatsApp
+                              <MessageCircle className="h-3 w-3 text-emerald-600" />
+                              {LUCY_WA_TEMPLATES[key].label}
                             </a>
                           </Button>
-                        )}
+                        ))}
                         <Select
                           value={c.estado}
                           onValueChange={(v) => void handleEstadoLead(c.id, v)}
@@ -883,8 +982,9 @@ export default function ConcesionariaPage() {
         </TabsContent>
 
         {/* TAB 3: TASADOR */}
-        <TabsContent value="tasador">
+        <TabsContent value="tasador" className="space-y-6">
           <TasadorPanel
+            externalPreset={tasadorPreset}
             onUsarEnIngreso={(preset) => {
               setEditingVehiculo({
                 patente: "",
@@ -907,10 +1007,37 @@ export default function ConcesionariaPage() {
               setFormOpen(true)
             }}
           />
+          <InfoGridComparador
+            vehiculos={vehiculos}
+            onCotejarMeli={(p) =>
+              setTasadorPreset({ ...p, nonce: Date.now() })
+            }
+          />
         </TabsContent>
 
         {/* TAB 4: OPERACIONES & PERMUTAS */}
-        <TabsContent value="operaciones">
+        <TabsContent value="operaciones" className="space-y-4">
+          {rankingVendedores.length > 0 && (
+            <Card>
+              <CardHeader className="pb-2">
+                <CardTitle className="text-sm">Ranking de Vendedores y Comisiones</CardTitle>
+              </CardHeader>
+              <CardContent className="grid gap-2 sm:grid-cols-3">
+                {rankingVendedores.map((r) => (
+                  <div key={r.vendedor} className="rounded-lg border p-3 text-xs flex justify-between items-center">
+                    <div>
+                      <p className="font-semibold">{r.vendedor}</p>
+                      <p className="text-muted-foreground">{r.ventas} venta(s)</p>
+                    </div>
+                    <div className="text-right">
+                      <p className="font-semibold">{fmtArs(r.volumenTotal)}</p>
+                      <p className="text-emerald-600">Com: {fmtArs(r.comisionesTotal)}</p>
+                    </div>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+          )}
           <Card>
             <CardContent className="p-0">
               {(resumen?.operaciones ?? []).length === 0 ? (
@@ -919,31 +1046,41 @@ export default function ConcesionariaPage() {
                 </div>
               ) : (
                 <div className="divide-y">
-                  {resumen?.operaciones.map((op) => (
-                    <div key={op.id} className="flex flex-wrap items-center justify-between gap-3 p-4 text-sm">
-                      <div className="space-y-1">
-                        <div className="flex items-center gap-2">
-                          <Badge variant={op.tipo === "venta" ? "default" : "secondary"}>
-                            {op.tipo === "venta" ? "Venta" : "Reserva"}
-                          </Badge>
-                          <span className="font-semibold">{op.vehiculoLabel}</span>
-                        </div>
-                        <p className="text-xs text-muted-foreground">
-                          Comprador: {op.compradorNombre} · Cierre: {fmtPrecio(op.precioCierre, op.moneda)}
-                          {op.vendedorNombre ? ` · Vendedor: ${op.vendedorNombre} (Com: ${fmtArs(op.comisionVendedorMonto)})` : ""}
-                        </p>
-                        {op.permuta && (
-                          <p className="text-xs text-amber-700 dark:text-amber-400">
-                            Permuta tomada: {op.permuta.marca} {op.permuta.modelo} {op.permuta.anio} ({op.permuta.patente}) — Toma {fmtArs(op.permuta.valorToma)}
+                  {resumen?.operaciones.map((op) => {
+                    const vRel = vehiculos.find((v) => v.id === op.vehiculoId)
+                    return (
+                      <div key={op.id} className="flex flex-wrap items-center justify-between gap-3 p-4 text-sm">
+                        <div className="space-y-1">
+                          <div className="flex items-center gap-2">
+                            <Badge variant={op.tipo === "venta" ? "default" : "secondary"}>
+                              {op.tipo === "venta" ? "Venta" : "Reserva"}
+                            </Badge>
+                            <span className="font-semibold">{op.vehiculoLabel}</span>
+                          </div>
+                          <p className="text-xs text-muted-foreground">
+                            Comprador: {op.compradorNombre} · Cierre: {fmtPrecio(op.precioCierre, op.moneda)}
+                            {op.vendedorNombre ? ` · Vendedor: ${op.vendedorNombre} (Com: ${fmtArs(op.comisionVendedorMonto)})` : ""}
                           </p>
-                        )}
+                          {op.permuta && (
+                            <p className="text-xs text-amber-700 dark:text-amber-400">
+                              Permuta tomada: {op.permuta.marca} {op.permuta.modelo} {op.permuta.anio} ({op.permuta.patente}) — Toma {fmtArs(op.permuta.valorToma)}
+                            </p>
+                          )}
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          {vRel?.consignacion && op.tipo === "venta" && (
+                            <Button variant="outline" size="sm" onClick={() => imprimirLiquidacion(op, vRel)}>
+                              Liquidación consignante
+                            </Button>
+                          )}
+                          <Button variant="outline" size="sm" onClick={() => imprimirBoleto(op)}>
+                            <Printer className="h-3.5 w-3.5 mr-1.5" />
+                            Imprimir boleto
+                          </Button>
+                        </div>
                       </div>
-                      <Button variant="outline" size="sm" onClick={() => imprimirBoleto(op)}>
-                        <Printer className="h-3.5 w-3.5 mr-1.5" />
-                        Imprimir boleto
-                      </Button>
-                    </div>
-                  ))}
+                    )
+                  })}
                 </div>
               )}
             </CardContent>

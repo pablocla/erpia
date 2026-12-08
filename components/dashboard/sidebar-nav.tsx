@@ -55,21 +55,11 @@ export function SidebarNavItem({
         {sidebarOpen && item.badge && (
           <Badge
             className={cn(
-              "ml-auto h-4 text-[10px] px-1 shrink-0",
+              "ml-auto h-4 text-[10px] px-1.5 shrink-0 border border-sidebar-border bg-sidebar-accent/70 text-sidebar-foreground/85 font-medium",
               (item.badge === "Extra" || item.badge.includes("🔒") || item.badge.includes("Extra")) &&
-                "border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400 font-medium",
+                "border-amber-400/35 bg-amber-400/15 text-amber-200",
             )}
-            variant={
-              item.badge === "Piloto"
-                ? "secondary"
-                : item.badge === "Demo"
-                  ? "outline"
-                  : item.badge === "No vender"
-                    ? "destructive"
-                    : item.badge.includes("Extra") || item.badge.includes("🔒")
-                      ? "outline"
-                      : "secondary"
-            }
+            variant="outline"
             title={
               item.badge === "Piloto"
                 ? "Módulo en piloto: usable con limitaciones"
@@ -143,7 +133,7 @@ export function SidebarCollapseSection({
           )}
         />
         <span className="flex-1 text-left">{label}</span>
-        {hasActiveChild && <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />}
+        {hasActiveChild && <span className="h-1.5 w-1.5 rounded-full bg-sidebar-primary" />}
       </button>
       <div
         className={cn(

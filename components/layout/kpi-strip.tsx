@@ -19,51 +19,57 @@ interface KpiStripProps {
   className?: string
 }
 
-/** Una sola tira con divisores: un marco para todo el grupo, no una Card por número. */
+/** Grid de KPI cards separadas con hairline, sombra sutil y footer comparativo. */
 export function KpiStrip({ items, columns = 3, className }: KpiStripProps) {
   const grid =
     columns === 2
       ? "grid-cols-2"
       : columns === 4
-        ? "grid-cols-2 lg:grid-cols-4"
-        : "grid-cols-2 sm:grid-cols-3"
+        ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4"
+        : "grid-cols-1 sm:grid-cols-3"
 
   return (
-    <div className={cn("overflow-hidden rounded-lg border border-border bg-card", className)}>
-      <div className={cn("-mt-px -ml-px grid", grid)}>
-        {items.map((item) => {
-          const Icon = item.icon
-          return (
-            <div key={item.label} className="border-t border-l border-border px-4 py-3">
-              <div className="flex items-start justify-between gap-2">
-                <p className="text-xs text-muted-foreground">{item.label}</p>
-                {Icon && <Icon className="h-4 w-4 shrink-0 text-muted-foreground" />}
+    <div className={cn("grid gap-4", grid, className)}>
+      {items.map((item) => {
+        const Icon = item.icon
+        const hasFooter = Boolean(item.hint) || item.trend !== undefined
+        return (
+          <div
+            key={item.label}
+            className="flex flex-col justify-between overflow-hidden rounded-xl border border-border bg-card shadow-[var(--shadow-soft)]"
+          >
+            <div className="p-5 pb-4">
+              <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                {Icon && <Icon className={cn("h-4 w-4 shrink-0 text-muted-foreground/80", item.iconClassName)} />}
+                <span className="truncate">{item.label}</span>
               </div>
-              <p className="kpi-number mt-1 text-2xl font-semibold tracking-tight">{item.value}</p>
-              {(item.hint || item.trend !== undefined) && (
-                <div className="mt-1 flex items-center gap-2">
-                  {item.hint && <p className="text-xs text-muted-foreground">{item.hint}</p>}
-                  {item.trend !== undefined && (
-                    <span
-                      className={cn(
-                        "inline-flex items-center gap-0.5 text-xs",
-                        item.trend >= 0 ? "text-[var(--status-success)]" : "text-[var(--status-error)]",
-                      )}
-                    >
-                      {item.trend >= 0 ? (
-                        <ArrowUpRight className="h-3 w-3" />
-                      ) : (
-                        <ArrowDownRight className="h-3 w-3" />
-                      )}
-                      {Math.abs(item.trend)}%
-                    </span>
-                  )}
-                </div>
-              )}
+              <p className="kpi-number mt-2.5 text-2xl font-bold tracking-tight text-foreground">
+                {item.value}
+              </p>
             </div>
-          )
-        })}
-      </div>
+            {hasFooter && (
+              <div className="flex items-center justify-between gap-2 border-t border-border/60 bg-muted/35 px-5 py-2.5 text-xs">
+                <p className="truncate text-muted-foreground">{item.hint ?? "Comparativa"}</p>
+                {item.trend !== undefined && (
+                  <span
+                    className={cn(
+                      "inline-flex shrink-0 items-center gap-0.5 font-semibold tabular-nums",
+                      item.trend >= 0 ? "text-[var(--status-success-foreground)]" : "text-[var(--status-error-foreground)]",
+                    )}
+                  >
+                    {item.trend >= 0 ? (
+                      <ArrowUpRight className="h-3.5 w-3.5" />
+                    ) : (
+                      <ArrowDownRight className="h-3.5 w-3.5" />
+                    )}
+                    {Math.abs(item.trend)}%
+                  </span>
+                )}
+              </div>
+            )}
+          </div>
+        )
+      })}
     </div>
   )
 }

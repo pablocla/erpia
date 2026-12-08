@@ -10,21 +10,20 @@ import { SkeletonKPI, SkeletonCard } from "@/components/ui/skeleton"
 import { MotionCard, MotionList, MotionFadeDown, MotionNumber, ScrollReveal } from "@/components/ui/motion"
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
-  ResponsiveContainer, Cell, PieChart, Pie, Legend,
+  Cell, PieChart, Pie, Legend, ResponsiveContainer,
 } from "recharts"
+import { ChartContainer } from "@/components/ui/chart"
 import {
   DollarSign, TrendingUp, TrendingDown, FileText, ShoppingCart,
   Wallet, AlertTriangle, RefreshCw, ArrowUpRight, ArrowDownRight, Sparkles, Rocket,
-  BarChart3, Bot, CheckSquare, Package, Users, Scissors, Truck, CalendarDays, ChevronDown,
+  BarChart3, Bot, CheckSquare, Package, Users, Scissors, Truck, CalendarDays,
   ClipboardList, UtensilsCrossed, Shield, Clock, BookOpen, AlertCircle, PlayCircle,
   Lock, CheckCircle2
 } from "lucide-react"
 import Link from "next/link"
 import { getRubroUx, normalizeRubroValue, type Rubro } from "@/lib/onboarding/onboarding-ia"
 import { ProductDashboardHome } from "@/components/dashboard/product-dashboard-home"
-import { BuenDiaHome } from "@/components/dashboard/buen-dia-home"
 import { RubroSetupChecklist } from "@/components/onboarding/rubro-setup-checklist"
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
 import { getActiveProductShell } from "@/lib/comercial/product-shell"
 import { useAuthStore } from "@/lib/stores/auth-store"
 import { useTranslations } from "next-intl"
@@ -66,35 +65,43 @@ function KPICard({
   href?: string
 }) {
   const card = (
-    <div className={`group h-full border-t border-l border-border px-4 py-3 ${href ? "cursor-pointer hover:bg-muted/40 transition-colors" : ""}`}>
-        <div className="flex items-center justify-between gap-2">
-          <p className="text-xs text-muted-foreground">{titulo}</p>
-          <Icon className="h-4 w-4 text-muted-foreground" />
+    <div
+      className={`group flex h-full flex-col justify-between overflow-hidden rounded-xl border border-border bg-card shadow-[var(--shadow-soft)] transition-all ${
+        href ? "cursor-pointer hover:border-foreground/20" : ""
+      }`}
+    >
+      <div className="p-5 pb-4">
+        <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+          <Icon className="h-4 w-4 shrink-0 text-muted-foreground/80" />
+          <span className="truncate">{titulo}</span>
         </div>
-        <div>
-          <div className={`mt-1 text-2xl font-semibold tracking-tight ${colorClass}`}>
-            {rawValue !== undefined ? (
-              <MotionNumber
-                value={rawValue}
-                format={(n) => new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 }).format(n)}
-              />
-            ) : (
-              valor
-            )}
-          </div>
-          <div className="flex items-center gap-2 mt-1">
-            {subtitulo && <p className="text-xs text-muted-foreground">{subtitulo}</p>}
-            {variacion !== undefined && (
-              <span
-                className={`text-xs flex items-center gap-0.5 ${variacion >= 0 ? "text-green-600" : "text-red-600"}`}
-                aria-label={variacion >= 0 ? `Subió ${Math.abs(variacion)} por ciento` : `Bajó ${Math.abs(variacion)} por ciento`}
-              >
-                {variacion >= 0 ? <ArrowUpRight className="h-3 w-3" aria-hidden /> : <ArrowDownRight className="h-3 w-3" aria-hidden />}
-                <span>{variacion >= 0 ? "Subió" : "Bajó"} {Math.abs(variacion)}%</span>
-              </span>
-            )}
-          </div>
+        <div className={`kpi-number mt-2.5 text-2xl font-bold tracking-tight text-foreground ${colorClass}`}>
+          {rawValue !== undefined ? (
+            <MotionNumber
+              value={rawValue}
+              format={(n) => new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 }).format(n)}
+            />
+          ) : (
+            valor
+          )}
         </div>
+      </div>
+      {(subtitulo || variacion !== undefined) && (
+        <div className="flex items-center justify-between gap-2 border-t border-border/60 bg-muted/35 px-5 py-2.5 text-xs">
+          <p className="truncate text-muted-foreground">{subtitulo ?? "Período actual"}</p>
+          {variacion !== undefined && (
+            <span
+              className={`inline-flex shrink-0 items-center gap-0.5 font-semibold tabular-nums ${
+                variacion >= 0 ? "text-[var(--status-success-foreground)]" : "text-[var(--status-error-foreground)]"
+              }`}
+              aria-label={variacion >= 0 ? `Subió ${Math.abs(variacion)} por ciento` : `Bajó ${Math.abs(variacion)} por ciento`}
+            >
+              {variacion >= 0 ? <ArrowUpRight className="h-3.5 w-3.5" aria-hidden /> : <ArrowDownRight className="h-3.5 w-3.5" aria-hidden />}
+              <span>{Math.abs(variacion)}%</span>
+            </span>
+          )}
+        </div>
+      )}
     </div>
   )
 
@@ -771,7 +778,6 @@ export default function DashboardPage() {
   const [modoLite, setModoLite] = useState<string>("completo")
   const [demoIndustryId, setDemoIndustryId] = useState<string | null>(null)
   const [productosSku, setProductosSku] = useState<Record<string, boolean> | null>(null)
-  const [analyticsOpen, setAnalyticsOpen] = useState(false)
   const [reportesPaywallOpen, setReportesPaywallOpen] = useState(false)
 
   const authHeaders = useCallback((): HeadersInit => {
@@ -975,100 +981,42 @@ export default function DashboardPage() {
     saludOperativa >= 85 ? "text-green-700" : saludOperativa >= 65 ? "text-amber-700" : "text-red-700"
 
   const ivaData = [
-    { name: "IVA Débito", value: s.resumenMes.ivaDebito, color: "#f97316" },
-    { name: "IVA Crédito", value: s.resumenMes.ivaCredito, color: "#22c55e" },
+    { name: "IVA Débito", value: s.resumenMes.ivaDebito, color: "var(--chart-3)" },
+    { name: "IVA Crédito", value: s.resumenMes.ivaCredito, color: "var(--chart-2)" },
   ]
+  const hoyTexto = new Intl.DateTimeFormat("es-AR", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  }).format(new Date())
+  const primaryAction = rubroConfig.quickActions?.[0]
 
   return (
     <div className="space-y-6">
-      {/* Home del oficio — Fase 3/4 (Gemini + review) */}
-      <BuenDiaHome modoLite={modoLite} rubro={rubro} />
       <RubroSetupChecklist rubro={rubro} />
 
-      {/* Banner de Onboarding y Contexto Real vs Demo */}
-      {usingDemo ? (
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 rounded-lg border border-violet-500/30 bg-violet-500/10 text-violet-950 dark:text-violet-100 gap-3">
-          <div className="flex items-start sm:items-center gap-3">
-            <div className="p-2 rounded-lg bg-violet-500/20 text-violet-600 dark:text-violet-400 shrink-0 mt-0.5 sm:mt-0">
-              <Sparkles className="h-5 w-5" />
-            </div>
-            <div>
-              <p className="text-sm font-bold flex items-center gap-1.5">
-                👋 ¡Bienvenido a Claver ERP! Estás explorando con datos de referencia
-              </p>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                Cargá tu catálogo de productos o hacé tu primera venta en el punto de venta para ver tus métricas reales.
-              </p>
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <Link href="/dashboard/stock">
-              <Button size="sm" variant="outline" className="text-xs h-8">
-                Cargar Productos
-              </Button>
-            </Link>
-            <Link href="/dashboard/pos">
-              <Button size="sm" className="bg-violet-600 hover:bg-violet-500 text-white font-semibold text-xs h-8">
-                Ir a Caja / POS
-              </Button>
-            </Link>
-          </div>
-        </div>
-      ) : (
-        <div className="flex items-center justify-between p-4 rounded-lg border border-[var(--status-success-border)] to-transparent text-[var(--status-success-foreground)]">
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-[var(--status-success-muted)] text-[var(--status-success)]">
-              <Sparkles className="h-5 w-5" />
-            </div>
-            <div>
-              <p className="text-sm font-bold flex items-center gap-1.5">
-                🎉 Cobros automáticos activos en tu negocio
-              </p>
-              <p className="text-xs text-muted-foreground">
-                Tus cuentas corrientes y recordatorios automáticos por WhatsApp están operativos.
-              </p>
-            </div>
-          </div>
-          <Link href="/dashboard/cuentas-cobrar">
-            <Button size="sm" className="bg-primary hover:bg-primary/90 text-white font-semibold text-xs">
-              Ver Cuentas a Cobrar
-            </Button>
-          </Link>
-        </div>
-      )}
-
+      {/* Cabecera única ejecutiva */}
       <MotionFadeDown>
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          {/* Subtle gradient background for main header */}
-          <div className="absolute inset-0 pointer-events-none" />
-          <div className="relative z-10">
-            <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary mb-3 glow-pulse">
-              <Sparkles className="h-3.5 w-3.5" />
-              Centro de control operativo
-            </div>
-            <h1 className="text-lg sm:text-xl font-semibold tracking-tight">Dashboard Ejecutivo</h1>
-            <p className="text-muted-foreground text-sm mt-1.5 max-w-xl">
-              Resumen ejecutivo consolidado del negocio. Perfil activo: <span className="font-semibold text-foreground">{rubroConfig.nombre}</span>
-              {usingDemo && (
-                <span className="ml-2 text-xs font-mono text-amber-400 bg-amber-500/10 border border-amber-500/20 px-1.5 py-0.5 rounded">
-                  Modo Referencia
-                </span>
-              )}
+          <div>
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+              Buen día, {user?.nombre?.split(" ")[0] || "equipo"}
+            </h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+              <span className="capitalize">{hoyTexto}</span>
+              {" · "}
+              <span className="font-medium text-foreground">{rubroConfig.nombre}</span>
               {lastUpdate && (
-                <span className="ml-2 text-xs opacity-60">
-                  — Actualizado {lastUpdate.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" })}
+                <span className="ml-2 text-xs text-muted-foreground/80">
+                  · Actualizado {lastUpdate.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" })}
                 </span>
               )}
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <Badge variant="outline" className="text-xs">
-              Rubro: {rubroConfig.nombre}
-            </Badge>
-
+          <div className="flex flex-wrap items-center gap-2">
             <Select value={periodo} onValueChange={setPeriodo}>
-              <SelectTrigger className="w-36 bg-background">
+              <SelectTrigger className="h-9 w-36 bg-card">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -1080,189 +1028,79 @@ export default function DashboardPage() {
               </SelectContent>
             </Select>
 
-            <Button variant="outline" size="icon" onClick={cargarStats} disabled={loading} className="bg-background/50 backdrop-blur-md hover:bg-muted ml-2">
+            <Button variant="outline" size="icon" onClick={cargarStats} disabled={loading} className="h-9 w-9 bg-card">
               <RefreshCw className={`h-4 w-4 text-muted-foreground ${loading ? "animate-spin" : ""}`} />
             </Button>
+
+            {primaryAction && (
+              <Button size="sm" className="h-9 bg-primary font-semibold text-primary-foreground hover:bg-primary/90" asChild>
+                <Link href={primaryAction.href}>{primaryAction.label}</Link>
+              </Button>
+            )}
           </div>
         </div>
       </MotionFadeDown>
 
+      {/* Banner único en modo demostración */}
       {usingDemo && (
-        <div className="flex items-center gap-2 px-3 py-2 bg-amber-500/10 border border-amber-300/50 rounded-lg text-xs text-amber-700 dark:text-amber-300">
-          <Sparkles className="h-3.5 w-3.5 shrink-0" />
-          <span>
-            <strong>Modo demostración</strong> — Los datos mostrados son ilustrativos. Conectá tu base de datos para ver cifras reales.
-          </span>
-          <Link href="/dashboard/onboarding" className="ml-auto shrink-0">
-            <Button variant="outline" size="sm" className="h-6 text-[10px] gap-1 border-amber-300">
-              <Rocket className="h-3 w-3" />
-              Configurar
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3 shadow-[var(--shadow-soft)]">
+          <div className="flex items-center gap-2.5 text-xs text-muted-foreground">
+            <Sparkles className="h-4 w-4 shrink-0 text-primary" />
+            <span>
+              <strong className="text-foreground">Modo demostración</strong> — Cargá tus productos o hacé tu primera venta en POS para ver cifras reales.
+            </span>
+          </div>
+          <div className="flex shrink-0 items-center gap-2">
+            <Button size="sm" variant="outline" className="h-8 text-xs" asChild>
+              <Link href="/dashboard/stock">Cargar productos</Link>
             </Button>
-          </Link>
+            <Button size="sm" className="h-8 bg-primary text-xs font-semibold text-primary-foreground hover:bg-primary/90" asChild>
+              <Link href="/dashboard/pos">Ir a Caja / POS</Link>
+            </Button>
+          </div>
         </div>
       )}
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card className="border-border/50">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-sm font-semibold tracking-wide text-muted-foreground ">KPIs clave del rubro</CardTitle>
-          </CardHeader>
-          <CardContent className="pt-4">
-            <div className="flex flex-wrap gap-2">
-              {rubroConfig.foco.map((item) => (
-                <Badge key={item} variant="secondary" className="text-[11px] font-medium px-3 py-1 bg-secondary">
-                  {item}
-                </Badge>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="border-border/50">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-sm font-semibold tracking-wide text-muted-foreground ">Alertas a instrumentar</CardTitle>
-          </CardHeader>
-          <CardContent className="pt-4">
-            <div className="flex flex-wrap gap-2">
-              {rubroConfig.alertas.map((item) => (
-                <Badge key={item} className="text-[11px] font-medium px-3 py-1 bg-amber-500/10 text-amber-700 border-amber-300" variant="outline">
-                  {item}
-                </Badge>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      <div className="grid gap-4 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-sm font-semibold flex items-center gap-2 text-muted-foreground">
-              <Rocket className="h-4 w-4 text-muted-foreground" />
-              Acciones rápidas operativas
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="pt-4">
-            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-              {rubroConfig.quickActions.map((action) => (
-                <Link
-                  key={action.label}
-                  href={action.href}
-                  className="group rounded-lg border bg-background/70 px-3 py-2.5 text-sm font-medium hover:border-primary hover:bg-primary/5 transition-all duration-200 flex items-center justify-between"
-                >
-                  <span>{action.label}</span>
-                  <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
-                </Link>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="border-border/50">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-sm font-semibold text-muted-foreground">Salud operativa</CardTitle>
-          </CardHeader>
-          <CardContent className="pt-4 space-y-4">
-            <div className="flex items-center gap-4">
-              {/* Circular progress */}
-              <div className="relative h-16 w-16 shrink-0">
-                <svg className="h-16 w-16 -rotate-90" viewBox="0 0 64 64">
-                  <circle cx="32" cy="32" r="28" fill="none" stroke="currentColor" className="text-muted/40" strokeWidth="5" />
-                  <circle
-                    cx="32" cy="32" r="28" fill="none"
-                    className={saludOperativa >= 85 ? "text-green-500" : saludOperativa >= 65 ? "text-amber-500" : "text-red-500"}
-                    strokeWidth="5"
-                    strokeLinecap="round"
-                    strokeDasharray={`${(saludOperativa / 100) * 175.9} 175.9`}
-                    style={{ transition: "stroke-dasharray 1s cubic-bezier(0.16, 1, 0.3, 1)" }}
-                  />
-                </svg>
-                <span className={`absolute inset-0 flex flex-col items-center justify-center text-sm font-bold ${saludColorClass}`}>
-                  <span>{saludOperativa}%</span>
-                </span>
-              </div>
-              <div className="flex-1">
-                <p className={`text-xs font-medium ${saludColorClass}`}>{saludLabel}</p>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  Score basado en caja, stock, actividad de ventas e IVA.
-                </p>
-              </div>
-            </div>
-            {saludOperativa < 70 && (
-              <Link href="/dashboard/onboarding">
-                <Button variant="outline" size="sm" className="w-full">Revisar checklist go-live</Button>
-              </Link>
-            )}
-          </CardContent>
-        </Card>
-      </div>
-
+      {/* Alertas operativas accionables */}
       {(s.alertas.stockBajo > 0 || !s.alertas.cajaAbierta) && (
-        <MotionList fast className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap gap-2.5">
           {s.alertas.stockBajo > 0 && (
-            <MotionCard>
-              <Link href="/dashboard/productos">
-                <div className="flex items-center gap-2 px-3 py-2 bg-orange-50 border border-orange-200 rounded-lg text-sm text-orange-800 hover:bg-orange-100 transition-colors cursor-pointer badge-glow">
-                  <AlertTriangle className="h-4 w-4" />
-                  <strong>{s.alertas.stockBajo}</strong> producto(s) con stock bajo
-                </div>
-              </Link>
-            </MotionCard>
+            <Link
+              href="/dashboard/productos"
+              className="inline-flex items-center gap-2 rounded-lg border border-[var(--status-warning-border)] bg-[var(--status-warning-muted)] px-3 py-1.5 text-xs font-medium text-[var(--status-warning-foreground)] transition-opacity hover:opacity-90"
+            >
+              <AlertTriangle className="h-3.5 w-3.5" />
+              <span>{s.alertas.stockBajo} producto(s) con stock bajo</span>
+            </Link>
           )}
           {!s.alertas.cajaAbierta && (
-            <MotionCard>
-              <Link href="/dashboard/caja">
-                <div className="flex items-center gap-2 px-3 py-2 bg-blue-50 border border-blue-200 rounded-lg text-sm text-blue-800 hover:bg-blue-100 transition-colors cursor-pointer badge-glow">
-                  <Wallet className="h-4 w-4" />
-                  La caja no está abierta
-                </div>
-              </Link>
-            </MotionCard>
+            <Link
+              href="/dashboard/caja"
+              className="inline-flex items-center gap-2 rounded-lg border border-[var(--status-info-border)] bg-[var(--status-info-muted)] px-3 py-1.5 text-xs font-medium text-[var(--status-info-foreground)] transition-opacity hover:opacity-90"
+            >
+              <Wallet className="h-3.5 w-3.5" />
+              <span>La caja no está abierta</span>
+            </Link>
           )}
-        </MotionList>
-      )}
-
-      {/* Trigger de Upsell Contextual por Hitos de Volumen (PLG Unlocks) */}
-      {s.resumenMes.totalVentas >= 1_000_000 && (
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 rounded-lg border border-violet-500/30 text-violet-950 dark:text-violet-200 gap-3">
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-violet-500/20 text-violet-600 dark:text-violet-400 shrink-0">
-              <Rocket className="h-5 w-5" />
-            </div>
-            <div>
-              <p className="text-sm font-bold flex items-center gap-1.5">
-                🚀 Hito de Volumen Alcanzado: ¡Facturaste más de $1.000.000 este mes!
-              </p>
-              <p className="text-xs text-muted-foreground">
-                Desbloqueá la <strong>Facturación AFIP Automática & Libro IVA Digital</strong> para ahorrar 5 hs/semana.
-              </p>
-            </div>
-          </div>
-          <Link href="/dashboard/apps?tab=packs">
-            <Button size="sm" className="bg-violet-600 hover:bg-violet-700 text-white font-semibold text-xs shrink-0">
-              Activar Pack Fiscal
-            </Button>
-          </Link>
         </div>
       )}
 
-      <div className="overflow-hidden rounded-lg border border-border bg-card">
-      <MotionList className="-mt-px -ml-px grid sm:grid-cols-2 lg:grid-cols-4">
+      {/* 4 KPI cards separadas con footer comparativo */}
+      <MotionList className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <KPICard
-          titulo="Ventas de hoy"
+          titulo="Ventas del período"
           valor={formatCurrency(s.resumenMes.totalVentas)}
           rawValue={s.resumenMes.totalVentas}
           subtitulo={`${s.resumenMes.totalFacturas} ventas cerradas`}
           icon={DollarSign}
           variacion={s.resumenMes.variacionVentas}
-          colorClass="text-green-700"
           href="/dashboard/ventas"
         />
         <KPICard
           titulo="Compras del período"
           valor={formatCurrency(s.resumenMes.totalCompras)}
           rawValue={s.resumenMes.totalCompras}
-          subtitulo="Facturas de compra"
+          subtitulo="Comprobantes de compra"
           icon={ShoppingCart}
           href="/dashboard/compras"
         />
@@ -1270,106 +1108,165 @@ export default function DashboardPage() {
           titulo="Impuestos (IVA)"
           valor={formatCurrency(s.resumenMes.ivaPagar)}
           rawValue={s.resumenMes.ivaPagar}
-          subtitulo={`Débito $${s.resumenMes.ivaDebito.toLocaleString()} | Crédito $${s.resumenMes.ivaCredito.toLocaleString()}`}
+          subtitulo={`Débito $${s.resumenMes.ivaDebito.toLocaleString("es-AR")} | Crédito $${s.resumenMes.ivaCredito.toLocaleString("es-AR")}`}
           icon={FileText}
-          colorClass={s.resumenMes.ivaPagar > 0 ? "text-red-700" : "text-green-700"}
           href="/dashboard/impuestos"
         />
         <KPICard
-          titulo="Ganancia estimada"
+          titulo="Margen bruto estimado"
           valor={formatCurrency(s.resumenMes.totalVentas - s.resumenMes.totalCompras)}
           rawValue={s.resumenMes.totalVentas - s.resumenMes.totalCompras}
-          subtitulo="Ventas − Compras del período"
+          subtitulo="Ventas − Compras"
           icon={s.resumenMes.totalVentas >= s.resumenMes.totalCompras ? TrendingUp : TrendingDown}
-          colorClass={s.resumenMes.totalVentas >= s.resumenMes.totalCompras ? "text-green-700" : "text-red-700"}
+          colorClass={
+            s.resumenMes.totalVentas >= s.resumenMes.totalCompras
+              ? ""
+              : "text-[var(--status-error-foreground)]"
+          }
         />
       </MotionList>
-      </div>
 
-      <Collapsible
-        open={analyticsOpen}
-        onOpenChange={setAnalyticsOpen}
-        className="w-full space-y-2 border rounded-lg p-4 bg-muted/10"
-      >
-        <CollapsibleTrigger asChild>
-          <Button variant="ghost" className="w-full flex justify-between p-0 h-auto font-semibold hover:bg-transparent">
-            <span className="flex items-center gap-2">
-              <BarChart3 className="h-5 w-5 text-muted-foreground" />
-              Más reportes y analítica avanzada
-            </span>
-            <ChevronDown className={`h-5 w-5 transition-transform duration-200 ${analyticsOpen ? "rotate-180" : ""}`} />
-          </Button>
-        </CollapsibleTrigger>
-        <CollapsibleContent className="space-y-6 pt-4 mt-2 border-t">
-      <AIInsightsWidget />
-
+      {/* Gráfico principal siempre visible + panel lateral de Salud & IVA */}
       <ScrollReveal>
         <div className="grid gap-6 lg:grid-cols-3">
           <Card className="lg:col-span-2">
-            <CardHeader className=" pb-4">
-              <CardTitle className="text-base font-semibold">Evolución de Ingresos (Facturado vs Mes)</CardTitle>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-base font-semibold">Evolución de Ingresos</CardTitle>
+              <p className="text-xs text-muted-foreground">Facturado mensual en ARS</p>
             </CardHeader>
-            <CardContent className="pt-6">
+            <CardContent className="pt-2">
               {s.ventasPorMes.length === 0 ? (
-                <div className="flex flex-col items-center justify-center h-48 text-muted-foreground text-sm gap-2">
+                <div className="flex flex-col items-center justify-center h-56 text-muted-foreground text-sm gap-2">
                   <BarChart3 className="h-10 w-10 opacity-20" />
                   <p>Emití tu primera factura para ver el gráfico</p>
-                  <Link href="/dashboard/ventas">
-                    <Button variant="outline" size="sm" className="text-xs mt-1">Ir a Facturación</Button>
-                  </Link>
+                  <Button variant="outline" size="sm" className="text-xs mt-1" asChild>
+                    <Link href="/dashboard/ventas">Ir a Facturación</Link>
+                  </Button>
                 </div>
               ) : (
-                <ResponsiveContainer width="100%" height={220}>
-                  <BarChart data={s.ventasPorMes} margin={{ top: 5, right: 10, left: 10, bottom: 5 }}>
-                    <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
-                    <XAxis dataKey="mes" className="text-xs" tick={{ fontSize: 11 }} />
-                    <YAxis className="text-xs" tick={{ fontSize: 11 }} tickFormatter={(v) => `$${(v / 1000).toFixed(0)}k`} />
+                <ChartContainer
+                  config={{ ventas: { label: "Ventas", color: "var(--chart-1)" } }}
+                  className="h-[240px] w-full aspect-auto"
+                >
+                  <BarChart data={s.ventasPorMes} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+                    <defs>
+                      <linearGradient id="claverRevGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="var(--chart-1)" stopOpacity={0.32} />
+                        <stop offset="100%" stopColor="var(--chart-1)" stopOpacity={0.05} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="3 3" />
+                    <XAxis
+                      dataKey="mes"
+                      axisLine={false}
+                      tickLine={false}
+                      tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
+                    />
+                    <YAxis
+                      axisLine={false}
+                      tickLine={false}
+                      tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
+                      tickFormatter={(v) => `$${(v / 1000).toFixed(0)}k`}
+                    />
                     <Tooltip
+                      cursor={{ fill: "var(--muted)", opacity: 0.35 }}
                       formatter={(v: number) => [formatCurrency(v), "Ventas"]}
                       contentStyle={{
-                        backgroundColor: "hsl(var(--card))",
-                        border: "1px solid hsl(var(--border))",
-                        borderRadius: "6px",
+                        backgroundColor: "var(--card)",
+                        border: "1px solid var(--border)",
+                        borderRadius: "10px",
+                        boxShadow: "var(--shadow-soft)",
                         fontSize: 12,
                       }}
                     />
-                    <Bar dataKey="ventas" radius={[6, 6, 0, 0]} animationDuration={800} animationEasing="ease-out">
+                    <Bar dataKey="ventas" radius={[8, 8, 0, 0]} animationDuration={700} animationEasing="ease-out">
                       {s.ventasPorMes.map((_, i) => (
-                        <Cell key={i} fill={i === s.ventasPorMes.length - 1 ? "hsl(var(--primary))" : "hsl(var(--primary) / 0.4)"} />
+                        <Cell
+                          key={i}
+                          fill={i === s.ventasPorMes.length - 1 ? "var(--chart-1)" : "url(#claverRevGrad)"}
+                          stroke={i === s.ventasPorMes.length - 1 ? "none" : "var(--chart-1)"}
+                          strokeOpacity={i === s.ventasPorMes.length - 1 ? 0 : 0.35}
+                        />
                       ))}
                     </Bar>
                   </BarChart>
-                </ResponsiveContainer>
+                </ChartContainer>
               )}
             </CardContent>
           </Card>
 
-          <Card className="border-border/50">
-            <CardHeader className=" pb-4">
-              <CardTitle className="text-base font-semibold">Carga Impositiva (IVA)</CardTitle>
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-base font-semibold">Salud operativa & IVA</CardTitle>
+              <p className="text-xs text-muted-foreground">Posición fiscal y estado general</p>
             </CardHeader>
-            <CardContent className="pt-6">
+            <CardContent className="pt-2 space-y-4">
+              <div className="flex items-center gap-3.5 rounded-lg border border-border/70 bg-muted/25 p-3">
+                <div className="relative h-14 w-14 shrink-0">
+                  <svg className="h-14 w-14 -rotate-90" viewBox="0 0 64 64">
+                    <circle cx="32" cy="32" r="26" fill="none" stroke="currentColor" className="text-muted" strokeWidth="5" />
+                    <circle
+                      cx="32"
+                      cy="32"
+                      r="26"
+                      fill="none"
+                      className={saludOperativa >= 85 ? "text-emerald-500" : saludOperativa >= 65 ? "text-amber-500" : "text-red-500"}
+                      strokeWidth="5"
+                      strokeLinecap="round"
+                      strokeDasharray={`${(saludOperativa / 100) * 163.36} 163.36`}
+                    />
+                  </svg>
+                  <span className={`absolute inset-0 flex items-center justify-center text-xs font-bold tabular-nums ${saludColorClass}`}>
+                    {saludOperativa}%
+                  </span>
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className={`text-xs font-semibold ${saludColorClass}`}>{saludLabel}</p>
+                  <p className="text-[11px] text-muted-foreground mt-0.5 leading-snug">
+                    Caja, stock, actividad de ventas e IVA
+                  </p>
+                </div>
+              </div>
+
               {s.resumenMes.ivaDebito + s.resumenMes.ivaCredito === 0 ? (
-                <div className="flex flex-col items-center justify-center h-48 text-muted-foreground text-sm gap-2">
-                  <FileText className="h-8 w-8 opacity-20" />
-                  <p className="text-center">IVA se calcula desde tus facturas</p>
+                <div className="flex flex-col items-center justify-center h-28 text-muted-foreground text-xs gap-1.5">
+                  <FileText className="h-6 w-6 opacity-25" />
+                  <p className="text-center">El IVA se calcula desde tus facturas</p>
                 </div>
               ) : (
-                <ResponsiveContainer width="100%" height={200}>
+                <ResponsiveContainer width="100%" height={140}>
                   <PieChart>
-                    <Pie data={ivaData} cx="50%" cy="50%" innerRadius={55} outerRadius={80} dataKey="value" paddingAngle={3} animationDuration={900} animationEasing="ease-out">
+                    <Pie
+                      data={ivaData}
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={38}
+                      outerRadius={56}
+                      dataKey="value"
+                      paddingAngle={3}
+                      animationDuration={750}
+                    >
                       {ivaData.map((entry, i) => (
                         <Cell key={i} fill={entry.color} />
                       ))}
                     </Pie>
-                    <Legend iconType="circle" iconSize={8} />
-                    <Tooltip formatter={(v: number) => formatCurrency(v)} />
+                    <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 11 }} />
+                    <Tooltip
+                      formatter={(v: number) => formatCurrency(v)}
+                      contentStyle={{
+                        backgroundColor: "var(--card)",
+                        border: "1px solid var(--border)",
+                        borderRadius: "10px",
+                        fontSize: 12,
+                      }}
+                    />
                   </PieChart>
                 </ResponsiveContainer>
               )}
-              <div className="mt-2 p-3 bg-muted rounded-lg text-center">
-                <p className="text-xs text-muted-foreground">Saldo a pagar</p>
-                <p className={`text-xl font-bold ${s.resumenMes.ivaPagar > 0 ? "text-red-700" : "text-green-700"}`}>
+
+              <div className="rounded-lg border border-border/70 bg-muted/35 p-3 text-center">
+                <p className="text-[11px] text-muted-foreground">Posición neta de IVA</p>
+                <p className={`mt-0.5 text-lg font-bold tabular-nums ${s.resumenMes.ivaPagar > 0 ? "text-[var(--status-error-foreground)]" : "text-[var(--status-success-foreground)]"}`}>
                   {s.resumenMes.ivaPagar > 0 ? "A pagar " : "A favor "}
                   {formatCurrency(Math.abs(s.resumenMes.ivaPagar))}
                 </p>
@@ -1379,46 +1276,79 @@ export default function DashboardPage() {
         </div>
       </ScrollReveal>
 
-      {s.topClientes.length > 0 && (
-        <ScrollReveal>
-          <Card className="border-border/50">
-            <CardHeader className="flex flex-row items-center justify-between pb-4">
-              <CardTitle className="text-base font-semibold">Distribuición de Cartera de Clientes</CardTitle>
-              <Link href="/dashboard/clientes">
-                <Button variant="outline" size="sm" className="h-8">Análisis completo</Button>
-              </Link>
-          </CardHeader>
-          <CardContent className="pt-5">
-            <div className="space-y-3">
-              {s.topClientes.map((c, i) => {
-                const pct = s.resumenMes.totalVentas > 0 ? (c.total / s.resumenMes.totalVentas) * 100 : 0
-                return (
-                  <div key={i} className="flex items-center gap-4">
-                    <div className="w-6 h-6 rounded-full bg-primary/10 text-primary text-xs font-bold flex items-center justify-center shrink-0">
-                      {i + 1}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center justify-between mb-1">
-                        <p className="font-medium text-sm truncate">{c.cliente}</p>
-                        <div className="flex items-center gap-2 shrink-0 ml-2">
-                          <Badge variant="secondary" className="text-xs">{c.facturas} fact.</Badge>
-                          <p className="font-bold text-sm">{formatCurrency(c.total)}</p>
+      {/* Fila inferior operativa: Cartera + Accesos a la izquierda, Alertas IA a la derecha */}
+      <div className="grid gap-6 lg:grid-cols-3">
+        <div className="space-y-6 lg:col-span-2">
+          {s.topClientes.length > 0 && (
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between pb-3">
+                <div>
+                  <CardTitle className="text-base font-semibold">Principales clientes</CardTitle>
+                  <p className="text-xs text-muted-foreground mt-0.5">Facturación acumulada del período</p>
+                </div>
+                <Button variant="outline" size="sm" className="h-8 text-xs" asChild>
+                  <Link href="/dashboard/clientes">Ver todos</Link>
+                </Button>
+              </CardHeader>
+              <CardContent className="pt-2">
+                <div className="space-y-3.5">
+                  {s.topClientes.map((c, i) => {
+                    const pct = s.resumenMes.totalVentas > 0 ? (c.total / s.resumenMes.totalVentas) * 100 : 0
+                    return (
+                      <div key={i} className="flex items-center gap-3">
+                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-muted text-xs font-semibold text-muted-foreground tabular-nums">
+                          {i + 1}
+                        </span>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center justify-between gap-2 mb-1.5">
+                            <p className="font-medium text-sm truncate">{c.cliente}</p>
+                            <div className="flex items-center gap-2 shrink-0">
+                              <Badge variant="secondary" className="text-[11px] font-medium tabular-nums">
+                                {c.facturas} fact.
+                              </Badge>
+                              <p className="font-semibold text-sm tabular-nums">{formatCurrency(c.total)}</p>
+                            </div>
+                          </div>
+                          <div className="h-1.5 bg-muted rounded-full overflow-hidden">
+                            <div className="h-full rounded-full bg-primary" style={{ width: `${Math.min(pct, 100)}%` }} />
+                          </div>
                         </div>
                       </div>
-                      <div className="h-1.5 bg-muted rounded-full">
-                        <div className="h-1.5 rounded-full bg-primary" style={{ width: `${Math.min(pct, 100)}%` }} />
-                      </div>
-                    </div>
-                  </div>
-                )
-              })}
-            </div>
-          </CardContent>
+                    )
+                  })}
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-sm font-semibold text-muted-foreground flex items-center gap-2">
+                <Rocket className="h-4 w-4 text-muted-foreground" />
+                Accesos rápidos de {rubroConfig.nombre}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="pt-1">
+              <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                {rubroConfig.quickActions.map((action) => (
+                  <Link
+                    key={action.label}
+                    href={action.href}
+                    className="group rounded-lg border border-border bg-background/60 px-3.5 py-2.5 text-sm font-medium hover:border-primary/40 hover:bg-primary/5 transition-all flex items-center justify-between"
+                  >
+                    <span className="truncate">{action.label}</span>
+                    <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
+                  </Link>
+                ))}
+              </div>
+            </CardContent>
           </Card>
-        </ScrollReveal>
-      )}
-        </CollapsibleContent>
-      </Collapsible>
+        </div>
+
+        <div>
+          <AIInsightsWidget />
+        </div>
+      </div>
 
       <PaywallModal
         open={reportesPaywallOpen}
@@ -1475,19 +1405,18 @@ function AIInsightsWidget() {
 
   return (
     <MotionCard>
-      <Card className="border-amber-500/20 relative overflow-hidden">
-        <div className="absolute inset-0 pointer-events-none" />
-        <CardHeader className="pb-3 border-b border-border/40 bg-amber-50/30 dark:bg-amber-900/10 flex flex-row items-center justify-between relative z-10">
-          <CardTitle className="text-sm font-semibold flex items-center gap-2 text-amber-700 dark:text-amber-500">
-            <Bot className="h-5 w-5 text-amber-500" />
+      <Card>
+        <CardHeader className="pb-3 border-b border-border/60 flex flex-row items-center justify-between">
+          <CardTitle className="text-sm font-semibold flex items-center gap-2">
+            <Bot className="h-4 w-4 text-primary" />
             Alertas IA
           </CardTitle>
-          <Link href="/dashboard/ia">
-            <Button variant="ghost" size="sm" className="text-xs gap-1">
+          <Button variant="ghost" size="sm" className="h-7 text-xs gap-1" asChild>
+            <Link href="/dashboard/ia">
               <Sparkles className="h-3 w-3" />
-              Ir al asistente
-            </Button>
-          </Link>
+              Abrir IA
+            </Link>
+          </Button>
         </CardHeader>
         <CardContent className="pt-0">
           {!loaded ? (

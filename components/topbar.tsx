@@ -37,6 +37,7 @@ import {
   Cloud,
   MoreHorizontal,
   Drama,
+  Plus,
 } from "lucide-react"
 import { performLogoutAndRedirect } from "@/lib/auth/session-client"
 import { useUIStore } from "@/lib/stores/ui-store"
@@ -113,13 +114,21 @@ export function Topbar({ onSearchClick, onMenuClick, modoLite, productosSku }: T
 
   const cajaBadge =
     cajaAbierta === null ? (
-      <Badge variant="outline" className="h-4 text-[10px] px-1">Caja…</Badge>
+      <Badge variant="outline" className="h-5 text-[11px] px-1.5 border-border text-muted-foreground">
+        Caja…
+      </Badge>
     ) : cajaAbierta ? (
-      <Badge variant="outline" className="h-4 text-[10px] px-1 bg-emerald-500/10 text-emerald-600 border-emerald-200">
+      <Badge
+        variant="outline"
+        className="h-5 text-[11px] px-1.5 bg-[var(--status-success-muted)] text-[var(--status-success-foreground)] border-[var(--status-success-border)]"
+      >
         Abierta
       </Badge>
     ) : (
-      <Badge variant="outline" className="h-4 text-[10px] px-1 bg-red-500/10 text-red-600 border-red-200">
+      <Badge
+        variant="outline"
+        className="h-5 text-[11px] px-1.5 bg-[var(--status-error-muted)] text-[var(--status-error-foreground)] border-[var(--status-error-border)]"
+      >
         Cerrada
       </Badge>
     )
@@ -149,8 +158,8 @@ export function Topbar({ onSearchClick, onMenuClick, modoLite, productosSku }: T
   )
 
   return (
-    <header className="app-topbar h-[52px] border-b flex items-center justify-between gap-2 px-3 sm:px-5 shrink-0 z-30 relative">
-      <div className="flex items-center gap-2 min-w-0">
+    <header className="app-topbar h-14 border-b flex items-center justify-between gap-3 px-4 sm:px-6 shrink-0 z-30 relative">
+      <div className="flex items-center gap-3 min-w-0">
         {onMenuClick && (
           <Button
             variant="ghost"
@@ -162,41 +171,48 @@ export function Topbar({ onSearchClick, onMenuClick, modoLite, productosSku }: T
             <span className="sr-only">Todos los módulos</span>
           </Button>
         )}
-        <div className="hidden lg:block min-w-0">
+        <button
+          type="button"
+          onClick={() => {
+            onSearchClick?.()
+            toggleCommandPalette()
+          }}
+          className="hidden sm:flex w-56 lg:w-72 items-center justify-between rounded-lg border border-border bg-muted/40 px-3 h-9 text-xs text-muted-foreground hover:bg-muted/70 transition-colors shrink-0"
+        >
+          <span className="inline-flex items-center gap-2 truncate">
+            <Search className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">Buscar módulos, clientes...</span>
+          </span>
+          <kbd className="pointer-events-none hidden md:inline-flex h-5 select-none items-center gap-0.5 rounded border border-border bg-card px-1.5 font-mono text-[10px] font-medium text-muted-foreground">
+            ⌘K
+          </kbd>
+        </button>
+        <div className="hidden xl:block min-w-0">
           <Breadcrumbs />
         </div>
         <ProductContextPill modoLite={modoLite} productosSku={productosSku} />
         <TrialTopbarPill />
       </div>
 
-      <div className="flex items-center gap-0.5 sm:gap-1 shrink-0">
+      <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
         <Button
           variant="ghost"
-          size={onMenuClick ? "icon" : "sm"}
-          className={onMenuClick ? "h-9 w-9 touch-target" : "h-8 gap-2 text-muted-foreground hover:text-foreground text-xs"}
+          size="icon"
+          className="sm:hidden h-9 w-9 touch-target text-muted-foreground"
           onClick={() => {
             onSearchClick?.()
             toggleCommandPalette()
           }}
+          aria-label="Buscar"
         >
-          <Search className="h-3.5 w-3.5" />
-          {!onMenuClick && (
-            <>
-              <span className="hidden lg:inline">Buscar</span>
-              <kbd className="hidden lg:inline pointer-events-none h-5 select-none items-center gap-0.5 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground">
-                Ctrl K
-              </kbd>
-            </>
-          )}
+          <Search className="h-4 w-4" />
         </Button>
-
-        <div className="h-4 w-px bg-border mx-0.5 hidden sm:block" />
 
         {/* Mantiene montado el modal de "Probar como" sin ocupar espacio en la barra */}
         <ExperienceSwitcher className="hidden" />
 
         {tieneModuloPosOCaja && (
-          <Button variant="ghost" size="sm" className="hidden sm:inline-flex h-8 gap-1.5 text-xs" asChild>
+          <Button variant="ghost" size="sm" className="hidden sm:inline-flex h-9 gap-1.5 text-xs" asChild>
             <Link href="/dashboard/caja">
               <Wallet className="h-3.5 w-3.5 text-muted-foreground" />
               {cajaBadge}
@@ -401,6 +417,17 @@ export function Topbar({ onSearchClick, onMenuClick, modoLite, productosSku }: T
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
+
+        <Button
+          size="sm"
+          className="hidden sm:inline-flex h-9 gap-1.5 rounded-lg bg-primary px-3.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90 ml-1"
+          asChild
+        >
+          <Link href={tieneModuloPosOCaja ? "/dashboard/pos" : "/dashboard/ventas"}>
+            <Plus className="h-3.5 w-3.5" />
+            Nueva Venta
+          </Link>
+        </Button>
       </div>
     </header>
   )

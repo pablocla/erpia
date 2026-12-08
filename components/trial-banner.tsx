@@ -13,6 +13,8 @@ import { usePathname } from "next/navigation"
 interface TrialBannerProps {
   /** Slug del sub-SaaS activo para checkout MP (ej. fiado, cobra, turnos). */
   subscribeSlug?: string
+  /** "sidebar" renderiza tarjeta compacta en el pie del sidebar desktop (estilo ClearTrack). */
+  variant?: "banner" | "sidebar"
 }
 
 interface AccessPayload {
@@ -25,7 +27,7 @@ interface AccessPayload {
   modoLite?: string | null
 }
 
-export function TrialBanner({ subscribeSlug = "fiado" }: TrialBannerProps) {
+export function TrialBanner({ subscribeSlug = "fiado", variant = "banner" }: TrialBannerProps) {
   const token = useAuthStore((s) => s.token)
   const pathname = usePathname()
   const { toast } = useToast()
@@ -122,6 +124,57 @@ export function TrialBanner({ subscribeSlug = "fiado" }: TrialBannerProps) {
       ? "Sumar módulos de pago"
       : "Activar plan"
     : "Suscribirme"
+
+  if (variant === "sidebar") {
+    const totalDias = Math.max(trial.trialDias || 14, 1)
+    const elapsedPct = vencido
+      ? 100
+      : Math.min(100, Math.max(8, Math.round(((totalDias - trial.diasRestantes) / totalDias) * 100)))
+
+    return (
+      <div
+        className="mx-3 mb-2 rounded-xl border border-sidebar-border bg-sidebar-accent/70 p-3 text-sidebar-foreground"
+        role="status"
+      >
+        <div className="flex items-center justify-between gap-2 text-xs">
+          <span className="font-semibold truncate">
+            {vencido ? "Prueba vencida" : "Prueba gratis"}
+          </span>
+          <span className="shrink-0 font-mono text-[11px] text-sidebar-foreground/75 tabular-nums">
+            {vencido ? "0d" : `${trial.diasRestantes}d`}
+          </span>
+        </div>
+        <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-sidebar-border">
+          <div
+            className={cn(
+              "h-full rounded-full transition-all",
+              vencido ? "bg-destructive" : "bg-sidebar-primary",
+            )}
+            style={{ width: `${elapsedPct}%` }}
+          />
+        </div>
+        <p className="mt-1.5 text-[11px] leading-snug text-sidebar-foreground/65">
+          {vencido
+            ? "Activá tu plan para seguir sin límites"
+            : `Vence en ${formatTrialCountdown(trial.diasRestantes)}`}
+        </p>
+        <Button
+          size="sm"
+          className="mt-2.5 h-8 w-full rounded-lg bg-sidebar-primary text-xs font-semibold text-sidebar-primary-foreground hover:bg-sidebar-primary/90"
+          onClick={() => void iniciarSuscripcion()}
+          disabled={subscribing}
+        >
+          {subscribing ? "Redirigiendo…" : ctaLabel}
+        </Button>
+        <Link
+          href="/dashboard/mi-plan"
+          className="mt-1.5 block text-center text-[11px] text-sidebar-foreground/65 hover:text-sidebar-foreground underline-offset-2 hover:underline"
+        >
+          Ver detalles de mi plan
+        </Link>
+      </div>
+    )
+  }
 
   return (
     <div

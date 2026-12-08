@@ -19,12 +19,9 @@ import { isOperationalDashboardRoute } from "@/lib/motion-config"
 import { useIsMobile, useIsTablet } from "@/hooks/use-mobile"
 import { useToast } from "@/hooks/use-toast"
 import { getAuthHeaders, useAuthStore } from "@/lib/stores/auth-store"
-import { Breadcrumbs } from "@/components/breadcrumbs"
-import { RecentlyViewed } from "@/components/recently-viewed"
 import { SidebarBrand, SidebarSearch, SidebarUserFooter } from "@/components/dashboard/sidebar-ui"
 import { SidebarCollapseSection } from "@/components/dashboard/sidebar-nav"
 import { DashboardAlertsHub } from "@/components/dashboard/dashboard-alerts-hub"
-import { SidebarEssentialsRow } from "@/components/dashboard/sidebar-essentials-row"
 import { SidebarLiteNav } from "@/components/dashboard/sidebar-lite-nav"
 import { SidebarUserCompact } from "@/components/dashboard/sidebar-user-compact"
 import { OnboardingTour } from "@/components/onboarding-tour"
@@ -140,12 +137,12 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           "sidebar-container flex flex-col z-20 shrink-0 h-full overflow-hidden bg-sidebar border-r border-sidebar-border",
           "transition-[width] duration-300 ease-[cubic-bezier(0.25,0.1,0.25,1)]",
           isPosShell ? "hidden" : "hidden md:flex",
-          effectiveSidebarOpen ? "w-[17.5rem]" : "w-[4.5rem]",
+          effectiveSidebarOpen ? "w-[15.5rem]" : "w-[4.5rem]",
         )}
       >
         <div
           className={cn(
-            "px-3 pt-3 pb-2",
+            "px-3 pt-3.5 pb-2.5",
             effectiveSidebarOpen ? "flex items-center gap-2" : "flex flex-col items-center gap-2",
           )}
         >
@@ -158,7 +155,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             <Button
               variant="ghost"
               size="icon"
-              className="h-8 w-8 shrink-0 rounded-md text-muted-foreground hover:text-foreground"
+              className="h-8 w-8 shrink-0 rounded-lg text-sidebar-foreground/65 hover:text-sidebar-foreground hover:bg-sidebar-accent"
               onClick={() => setSidebarOpen(!sidebarOpen)}
             >
               {sidebarOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
@@ -169,39 +166,33 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           )}
         </div>
 
-        {effectiveSidebarOpen && modoLite === "completo" && (
-          <SidebarSearch value={sidebarSearch} onChange={setSidebarSearch} className="pt-0" />
-        )}
-
         <ScrollArea className="flex-1 min-h-0">
           {modoLite === "completo" ? (
-            <>
-              <SidebarEssentialsRow rol={rol} sidebarOpen={effectiveSidebarOpen} />
-              <nav className="px-2 pb-3 space-y-0.5">
-                {modulosBuscados.map((modulo) => (
-                  <SidebarCollapseSection
-                    key={modulo.label}
-                    modulo={modulo}
-                    sidebarOpen={effectiveSidebarOpen}
-                    defaultExpanded={
-                      modulo.label === "Principal" ||
-                      modulo.label === "Claver Nicho" ||
-                      !!sidebarSearch
-                    }
-                  />
-                ))}
-                {sidebarSearch && modulosBuscados.length === 0 && (
-                  <p className="text-xs text-muted-foreground text-center py-4 px-2">
-                    Sin resultados para &ldquo;{sidebarSearch}&rdquo;
-                  </p>
-                )}
-              </nav>
-            </>
+            <nav className="px-2.5 py-2 space-y-1">
+              {modulosBuscados.map((modulo) => (
+                <SidebarCollapseSection
+                  key={modulo.label}
+                  modulo={modulo}
+                  sidebarOpen={effectiveSidebarOpen}
+                  defaultExpanded={
+                    modulo.label === "Principal" ||
+                    modulo.label === "Claver Nicho" ||
+                    !!sidebarSearch
+                  }
+                />
+              ))}
+              {sidebarSearch && modulosBuscados.length === 0 && (
+                <p className="text-xs text-sidebar-foreground/60 text-center py-4 px-2">
+                  Sin resultados para &ldquo;{sidebarSearch}&rdquo;
+                </p>
+              )}
+            </nav>
           ) : activeShell ? (
             <SidebarLiteNav shell={activeShell} sidebarOpen={effectiveSidebarOpen} />
           ) : null}
-          {modoLite === "completo" && <RecentlyViewed collapsed={!effectiveSidebarOpen} />}
         </ScrollArea>
+
+        {!demoIndustryId && effectiveSidebarOpen && <TrialBanner variant="sidebar" />}
 
         {effectiveSidebarOpen ? (
           <SidebarUserFooter
@@ -232,8 +223,12 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         >
           <div className="p-3 sm:p-6 dashboard-main-pb">
             {!isPosShell && !pathname.startsWith("/dashboard/fumigacion") && (
-              <div className="mx-auto w-full max-w-[1400px] mb-3 space-y-3">
-                {!demoIndustryId && <TrialBanner />}
+              <div className="mx-auto w-full max-w-[1400px] mb-3 space-y-2 empty:hidden">
+                {!demoIndustryId && (
+                  <div className="md:hidden">
+                    <TrialBanner />
+                  </div>
+                )}
                 <EspecialistaLaunchBanner
                   forceOpen={freshSignup}
                   disabled={Boolean(demoIndustryId) || !freshSignup}
@@ -241,7 +236,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 <DashboardAlertsHub />
               </div>
             )}
-            {!isPosShell && modoLite === "completo" && <Breadcrumbs className="mb-4 max-lg:mb-3" />}
             {!isPosShell && isLiteShell && !pathname.startsWith("/dashboard/fumigacion") && (
               <LiteBreadcrumb
                 modoLite={modoLite}
@@ -306,14 +300,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               <div className="flex items-center gap-2 px-3 pt-3 pb-2">
                 <div className="flex-1 min-w-0">
                   <SidebarBrand branding={sidebarBranding} logoUrl={temaConfig.logoUrl} />
-                  <p className="text-[11px] text-muted-foreground mt-0.5">
+                  <p className="text-[11px] text-sidebar-foreground/60 mt-0.5">
                     {isLiteShell ? activeShell!.marca : "Todos los módulos"}
                   </p>
                 </div>
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="h-8 w-8 shrink-0 rounded-lg"
+                  className="h-8 w-8 shrink-0 rounded-lg text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent"
                   onClick={() => setMobileSidebarOpen(false)}
                 >
                   <X className="h-4 w-4" />
@@ -326,34 +320,26 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
               <ScrollArea className="flex-1 min-h-0">
                 {modoLite === "completo" ? (
-                  <>
-                    <SidebarEssentialsRow
-                      rol={rol}
-                      sidebarOpen
-                      onNavigate={() => setMobileSidebarOpen(false)}
-                    />
-                    <nav className="px-2 pb-3 space-y-0.5">
-                      {modulosBuscados.map((modulo) => (
-                        <SidebarCollapseSection
-                          key={modulo.label}
-                          modulo={modulo}
-                          sidebarOpen
-                          defaultExpanded={
-                            modulo.label === "Principal" ||
-                            modulo.label === "Claver Nicho" ||
-                            !!sidebarSearch
-                          }
-                          onNavigate={() => setMobileSidebarOpen(false)}
-                        />
-                      ))}
-                      {sidebarSearch && modulosBuscados.length === 0 && (
-                        <p className="text-xs text-muted-foreground text-center py-4 px-2">
-                          Sin resultados para &ldquo;{sidebarSearch}&rdquo;
-                        </p>
-                      )}
-                    </nav>
-                    <RecentlyViewed collapsed={false} />
-                  </>
+                  <nav className="px-2 pb-3 space-y-0.5">
+                    {modulosBuscados.map((modulo) => (
+                      <SidebarCollapseSection
+                        key={modulo.label}
+                        modulo={modulo}
+                        sidebarOpen
+                        defaultExpanded={
+                          modulo.label === "Principal" ||
+                          modulo.label === "Claver Nicho" ||
+                          !!sidebarSearch
+                        }
+                        onNavigate={() => setMobileSidebarOpen(false)}
+                      />
+                    ))}
+                    {sidebarSearch && modulosBuscados.length === 0 && (
+                      <p className="text-xs text-sidebar-foreground/60 text-center py-4 px-2">
+                        Sin resultados para &ldquo;{sidebarSearch}&rdquo;
+                      </p>
+                    )}
+                  </nav>
                 ) : activeShell ? (
                   <SidebarLiteNav
                     shell={activeShell}

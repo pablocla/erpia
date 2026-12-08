@@ -28,16 +28,16 @@ export function SidebarUserCompact({ onLogout }: { onLogout: () => void }) {
   const initials = user?.nombre ? getInitials(user.nombre) : initial
 
   return (
-    <div className="p-2 border-t border-border/40">
+    <div className="p-2 border-t border-sidebar-border">
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button
             variant="ghost"
             size="icon"
-            className="h-9 w-full rounded-lg"
+            className="h-9 w-full rounded-lg hover:bg-sidebar-accent"
             aria-label={`Cuenta de ${user?.nombre ?? "usuario"}`}
           >
-            <span className="flex h-7 w-7 items-center justify-center rounded-full text-[10px] font-semibold text-primary ring-1 ring-primary/15">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-sidebar-accent text-[10px] font-semibold text-sidebar-accent-foreground">
               {initials}
             </span>
           </Button>

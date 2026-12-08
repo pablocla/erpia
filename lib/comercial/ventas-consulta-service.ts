@@ -75,7 +75,12 @@ export async function submitVentasConsulta(input: VentasConsultaInput): Promise<
     "web@claver.com.ar",
   )
 
-  void notifyAnalistasFunnel("consulta_web", lead)
+  await Promise.race([
+    Promise.resolve(notifyAnalistasFunnel("consulta_web", lead)).catch((err) => {
+      console.error("[VentasConsulta] Error notificando funnel:", err)
+    }),
+    new Promise<void>((resolve) => setTimeout(resolve, 4000)),
+  ])
   return lead
 }
 

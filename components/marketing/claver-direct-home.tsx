@@ -29,6 +29,7 @@ import {
   PRICING_META,
   formatArs,
 } from "@/lib/marketing/pricing-catalog"
+import { INTAKE_BOT_OPEN_EVENT } from "@/lib/marketing/intake-bot-engine"
 
 type BillingCycle = "monthly" | "annual"
 
@@ -256,7 +257,7 @@ export function ClaverDirectHome({
                 </Button>
               </div>
 
-              <div className="mt-4">
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
                 <Link
                   href="/demo"
                   className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--foreground)] underline-offset-4 hover:underline"
@@ -264,6 +265,14 @@ export function ClaverDirectHome({
                   <Play className="h-3.5 w-3.5" aria-hidden />
                   Probar una demo en vivo sin crear cuenta →
                 </Link>
+                <button
+                  type="button"
+                  onClick={() => window.dispatchEvent(new Event(INTAKE_BOT_OPEN_EVENT))}
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-primary underline-offset-4 hover:underline"
+                >
+                  <MessageCircle className="h-3.5 w-3.5" aria-hidden />
+                  ¿Tenés una duda? Hablá con el asistente ahora
+                </button>
               </div>
             </div>
 
@@ -663,8 +672,14 @@ export function ClaverDirectHome({
                     </a>
                   </Button>
                 ) : (
-                  <Button variant="outline" size="sm" asChild>
-                    <Link href="/claver/contacto">Hablar con ventas</Link>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => window.dispatchEvent(new Event(INTAKE_BOT_OPEN_EVENT))}
+                  >
+                    <MessageCircle className="mr-1.5 h-4 w-4" aria-hidden />
+                    Dejar consulta acá
                   </Button>
                 )}
               </div>

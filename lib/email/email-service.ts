@@ -81,18 +81,69 @@ async function getTransporter() {
 
 // ─── Public API ──────────────────────────────────────────────────────────────
 
+function getResendApiKey(): string | null {
+  const key = process.env.RESEND_API_KEY?.trim()
+  return key ? key : null
+}
+
+async function sendViaResend(options: EmailOptions): Promise<EmailResult> {
+  const apiKey = getResendApiKey()
+  if (!apiKey) return { ok: false, error: "RESEND_API_KEY no configurada" }
+
+  const from =
+    process.env.RESEND_FROM?.trim() ||
+    process.env.SMTP_FROM?.trim() ||
+    `${BRAND_EMAIL_FROM} <notificaciones@claver.com.ar>`
+  const to = Array.isArray(options.to) ? options.to : [options.to]
+
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from,
+        to,
+        subject: options.subject,
+        html: options.html,
+        text: options.text || options.html.replace(/<[^>]+>/g, ""),
+        ...(options.replyTo ? { reply_to: options.replyTo } : {}),
+      }),
+    })
+
+    const data = await res.json().catch(() => ({}))
+    if (!res.ok) {
+      return {
+        ok: false,
+        error: (data as { message?: string; error?: string })?.message || `Resend HTTP ${res.status}`,
+      }
+    }
+    return { ok: true, messageId: (data as { id?: string })?.id }
+  } catch (error) {
+    return { ok: false, error: error instanceof Error ? error.message : "Error de red con Resend" }
+  }
+}
+
 export const emailService = {
   /**
    * Check if email sending is configured
    */
   isConfigured(): boolean {
-    return getSmtpConfig() !== null
+    return getResendApiKey() !== null || getSmtpConfig() !== null
   },
 
   /**
    * Send a single email
    */
   async enviar(options: EmailOptions): Promise<EmailResult> {
+    if (getResendApiKey()) {
+      const resendResult = await sendViaResend(options)
+      if (resendResult.ok) return resendResult
+      console.warn("[EmailService] Resend falló, intentando SMTP si existe:", resendResult.error)
+      if (!getSmtpConfig()) return resendResult
+    }
     const transporter = await getTransporter()
     if (!transporter) {
       console.warn("[EmailService] SMTP no configurado — email no enviado:", options.subject)

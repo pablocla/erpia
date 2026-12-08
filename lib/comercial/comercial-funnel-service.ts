@@ -105,27 +105,33 @@ export async function notifyAnalistasFunnel(
       : "",
   ].join("")
 
-  void emailService.enviar({
-    to: emails,
-    subject: `[Claver] ${label} — ${lead.nombre}`,
-    replyTo: lead.email ?? undefined,
-    html: emailLayout(
-      `
+  await emailService
+    .enviar({
+      to: emails,
+      subject: `[Claver] ${label} — ${lead.nombre}`,
+      replyTo: lead.email ?? undefined,
+      html: emailLayout(
+        `
         <h2 style="margin:0 0 8px;font-size:18px;">${label}</h2>
         <p style="margin:0 0 16px;color:#64748b;font-size:14px;">Registrado en Claver Cloud automáticamente.</p>
         <table style="width:100%;border-collapse:collapse;font-size:14px;">${tabla}</table>
         ${notasHtml}
         <p style="margin:24px 0 0;">${botones}</p>
       `,
-      { preheader: `${label}: ${lead.nombre}` },
-    ),
-  })
+        { preheader: `${label}: ${lead.nombre}` },
+      ),
+    })
+    .catch((err) => {
+      console.error("[Funnel] Error email:", err)
+    })
 
   try {
     const chatIds = await getAnalystChatIds(emails)
-    const tg = `<b>📣 ${label}</b>\n\n<b>${lead.nombre}</b>\n${lead.email ?? ""}\n${lead.negocio ?? ""}\nOrigen: ${lead.origen} · Etapa: ${lead.etapa}${extra?.empresaId ? `\nTenant #${extra.empresaId}` : ""}`
-    for (const chatId of chatIds) {
-      void telegramService.sendMessage(chatId, tg, "HTML").catch(() => {})
+    if (chatIds.length > 0) {
+      const tg = `<b>📣 ${label}</b>\n\n<b>${lead.nombre}</b>\n${lead.email ?? ""}\n${lead.negocio ?? ""}\nOrigen: ${lead.origen} · Etapa: ${lead.etapa}${extra?.empresaId ? `\nTenant #${extra.empresaId}` : ""}`
+      await Promise.allSettled(
+        chatIds.map((chatId) => telegramService.sendMessage(chatId, tg, "HTML")),
+      )
     }
   } catch {
     /* ignore */

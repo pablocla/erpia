@@ -9,6 +9,7 @@ import { CommandPalette } from '@/components/command-palette'
 import { PageTrackerProvider } from '@/components/page-tracker-provider'
 import { MetaPixel } from '@/components/meta-pixel'
 import { ChatWidget } from '@/components/chat-widget'
+import { PublicIntakeBot } from '@/components/marketing/public-intake-bot'
 import { getEffectiveLocale } from '@/lib/i18n/request-locale'
 import { I18nProvider } from '@/components/i18n-provider'
 import './globals.css'
@@ -115,6 +116,7 @@ export default async function RootLayout({
               <MetaPixel />
               <CommandPalette />
               <ChatWidget />
+              <PublicIntakeBot />
               <ReportErrorButton />
               <Toaster />
             </ThemeConfigProvider>

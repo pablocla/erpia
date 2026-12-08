@@ -36,38 +36,37 @@ export const viewport = {
 };
 
 export const metadata: Metadata = {
-  // Holding-aware root defaults (Soft /software keeps its own Tier A overrides).
-  // Avoid Fiado-first / ERP residual so Soft Ads + Holding home aren't polluted.
   title: {
-    default: 'Claver — Soft · Energy · Infra · Blockchain',
+    default: 'Claver — Software de gestión, POS y Factura ARCA para Argentina',
     template: '%s | Claver',
   },
   description:
-    'Holding Claver: software de gestión (Soft) y orquestación Works (Energy, Infra, Blockchain).',
+    'Software comercial y ERP para PyMEs en Argentina: punto de venta, stock, concesionarias, oficios, gimnasios y facturación electrónica ARCA.',
   keywords: [
     'Claver',
-    'Claver Soft',
     'software PyME Argentina',
-    'POS Argentina',
-    'Energy solar partners',
-    'Infra obra partners',
-    'Blockchain partners',
+    'sistema POS Argentina',
+    'factura electronica ARCA AFIP',
+    'control de stock y caja',
+    'software concesionaria autos Argentina',
+    'software oficios servicios',
+    'software gimnasio socios',
   ],
   authors: [{ name: 'Claver' }],
   openGraph: {
-    title: 'Claver — Soft · Energy · Infra · Blockchain',
+    title: 'Claver — Software de gestión, POS y Factura ARCA para Argentina',
     description:
-      'Holding Claver: Soft (gestión) y Works (Energy, Infra, Blockchain) con partners.',
-    url: 'https://claver.ar',
+      'Elegí tu rubro, probá la demo en vivo o activá tu plan desde $12.900/mes + IVA.',
+    url: 'https://claver.com.ar',
     siteName: 'Claver',
     locale: 'es_AR',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Claver — Soft · Energy · Infra · Blockchain',
+    title: 'Claver — Software de gestión, POS y Factura ARCA para Argentina',
     description:
-      'Soft para gestionar tu PyME. Works para proyectos con partners (Energy, Infra, Blockchain).',
+      'POS, stock, concesionarias, oficios, gimnasios y factura electrónica ARCA en ARS.',
   },
   manifest: '/manifest.json',
   appleWebApp: {

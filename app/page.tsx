@@ -1,23 +1,27 @@
 import type { Metadata } from "next"
-import { HoldingHome } from "@/components/works/holding-home"
-import { CLAVER_GROUP } from "@/lib/marketing/brand-system"
+import { ClaverDirectHome } from "@/components/marketing/claver-direct-home"
+import { OFERTA_POS_ANCLA, SETUP_FEE_ARS } from "@/lib/comercial/ofertas-comerciales"
 import { getSiteUrl } from "@/lib/marketing/landing-seo"
 
 const siteUrl = getSiteUrl()
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: `${CLAVER_GROUP.name} — Soft · Energy · Infra · Blockchain`,
+  title: "Claver — Software de gestión, POS y Factura ARCA para Argentina",
   description:
-    "Holding Claver: software de gestión (Soft) y orquestación Works (Energy, Infra, Blockchain).",
+    "Elegí tu rubro, probá la demo en vivo o activá tu plan desde $12.900/mes + IVA. POS, stock, concesionarias, servicios, gimnasios y factura electrónica ARCA.",
   alternates: { canonical: "/" },
 }
 
 /**
- * Holding home (Soft | Energy | Infra | Blockchain).
- * Soft landing moved to /software (LandingHomePuertas) — Soft door deep-links there.
- * /login /dashboard /claver/apps unchanged.
+ * Home comercial direccional (claver.com.ar): rubro, demo viva, precio en ARS + IVA y alta/compra directa.
+ * Portal institucional de holding movido a /holding.
  */
 export default function HomePage() {
-  return <HoldingHome />
+  return (
+    <ClaverDirectHome
+      posMonthly={OFERTA_POS_ANCLA.precioPackArs ?? 12_900}
+      setupFeeArs={SETUP_FEE_ARS}
+    />
+  )
 }

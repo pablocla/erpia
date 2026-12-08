@@ -8,6 +8,7 @@ type PixelPack = { contentName: string; contentId: string; category: string }
 
 const PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID
 const PIXEL_PATHS = new Set([
+  "/",
   "/software",
   "/f",
   "/f/servicios",

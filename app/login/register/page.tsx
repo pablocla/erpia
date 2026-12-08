@@ -27,6 +27,7 @@ function RegisterPageContent() {
   const nextParam = searchParams.get("next")
   const safeNext =
     nextParam?.startsWith("/") && !nextParam.startsWith("//") ? nextParam : null
+  const wantsBillingCheckout = Boolean(safeNext?.startsWith("/dashboard/mi-plan"))
   const { loginConToken, loginConGoogle } = useAuth()
 
   const [form, setForm] = useState({
@@ -154,6 +155,9 @@ function RegisterPageContent() {
           const r = await activarProductoDesdeIntent(result.token, activarParam)
           if (r.landingPath) dest = r.landingPath
         }
+        if (wantsBillingCheckout && safeNext) {
+          dest = safeNext
+        }
 
         try {
           localStorage.setItem("claver_fresh_signup", "1")
@@ -201,6 +205,9 @@ function RegisterPageContent() {
         }
         dest = r.landingPath ?? activarIntent.landingPath
       }
+      if (wantsBillingCheckout && safeNext) {
+        dest = safeNext
+      }
 
       try {
         localStorage.setItem("claver_fresh_signup", "1")
@@ -228,12 +235,18 @@ function RegisterPageContent() {
       <Card className="w-full max-w-md">
         <CardHeader>
           <CardTitle>
-            {activarIntent ? `Probar ${activarIntent.marca}` : "Crear cuenta"}
+            {wantsBillingCheckout
+              ? "Creá tu cuenta para activar tu plan"
+              : activarIntent
+                ? `Probar ${activarIntent.marca}`
+                : "Crear cuenta"}
           </CardTitle>
           <CardDescription>
-            {activarIntent
-              ? `${activarIntent.lema ?? activarIntent.productName} — ${mensajeActivarTrial(activarParam)}`
-              : "Registrá tu empresa para empezar a usar el sistema"}
+            {wantsBillingCheckout
+              ? "En el siguiente paso elegís mensual o anual y pagás con Mercado Pago."
+              : activarIntent
+                ? `${activarIntent.lema ?? activarIntent.productName} — ${mensajeActivarTrial(activarParam)}`
+                : "Registrá tu empresa para empezar a usar el sistema"}
           </CardDescription>
         </CardHeader>
         <CardContent>

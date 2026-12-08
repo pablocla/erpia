@@ -203,6 +203,32 @@ export const RUBROS_SIGNUP: RubroSignup[] = [
     marca: "Claver Mayorista",
     lema: "Cobrá a tus clientes comerciales por WhatsApp.",
   },
+  {
+    id: "concesionaria",
+    aliases: ["autos", "agencia", "agencia_autos", "automotor", "usados"],
+    label: "Agencia de Autos / Concesionaria",
+    emoji: "🚘",
+    descripcion: "Stock USD/ARS, Mercado Libre Autos, tasador y CRM WhatsApp",
+    rubroEmpresa: "concesionaria",
+    engancheId: "niche.concesionaria",
+    modoLite: "niche",
+    landingPath: "/dashboard/concesionaria",
+    marca: "Claver Autos",
+    lema: "Publicá, tasá y cerrá autos desde un solo lugar.",
+  },
+  {
+    id: "ong_reprocann",
+    aliases: ["reprocann", "ong", "cultivo_solidario"],
+    label: "ONG REPROCANN",
+    emoji: "🌿",
+    descripcion: "Pacientes, trazabilidad de cultivo y cupos REPROCANN",
+    rubroEmpresa: "ong_reprocann",
+    engancheId: "niche.ong_reprocann",
+    modoLite: "niche",
+    landingPath: "/dashboard/ong-reprocann",
+    marca: "Clavergrow ONG",
+    lema: "Trazabilidad y socios REPROCANN en regla.",
+  },
 ]
 
 const BY_KEY = new Map<string, RubroSignup>()

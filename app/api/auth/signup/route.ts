@@ -148,6 +148,11 @@ export async function POST(request: NextRequest) {
         const r = await assignReferralToEmpresa(empresaId, ref)
         if (r.assigned) {
           await setSignupOrigen(empresaId, "partner_ref", `ref:${ref.trim()}|partner:${r.partnerId}`)
+        } else {
+          // G-06: ref viral de empresa (EMP_{id}, footer de /p/trabajo). No es código de partner:
+          // se registra el origen en ParametroFiscal sin tocar referredByPartnerId ni comisiones.
+          const { registrarReferidoEmpresa } = await import("@/lib/comercial/referido-empresa")
+          await registrarReferidoEmpresa(empresaId, ref)
         }
       } catch (err) {
         console.warn("[signup] ref partner no asignado:", err)

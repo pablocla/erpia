@@ -1,6 +1,10 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { verificarToken } from "@/lib/auth/middleware"
+import { getAuthContext } from "@/lib/auth/empresa-guard"
 import { pdfService } from "@/lib/printer/pdf-service"
+import {
+  comprobanteImpresionEsDeEmpresa,
+  esTipoImpresionConComprobante,
+} from "@/lib/printer/comprobante-impresion-tenant"
 import { z } from "zod"
 
 const schema = z.object({
@@ -8,13 +12,67 @@ const schema = z.object({
   id: z.number().int().positive(),
 })
 
+type TipoImpresion = z.infer<typeof schema>["tipo"]
+
+const noEncontrado = () => NextResponse.json({ error: "Comprobante no encontrado" }, { status: 404 })
+
+/**
+ * P0 tenant: el comprobante tiene que existir y ser de la empresa de la sesión.
+ * etiqueta-proceso no lee la base (arma la etiqueta con los datos del body).
+ */
+async function puedeImprimir(tipo: TipoImpresion, id: number, empresaId: number): Promise<boolean> {
+  if (!esTipoImpresionConComprobante(tipo)) return true
+  return comprobanteImpresionEsDeEmpresa(tipo, id, empresaId)
+}
+
+async function generar(tipo: TipoImpresion, id: number, body?: Record<string, unknown>) {
+  switch (tipo) {
+    case "factura":
+      return pdfService.generarFacturaPDF({ facturaId: id })
+    case "nc":
+      return pdfService.generarNCPDF(id)
+    case "nd":
+      return pdfService.generarNDPDF(id)
+    case "remito":
+      return pdfService.generarRemitoPDF(id)
+    case "presupuesto":
+      return pdfService.generarPresupuestoPDF(id)
+    case "oc":
+      return pdfService.generarOCPDF(id)
+    case "remito-transferencia":
+      return pdfService.generarRemitoTransferenciaPDF(id)
+    case "remito-entrada":
+      return pdfService.generarRemitoEntradaPDF(id)
+    case "pedido":
+      return pdfService.generarPedidoPDF(id)
+    case "recibo":
+      return pdfService.generarReciboPDF(id)
+    case "orden-pago":
+      return pdfService.generarOrdenPagoPDF(id)
+    case "certificado-retencion-recibo":
+      return pdfService.generarCertificadoRetencionReciboPDF(id)
+    case "certificado-retencion-op":
+      return pdfService.generarCertificadoRetencionOPPDF(id)
+    case "etiqueta-proceso": {
+      const d = ((body?.datos ?? {}) as Record<string, string | undefined>)
+      return pdfService.generarEtiquetaProcesoPDF({
+        procesoId: id,
+        producto: d.producto ?? "Producto / Componente Genérico",
+        fecha: d.fecha ?? new Date().toLocaleDateString("es-AR"),
+        qrData: d.qrData,
+        codigoBarras: d.codigoBarras,
+      })
+    }
+  }
+}
+
 // ─── GET — Generar comprobante PDF/HTML por tipo+id ─────────────────────────
 
 export async function GET(request: NextRequest) {
-  try {
-    const usuario = await verificarToken(request)
-    if (!usuario) return NextResponse.json({ error: "No autorizado" }, { status: 401 })
+  const ctx = await getAuthContext(request)
+  if (!ctx.ok) return ctx.response
 
+  try {
     const { searchParams } = new URL(request.url)
     const tipo = searchParams.get("tipo") ?? ""
     const id = parseInt(searchParams.get("id") ?? "0", 10)
@@ -24,50 +82,15 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: "Parámetros inválidos (tipo: factura|nc|nd|remito|presupuesto|oc|remito-transferencia|remito-entrada, id: número)" }, { status: 400 })
     }
 
-    let result
-    switch (parsed.data.tipo) {
-      case "factura":
-        result = await pdfService.generarFacturaPDF({ facturaId: parsed.data.id })
-        break
-      case "nc":
-        result = await pdfService.generarNCPDF(parsed.data.id)
-        break
-      case "nd":
-        result = await pdfService.generarNDPDF(parsed.data.id)
-        break
-      case "remito":
-        result = await pdfService.generarRemitoPDF(parsed.data.id)
-        break
-      case "presupuesto":
-        result = await pdfService.generarPresupuestoPDF(parsed.data.id)
-        break
-      case "oc":
-        result = await pdfService.generarOCPDF(parsed.data.id)
-        break
-      case "remito-transferencia":
-        result = await pdfService.generarRemitoTransferenciaPDF(parsed.data.id)
-        break
-      case "remito-entrada":
-        result = await pdfService.generarRemitoEntradaPDF(parsed.data.id)
-        break
-      case "pedido":
-        result = await pdfService.generarPedidoPDF(parsed.data.id)
-        break
-      case "recibo":
-        result = await pdfService.generarReciboPDF(parsed.data.id)
-        break
-      case "orden-pago":
-        result = await pdfService.generarOrdenPagoPDF(parsed.data.id)
-        break
-      case "certificado-retencion-recibo":
-        result = await pdfService.generarCertificadoRetencionReciboPDF(parsed.data.id)
-        break
-      case "certificado-retencion-op":
-        result = await pdfService.generarCertificadoRetencionOPPDF(parsed.data.id)
-        break
-      case "etiqueta-proceso":
-        return NextResponse.json({ error: "Por favor, use POST para etiqueta-proceso enviando los datos requeridos" }, { status: 400 })
+    if (parsed.data.tipo === "etiqueta-proceso") {
+      return NextResponse.json({ error: "Por favor, use POST para etiqueta-proceso enviando los datos requeridos" }, { status: 400 })
     }
+
+    if (!(await puedeImprimir(parsed.data.tipo, parsed.data.id, ctx.auth.empresaId))) {
+      return noEncontrado()
+    }
+
+    const result = await generar(parsed.data.tipo, parsed.data.id)
 
     if (!result) {
       return NextResponse.json({ error: "Tipo de comprobante no soportado" }, { status: 400 })
@@ -90,68 +113,21 @@ export async function GET(request: NextRequest) {
 // ─── POST — Generar y retornar metadata + HTML en JSON ──────────────────────
 
 export async function POST(request: NextRequest) {
-  try {
-    const usuario = await verificarToken(request)
-    if (!usuario) return NextResponse.json({ error: "No autorizado" }, { status: 401 })
+  const ctx = await getAuthContext(request)
+  if (!ctx.ok) return ctx.response
 
-    const body = await request.json()
+  try {
+    const body = (await request.json().catch(() => ({}))) as Record<string, unknown>
     const parsed = schema.safeParse(body)
     if (!parsed.success) {
       return NextResponse.json({ error: "Datos inválidos", detalles: parsed.error.errors }, { status: 400 })
     }
 
-    let result
-    switch (parsed.data.tipo) {
-      case "factura":
-        result = await pdfService.generarFacturaPDF({ facturaId: parsed.data.id })
-        break
-      case "nc":
-        result = await pdfService.generarNCPDF(parsed.data.id)
-        break
-      case "nd":
-        result = await pdfService.generarNDPDF(parsed.data.id)
-        break
-      case "remito":
-        result = await pdfService.generarRemitoPDF(parsed.data.id)
-        break
-      case "presupuesto":
-        result = await pdfService.generarPresupuestoPDF(parsed.data.id)
-        break
-      case "oc":
-        result = await pdfService.generarOCPDF(parsed.data.id)
-        break
-      case "remito-transferencia":
-        result = await pdfService.generarRemitoTransferenciaPDF(parsed.data.id)
-        break
-      case "remito-entrada":
-        result = await pdfService.generarRemitoEntradaPDF(parsed.data.id)
-        break
-      case "pedido":
-        result = await pdfService.generarPedidoPDF(parsed.data.id)
-        break
-      case "recibo":
-        result = await pdfService.generarReciboPDF(parsed.data.id)
-        break
-      case "orden-pago":
-        result = await pdfService.generarOrdenPagoPDF(parsed.data.id)
-        break
-      case "certificado-retencion-recibo":
-        result = await pdfService.generarCertificadoRetencionReciboPDF(parsed.data.id)
-        break
-      case "certificado-retencion-op":
-        result = await pdfService.generarCertificadoRetencionOPPDF(parsed.data.id)
-        break
-      case "etiqueta-proceso":
-        const d = body.datos ?? {}
-        result = await pdfService.generarEtiquetaProcesoPDF({
-          procesoId: parsed.data.id,
-          producto: d.producto ?? "Producto / Componente Genérico",
-          fecha: d.fecha ?? new Date().toLocaleDateString("es-AR"),
-          qrData: d.qrData,
-          codigoBarras: d.codigoBarras
-        })
-        break
+    if (!(await puedeImprimir(parsed.data.tipo, parsed.data.id, ctx.auth.empresaId))) {
+      return noEncontrado()
     }
+
+    const result = await generar(parsed.data.tipo, parsed.data.id, body)
 
     if (!result) {
       return NextResponse.json({ error: "Tipo no soportado" }, { status: 400 })

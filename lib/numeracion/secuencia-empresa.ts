@@ -1,5 +1,5 @@
 /**
- * Secuencias atómicas por empresa — sin schema nuevo (Agro Fase 0).
+ * Secuencias atómicas por empresa — sin schema nuevo (Agro Fase 0, extendida en fix/numeracion-atomica).
  *
  * Persiste el último número emitido en `ParametroFiscal`
  * (@@unique([empresaId, clave, pais]) con pais = "AR", categoria = "secuencia").
@@ -32,6 +32,12 @@ export interface SecuenciaOpts {
   /** Mayor número ya emitido para la empresa (piso de la secuencia). */
   maxActual: () => Promise<number>
   descripcion?: string
+  /**
+   * true → `maxActual` sólo se usa como piso al CREAR la secuencia (primera vez por empresa/clave).
+   * Para documentos cuyo formato incluye la empresa y es único global (REC-E1-000001) no hace falta
+   * volver a consultar el máximo en cada emisión.
+   */
+  pisoSoloAlCrear?: boolean
 }
 
 const MAX_INTENTOS = 3
@@ -69,6 +75,7 @@ export async function siguienteNumeroEmpresa(db: SecuenciaDb, opts: SecuenciaOpt
     }
 
     // 3) Piso: nunca repetir un número emitido por otro camino
+    if (opts.pisoSoloAlCrear) return valor
     const max = Math.trunc(Number(await opts.maxActual()) || 0)
     if (valor <= max) {
       valor = max + 1

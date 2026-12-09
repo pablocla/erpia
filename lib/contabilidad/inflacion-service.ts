@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma"
+import { siguienteNumeroAsiento } from "@/lib/numeracion/asiento-numero"
 
 /* ═══════════════════════════════════════════════════════════════════════════
    AJUSTE POR INFLACIÓN (RT 6 / NIC 29) — Reexpresión en moneda homogénea
@@ -119,20 +120,17 @@ export async function aplicarAjuste(empresaId: number, ajusteId: number) {
   const [anio, mes] = ajuste.periodo.split("-").map(Number)
   const fechaAsiento = new Date(anio, mes - 1, 28) // Último día hábil aprox
 
-  const ultimoAsiento = await prisma.asientoContable.findFirst({
-    where: { empresaId },
-    orderBy: { numero: "desc" },
-  })
-  const siguienteNumero = (ultimoAsiento?.numero ?? 0) + 1
-
-  const asiento = await prisma.asientoContable.create({
-    data: {
-      fecha: fechaAsiento,
-      numero: siguienteNumero,
-      descripcion: `Ajuste por inflación — ${ajuste.periodo} (${ajuste.indice} coef. ${ajuste.coeficiente})`,
-      tipo: "ajuste_inflacion",
-      empresaId,
-    },
+  const asiento = await prisma.$transaction(async (tx) => {
+    const siguienteNumero = await siguienteNumeroAsiento(tx, empresaId)
+    return tx.asientoContable.create({
+      data: {
+        fecha: fechaAsiento,
+        numero: siguienteNumero,
+        descripcion: `Ajuste por inflación — ${ajuste.periodo} (${ajuste.indice} coef. ${ajuste.coeficiente})`,
+        tipo: "ajuste_inflacion",
+        empresaId,
+      },
+    })
   })
 
   // Buscar cuenta RECPAM (resultado por tenencia)

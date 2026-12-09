@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma"
+import { siguienteNumeroAsiento } from "@/lib/numeracion/asiento-numero"
 import { periodoFiscalService } from "@/lib/contabilidad/periodo-fiscal-service"
 import { getCuentaLabel } from "@/lib/config/parametro-service"
 import { buildMovimientosConCentro } from "@/lib/contabilidad/movimiento-builder"
@@ -11,15 +12,6 @@ export interface TransferenciaInput {
   fecha?: Date
   descripcion?: string
   referencia?: string
-}
-
-async function nextNumeroAsiento(empresaId: number): Promise<number> {
-  const ultimo = await prisma.asientoContable.findFirst({
-    where: { empresaId },
-    orderBy: { numero: "desc" },
-    select: { numero: true },
-  })
-  return (ultimo?.numero ?? 0) + 1
 }
 
 export class TransferenciasService {
@@ -83,7 +75,7 @@ export class TransferenciasService {
         },
       })
 
-      const numero = await nextNumeroAsiento(empresaId)
+      const numero = await siguienteNumeroAsiento(tx, empresaId)
       const movimientos = await buildMovimientosConCentro(empresaId, [
         { cuentaLabel: ctaBanco, debe: importe, haber: 0 },
         { cuentaLabel: ctaBanco, debe: 0, haber: importe },

@@ -9,6 +9,7 @@
  */
 
 import { prisma } from "@/lib/prisma"
+import { siguienteNumeroAsiento } from "@/lib/numeracion/asiento-numero"
 import { periodoFiscalService } from "@/lib/contabilidad/periodo-fiscal-service"
 import { getCuentaLabel } from "@/lib/config/parametro-service"
 import { buildMovimientosConCentro } from "@/lib/contabilidad/movimiento-builder"
@@ -291,21 +292,18 @@ export class ConciliacionService {
             { cuentaLabel: ctaBanco, debe: 0, haber: importe },
           ])
 
-    const ultimo = await prisma.asientoContable.findFirst({
-      where: { empresaId: input.empresaId },
-      orderBy: { numero: "desc" },
-      select: { numero: true },
-    })
-
-    const asiento = await prisma.asientoContable.create({
-      data: {
-        empresaId: input.empresaId,
-        fecha,
-        numero: (ultimo?.numero ?? 0) + 1,
-        descripcion: `Ajuste conciliación bancaria ${input.periodo ?? ""} — cuenta #${input.cuentaBancariaId}`,
-        tipo: "conciliacion",
-        movimientos: { create: movimientos },
-      },
+    const asiento = await prisma.$transaction(async (tx) => {
+      const numero = await siguienteNumeroAsiento(tx, input.empresaId)
+      return tx.asientoContable.create({
+        data: {
+          empresaId: input.empresaId,
+          fecha,
+          numero,
+          descripcion: `Ajuste conciliación bancaria ${input.periodo ?? ""} — cuenta #${input.cuentaBancariaId}`,
+          tipo: "conciliacion",
+          movimientos: { create: movimientos },
+        },
+      })
     })
 
     return asiento.id

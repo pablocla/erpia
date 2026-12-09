@@ -17,6 +17,8 @@
  */
 
 import { prisma } from "@/lib/prisma"
+import { siguienteNumeroAsiento } from "@/lib/numeracion/asiento-numero"
+import { siguienteNumeroOrdenPago } from "@/lib/numeracion/documento-numero"
 import { eventBus } from "@/lib/events/event-bus"
 import { getCuentaLabel } from "@/lib/config/parametro-service"
 import { resolveCuentaPago } from "@/lib/contabilidad/medio-pago-cuentas"
@@ -175,9 +177,8 @@ export class PagosService {
       }
     }
 
-    // Generate OP number
-    const ultimaOP = await prisma.ordenPago.findFirst({ orderBy: { id: "desc" } })
-    const numero = `OP-${String((ultimaOP?.id ?? 0) + 1).padStart(6, "0")}`
+    // El número de OP se toma DENTRO de la transacción (secuencia por empresa, OP-E{empresaId}-NNNNNN).
+    let numero = ""
 
     const proveedor = await prisma.proveedor.findUnique({
       where: { id: proveedorId },
@@ -187,6 +188,7 @@ export class PagosService {
     const fechaPago = fechaOp
 
     const result = await prisma.$transaction(async (tx) => {
+      numero = await siguienteNumeroOrdenPago(tx, empresaId)
       // 1. Create OrdenPago with retenciones
       const op = await tx.ordenPago.create({
         data: {
@@ -276,8 +278,8 @@ export class PagosService {
       }
 
       // 4. Generate accounting entry
-      const ultimoAsiento = await tx.asientoContable.findFirst({ orderBy: { numero: "desc" } })
-      const numeroAsiento = (ultimoAsiento?.numero ?? 0) + 1
+      // Antes: findFirst sin empresaId (máximo GLOBAL, mezclaba correlativos entre empresas)
+      const numeroAsiento = await siguienteNumeroAsiento(tx, empresaId)
 
       const [ctaProveedores, ctaRetIVADep, ctaRetGanDep, ctaRetIIBBDep] = await Promise.all([
         getCuentaLabel(empresaId, "pago", "proveedores", "2.1", "Proveedores"),

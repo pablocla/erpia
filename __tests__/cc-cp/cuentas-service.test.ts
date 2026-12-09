@@ -87,6 +87,8 @@ describe("CuentasService", () => {
 
   describe("aplicarRecibo", () => {
     it("should apply payment and update CC saldo", async () => {
+      // aplicarRecibo toma empresaId del cliente (numeración por empresa)
+      mockPrismaClient.cliente.findUnique.mockResolvedValue({ id: 5, empresaId: 1 })
       mockPrismaClient.recibo.findFirst.mockResolvedValue({ numero: "00000005" })
       mockPrismaClient.recibo.create.mockResolvedValue({ id: 6 })
       mockPrismaClient.cuentaCobrar.findUnique.mockResolvedValue({
@@ -113,6 +115,8 @@ describe("CuentasService", () => {
     })
 
     it("should mark as 'parcial' for partial payments", async () => {
+      // aplicarRecibo toma empresaId del cliente (numeración por empresa)
+      mockPrismaClient.cliente.findUnique.mockResolvedValue({ id: 5, empresaId: 1 })
       mockPrismaClient.recibo.findFirst.mockResolvedValue(null)
       mockPrismaClient.recibo.create.mockResolvedValue({ id: 1 })
       mockPrismaClient.cuentaCobrar.findUnique.mockResolvedValue({

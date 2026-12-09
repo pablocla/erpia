@@ -9,6 +9,7 @@
  */
 
 import { prisma } from "@/lib/prisma"
+import { siguienteNumeroAsiento } from "@/lib/numeracion/asiento-numero"
 import { eventBus } from "@/lib/events/event-bus"
 import { getCuentaLabel } from "@/lib/config/parametro-service"
 import { periodoFiscalService } from "@/lib/contabilidad/periodo-fiscal-service"
@@ -43,11 +44,7 @@ async function resolveTipoAsientoId(codigo: string, empresaId: number, tx: TxCli
 }
 
 async function nextNumeroAsiento(tx: TxClient, empresaId: number): Promise<number> {
-  const ultimo = await tx.asientoContable.findFirst({
-    where: { empresaId },
-    orderBy: { numero: "desc" },
-  })
-  return (ultimo?.numero ?? 0) + 1
+  return siguienteNumeroAsiento(tx, empresaId)
 }
 
 function parseDate(value: Date | string): Date {

@@ -6,6 +6,7 @@
  */
 
 import { prisma } from "@/lib/prisma"
+import { siguienteNumeroAsiento } from "@/lib/numeracion/asiento-numero"
 
 interface LineaBalance {
   codigo: string
@@ -236,11 +237,7 @@ export class EstadosFinancierosService {
     if (movimientos.length === 0) throw new Error("No hay movimientos de resultado para cerrar")
 
     const asiento = await prisma.$transaction(async (tx) => {
-      const ultimo = await tx.asientoContable.findFirst({
-        where: { empresaId },
-        orderBy: { numero: "desc" },
-      })
-      const numero = (ultimo?.numero ?? 0) + 1
+      const numero = await siguienteNumeroAsiento(tx, empresaId)
 
       const created = await tx.asientoContable.create({
         data: {

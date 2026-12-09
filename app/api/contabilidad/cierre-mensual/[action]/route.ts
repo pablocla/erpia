@@ -1,6 +1,7 @@
 ﻿import { type NextRequest, NextResponse } from "next/server"
 import { getAuthContext } from "@/lib/auth/empresa-guard"
 import { prisma } from "@/lib/prisma"
+import { siguienteNumeroAsiento } from "@/lib/numeracion/asiento-numero"
 
 export async function POST(
   request: NextRequest,
@@ -13,12 +14,8 @@ export async function POST(
     const { action } = await params
 
     const result = await prisma.$transaction(async (tx) => {
-      // Obtenemos el último número de asiento
-      const ultimoAsiento = await tx.asientoContable.findFirst({
-        where: { empresaId: auth.auth.empresaId },
-        orderBy: { numero: 'desc' }
-      })
-      const nroAsiento = (ultimoAsiento?.numero || 0) + 1
+      // Número de asiento: secuencia por empresa compartida (misma que asiento-service)
+      const nroAsiento = await siguienteNumeroAsiento(tx, auth.auth.empresaId)
 
       if (action === "amortizaciones") {
         // En un caso real: tx.activoFijo.findMany() -> calcular y amortizar

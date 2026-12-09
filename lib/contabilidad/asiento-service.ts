@@ -11,7 +11,7 @@ import {
   calcularCmvNotaCredito,
 } from "@/lib/costos/costo-service"
 import type { AsientoContableData } from "@/lib/types"
-import { siguienteNumeroEmpresa } from "@/lib/numeracion/secuencia-empresa"
+import { siguienteNumeroAsiento } from "@/lib/numeracion/asiento-numero"
 
 type TxClient = Omit<PrismaClient, "$connect" | "$disconnect" | "$on" | "$transaction" | "$use" | "$extends">
 
@@ -31,19 +31,8 @@ async function resolveTipoAsientoId(codigo: string, empresaId: number, tx: TxCli
  * para no repetir números emitidos por otros servicios que todavía usan findFirst+1.
  */
 async function nextNumeroAsiento(tx: TxClient, empresaId: number): Promise<number> {
-  return siguienteNumeroEmpresa(tx, {
-    empresaId,
-    clave: "seq:asiento",
-    descripcion: "Correlativo de asientos contables",
-    maxActual: async () => {
-      const ultimo = await tx.asientoContable.findFirst({
-        where: { empresaId },
-        orderBy: { numero: "desc" },
-        select: { numero: true },
-      })
-      return ultimo?.numero ?? 0
-    },
-  })
+  // Misma secuencia ("seq:asiento") que usan cobros, pagos, cheques, conciliación, etc.
+  return siguienteNumeroAsiento(tx, empresaId)
 }
 
 export class AsientoService {

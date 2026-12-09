@@ -7,6 +7,7 @@
  */
 
 import { prisma } from "@/lib/prisma"
+import { siguienteNumeroRecibo, siguienteNumeroOrdenPago } from "@/lib/numeracion/documento-numero"
 import { eventBus } from "@/lib/events/event-bus"
 import type { FacturaEmitidaPayload, CompraRegistradaPayload, NCEmitidaPayload } from "@/lib/events/types"
 
@@ -81,28 +82,28 @@ export class CuentasService {
   async aplicarRecibo(clienteId: number, items: { cuentaCobrarId: number; monto: number }[]): Promise<number> {
     const montoTotal = items.reduce((acc, i) => acc + i.monto, 0)
 
-    // Get next recibo number scoped by tenant
+    // Número por empresa (REC-E{empresaId}-NNNNNN) dentro de la tx. Antes: max(numero) sin empresa en
+    // un formato de 8 dígitos que colisionaba entre empresas contra el @unique global.
     const cliente = await prisma.cliente.findUnique({ where: { id: clienteId } })
     const empresaId = cliente?.empresaId
-    const ultimo = await prisma.recibo.findFirst({ 
-      where: empresaId ? { cliente: { empresaId } } : {},
-      orderBy: { numero: "desc" } 
-    })
-    const numero = String((parseInt(ultimo?.numero ?? "0", 10) + 1)).padStart(8, "0")
+    if (!empresaId) throw new Error("Cliente no encontrado")
 
-    const recibo = await prisma.recibo.create({
-      data: {
-        numero,
-        fecha: new Date(),
-        montoTotal,
-        clienteId,
-        items: {
-          create: items.map((i) => ({
-            cuentaCobrarId: i.cuentaCobrarId,
-            montoPagado: i.monto,
-          })),
+    const recibo = await prisma.$transaction(async (tx) => {
+      const numero = await siguienteNumeroRecibo(tx, empresaId)
+      return tx.recibo.create({
+        data: {
+          numero,
+          fecha: new Date(),
+          montoTotal,
+          clienteId,
+          items: {
+            create: items.map((i) => ({
+              cuentaCobrarId: i.cuentaCobrarId,
+              montoPagado: i.monto,
+            })),
+          },
         },
-      },
+      })
     })
 
     // Update each CC
@@ -236,22 +237,26 @@ export class CuentasService {
   async aplicarOrdenPago(proveedorId: number, items: { cuentaPagarId: number; monto: number }[]): Promise<number> {
     const montoTotal = items.reduce((acc, i) => acc + i.monto, 0)
 
-    const ultimo = await prisma.ordenPago.findFirst({ orderBy: { numero: "desc" } })
-    const numero = String((parseInt(ultimo?.numero ?? "0", 10) + 1)).padStart(8, "0")
+    const proveedor = await prisma.proveedor.findUnique({ where: { id: proveedorId }, select: { empresaId: true } })
+    const empresaId = proveedor?.empresaId
+    if (!empresaId) throw new Error("Proveedor no encontrado")
 
-    const op = await prisma.ordenPago.create({
-      data: {
-        numero,
-        fecha: new Date(),
-        montoTotal,
-        proveedorId,
-        items: {
-          create: items.map((i) => ({
-            cuentaPagarId: i.cuentaPagarId,
-            montoPagado: i.monto,
-          })),
+    const op = await prisma.$transaction(async (tx) => {
+      const numero = await siguienteNumeroOrdenPago(tx, empresaId)
+      return tx.ordenPago.create({
+        data: {
+          numero,
+          fecha: new Date(),
+          montoTotal,
+          proveedorId,
+          items: {
+            create: items.map((i) => ({
+              cuentaPagarId: i.cuentaPagarId,
+              montoPagado: i.monto,
+            })),
+          },
         },
-      },
+      })
     })
 
     for (const item of items) {

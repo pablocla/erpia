@@ -6,6 +6,7 @@
  */
 
 import { prisma } from "@/lib/prisma"
+import { siguienteNumeroAsiento } from "@/lib/numeracion/asiento-numero"
 import { getCuentaLabel } from "@/lib/config/parametro-service"
 
 const DEFAULT_EMPRESA_ID = 1
@@ -132,12 +133,7 @@ export class ActivoFijoService {
         continue
       }
 
-      // Update valorLibros
       const nuevoValorLibros = Math.max(Number(activo.valorResidual), Number(activo.valorLibros) - depMensual)
-      await prisma.activoFijo.update({
-        where: { id: activo.id },
-        data: { valorLibros: nuevoValorLibros },
-      })
 
       // Generate accounting entry
       const [ctaAmort, ctaAmortAcum] = await Promise.all([
@@ -145,24 +141,30 @@ export class ActivoFijoService {
         getCuentaLabel(empresaId, "depreciacion", "amort_acum", "1.2.2", "Amortización Acumulada"),
       ])
 
-      const ultimoAsiento = await prisma.asientoContable.findFirst({ orderBy: { numero: "desc" } })
-      const numero = (ultimoAsiento?.numero ?? 0) + 1
       const fecha = new Date(anio, mes - 1, 28)
 
-      const asiento = await prisma.asientoContable.create({
-        data: {
-          numero,
-          fecha,
-          descripcion: `Depreciación ${mes}/${anio} — ${activo.descripcion}`,
-          tipo: "depreciacion",
-          empresaId,
-          movimientos: {
-            create: [
-              { cuenta: `5.9 ${ctaAmort}`, debe: depMensual, haber: 0 },
-              { cuenta: `${activo.cuentaAmortizacionCodigo ?? "1.2.2"} ${ctaAmortAcum}`, debe: 0, haber: depMensual },
-            ],
+      // valorLibros + asiento en UNA transacción (antes: findFirst SIN empresaId = máximo global, sin tx).
+      const asiento = await prisma.$transaction(async (tx) => {
+        await tx.activoFijo.update({
+          where: { id: activo.id },
+          data: { valorLibros: nuevoValorLibros },
+        })
+        const numero = await siguienteNumeroAsiento(tx, empresaId)
+        return tx.asientoContable.create({
+          data: {
+            numero,
+            fecha,
+            descripcion: `Depreciación ${mes}/${anio} — ${activo.descripcion}`,
+            tipo: "depreciacion",
+            empresaId,
+            movimientos: {
+              create: [
+                { cuenta: `5.9 ${ctaAmort}`, debe: depMensual, haber: 0 },
+                { cuenta: `${activo.cuentaAmortizacionCodigo ?? "1.2.2"} ${ctaAmortAcum}`, debe: 0, haber: depMensual },
+              ],
+            },
           },
-        },
+        })
       })
 
       resultados.push({ activoId: activo.id, descripcion: activo.descripcion, monto: depMensual, asientoId: asiento.id })

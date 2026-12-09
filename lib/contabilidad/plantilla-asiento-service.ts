@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma"
+import { siguienteNumeroAsiento } from "@/lib/numeracion/asiento-numero"
 
 const DEFAULT_EMPRESA_ID = 1
 
@@ -89,30 +90,27 @@ export const plantillaAsientoService = {
       return isNaN(num) ? 0 : num
     }
 
-    const ultimoAsiento = await prisma.asientoContable.findFirst({
-      where: { empresaId },
-      orderBy: { numero: "desc" },
-    })
-    const numero = (ultimoAsiento?.numero || 0) + 1
-
-    return prisma.asientoContable.create({
-      data: {
-        fecha,
-        numero,
-        descripcion: `${plantilla.nombre} — ${descripcion}`,
-        tipo: "plantilla",
-        plantillaOrigenId: plantilla.id,
-        tipoAsientoId: plantilla.tipoAsientoId,
-        empresaId,
-        movimientos: {
-          create: plantilla.lineas.map((l) => ({
-            cuenta: l.cuentaNombre || l.cuentaCodigo,
-            debe: resolverFormula(l.debeFormula),
-            haber: resolverFormula(l.haberFormula),
-          })),
+    return prisma.$transaction(async (tx) => {
+      const numero = await siguienteNumeroAsiento(tx, empresaId)
+      return tx.asientoContable.create({
+        data: {
+          fecha,
+          numero,
+          descripcion: `${plantilla.nombre} — ${descripcion}`,
+          tipo: "plantilla",
+          plantillaOrigenId: plantilla.id,
+          tipoAsientoId: plantilla.tipoAsientoId,
+          empresaId,
+          movimientos: {
+            create: plantilla.lineas.map((l) => ({
+              cuenta: l.cuentaNombre || l.cuentaCodigo,
+              debe: resolverFormula(l.debeFormula),
+              haber: resolverFormula(l.haberFormula),
+            })),
+          },
         },
-      },
-      include: { movimientos: true },
+        include: { movimientos: true },
+      })
     })
   },
 }

@@ -126,7 +126,13 @@ export async function getCuentaLabel(
 
 /**
  * Atomically increments and returns the next document number for a given type.
- * Thread-safe via Prisma $transaction with SELECT ... FOR UPDATE equivalent.
+ *
+ * Antes: findUnique + update(ultimoNumero: leído + 1) → dos requests leían el mismo valor y devolvían el
+ * mismo número. Ahora el incremento es atómico (UPDATE ... SET ultimoNumero = ultimoNumero + 1 RETURNING,
+ * toma el lock de la fila hasta el commit). Formato de salida sin cambios.
+ *
+ * Alta del numerador la primera vez: se serializa con una fila-lock en ParametroFiscal (clave
+ * `lock:numerador:...`) porque con `sucursal` NULL la unique de Numerador no protege (NULLs distintos en Postgres).
  */
 export async function proximoNumero(
   empresaId: number,
@@ -134,40 +140,52 @@ export async function proximoNumero(
   sucursal?: string,
 ): Promise<{ numero: number; formateado: string }> {
   return prisma.$transaction(async (tx) => {
-    const numerador = await tx.numerador.findUnique({
-      where: {
-        empresaId_tipoDocumento_sucursal: {
-          empresaId,
-          tipoDocumento,
-          sucursal: (sucursal ?? null) as string,
-        },
-      },
-    })
+    const suc = sucursal ?? null
+    const donde = { empresaId, tipoDocumento, sucursal: suc }
+
+    const incrementar = async () => {
+      const existente = await tx.numerador.findFirst({ where: donde, orderBy: { id: "asc" }, select: { id: true } })
+      if (!existente) return null
+      // update con increment = atómico: devuelve el valor ya incrementado de ESA fila
+      return tx.numerador.update({
+        where: { id: existente.id },
+        data: { ultimoNumero: { increment: 1 } },
+      })
+    }
+
+    let numerador = await incrementar()
 
     if (!numerador) {
-      // Fallback: auto-create numerador with default settings
-      const nuevo = await tx.numerador.create({
-        data: {
+      // Primera vez: serializar el alta (otra tx concurrente espera acá hasta el commit de la primera)
+      await tx.parametroFiscal.createMany({
+        data: [{
           empresaId,
-          tipoDocumento,
-          prefijo: tipoDocumento.toUpperCase().slice(0, 4),
-          ultimoNumero: 1,
-          digitos: 6,
-          sucursal: sucursal ?? null,
-        },
+          clave: `lock:numerador:${tipoDocumento}:${suc ?? ""}`,
+          pais: "AR",
+          valor: 0,
+          categoria: "lock",
+          descripcion: "Lock de alta de numerador",
+          activo: true,
+        }],
+        skipDuplicates: true,
       })
-      return {
-        numero: 1,
-        formateado: `${nuevo.prefijo}-${String(1).padStart(nuevo.digitos, "0")}`,
+      numerador = await incrementar() // si la otra tx ya lo creó, lo toma
+      if (!numerador) {
+        // Fallback: auto-create numerador with default settings
+        numerador = await tx.numerador.create({
+          data: {
+            empresaId,
+            tipoDocumento,
+            prefijo: tipoDocumento.toUpperCase().slice(0, 4),
+            ultimoNumero: 1,
+            digitos: 6,
+            sucursal: suc,
+          },
+        })
       }
     }
 
-    const siguiente = numerador.ultimoNumero + 1
-    await tx.numerador.update({
-      where: { id: numerador.id },
-      data: { ultimoNumero: siguiente },
-    })
-
+    const siguiente = numerador.ultimoNumero
     const formateado = numerador.sucursal
       ? `${numerador.prefijo}-${numerador.sucursal}-${String(siguiente).padStart(numerador.digitos, "0")}`
       : `${numerador.prefijo}-${String(siguiente).padStart(numerador.digitos, "0")}`

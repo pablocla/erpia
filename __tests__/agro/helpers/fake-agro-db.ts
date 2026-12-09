@@ -16,6 +16,7 @@ type Ctx = { id: number; locks: Set<string>; undo: Array<() => void> }
 const MODELS = [
   "agroGrano", "agroSilo", "agroContrato", "agroTicketBalanza", "agroLiquidacion", "agroLote",
   "agroPrecioPizarra", "proveedor", "cliente", "parametroFiscal", "asientoContable",
+  "recibo", "ordenPago", "numerador", "cuentaCobrar", "cuentaPagar", "tipoAsiento", "plantillaAsiento",
 ] as const
 
 const UNIQUES: Record<string, string[][]> = {
@@ -24,6 +25,9 @@ const UNIQUES: Record<string, string[][]> = {
   agroLiquidacion: [["numero"]], // @unique global (schema actual)
   agroTicketBalanza: [["empresaId", "numero"]],
   agroSilo: [["empresaId", "nombre"]],
+  recibo: [["numero"]], // @unique GLOBAL en el schema
+  ordenPago: [["numero"]], // @unique GLOBAL en el schema
+  numerador: [["empresaId", "tipoDocumento", "sucursal"]], // sucursal NULL no cuenta (como Postgres)
   agroGrano: [["empresaId", "codigo"]],
 }
 
@@ -34,6 +38,8 @@ const DEFAULTS: Record<string, Row> = {
   agroLiquidacion: { estado: "pendiente" },
   agroTicketBalanza: { estado: "confirmado" },
   agroLote: { activo: true },
+  numerador: { ultimoNumero: 0, digitos: 6, sucursal: null, activo: true },
+  tipoAsiento: { activo: true },
 }
 
 /** Columnas con @default(now()) propias de cada modelo */
@@ -62,7 +68,15 @@ function cmp(v: any, cond: any): boolean {
   return v === cond
 }
 
-const matches = (row: Row, where: Row = {}) => Object.entries(where).every(([k, c]) => c === undefined || cmp(row[k], c))
+const matches = (row: Row, where: Row = {}) =>
+  Object.entries(where).every(([k, c]) => {
+    if (c === undefined) return true
+    // filtros relacionales { cliente: { empresaId } } / { proveedor: { empresaId } }: el fixture lleva empresaId
+    if ((k === "cliente" || k === "proveedor") && c && typeof c === "object" && "empresaId" in (c as Row)) {
+      return row.empresaId === (c as Row).empresaId
+    }
+    return cmp(row[k], c)
+  })
 
 function project(row: Row | undefined, select?: Row) {
   if (!row) return null
@@ -216,6 +230,22 @@ export class FakeAgroDb {
         if (args.skip) rows = rows.slice(args.skip)
         if (args.take) rows = rows.slice(0, args.take)
         return rows.map((r) => project(r, args.select))
+      },
+      async findUnique(args: Row = {}) {
+        return this.findFirst(args)
+      },
+      async update(args: Row) {
+        await tick()
+        const r = table().find((x) => matches(x, args.where))
+        if (!r) throw Object.assign(new Error("Record not found"), { code: "P2025" })
+        await db.lock(db.key(model, r.id), ctx)
+        const old = { ...r }
+        applyData(r, args.data)
+        if (ctx) ctx.undo.push(() => {
+          for (const k of Object.keys(r)) delete r[k]
+          Object.assign(r, old)
+        })
+        return { ...r }
       },
       async count(args: Row = {}) {
         await tick()

@@ -16,6 +16,8 @@
  */
 
 import { prisma } from "@/lib/prisma"
+import { siguienteNumeroAsiento } from "@/lib/numeracion/asiento-numero"
+import { siguienteNumeroRecibo } from "@/lib/numeracion/documento-numero"
 import { eventBus } from "@/lib/events/event-bus"
 import { getCuentaLabel } from "@/lib/config/parametro-service"
 import { resolveCuentaCobro } from "@/lib/contabilidad/medio-pago-cuentas"
@@ -171,11 +173,11 @@ export class CobrosService {
       }
     }
 
-    // Generate receipt number
-    const ultimo = await prisma.recibo.findFirst({ orderBy: { id: "desc" } })
-    const numero = `REC-${String((ultimo?.id ?? 0) + 1).padStart(6, "0")}`
-
+    // El número de recibo se toma DENTRO de la transacción (secuencia por empresa, REC-E{empresaId}-NNNNNN):
+    // si algo falla, el correlativo no se consume. Antes: max(id global)+1 fuera de la tx.
+    let numero = ""
     const result = await prisma.$transaction(async (tx) => {
+      numero = await siguienteNumeroRecibo(tx, empresaId)
       // 1. Create Recibo with retenciones
       const recibo = await tx.recibo.create({
         data: {
@@ -238,8 +240,8 @@ export class CobrosService {
       }
 
       // 3. Generate accounting entry
-      const ultimoAsiento = await tx.asientoContable.findFirst({ orderBy: { numero: "desc" } })
-      const numeroAsiento = (ultimoAsiento?.numero ?? 0) + 1
+      // Antes: findFirst sin empresaId (máximo GLOBAL, mezclaba correlativos entre empresas)
+      const numeroAsiento = await siguienteNumeroAsiento(tx, empresaId)
 
       const [ctaRetIVA, ctaRetGan, ctaRetIIBB, ctaDeudores] = await Promise.all([
         getCuentaLabel(empresaId, "cobro", "ret_iva_sufrida", "1.7.1", "Ret. IVA sufridas"),

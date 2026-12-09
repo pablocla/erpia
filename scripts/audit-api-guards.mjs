@@ -2,10 +2,15 @@
 /**
  * Sprint 7 — Audita rutas API sin getAuthContext / withAuthAndTenant.
  * Falla CI si hay rutas legacy críticas sin guard.
+ *
+ * G-03 (CLV-06 fase 2): app/api/pos y app/api/caja se auditan SIEMPRE en modo estricto y por handler
+ * (scripts/lib/api-guard-audit.mjs): falla (exit 1) si un handler omite getAuthContext/withAuthAndTenant
+ * o si un handler sensible (anular-venta, devolucion, cierre-z, caja/movimientos…) omite requirePermiso.
  */
 
 import { readFileSync, readdirSync, statSync } from "fs"
 import { join } from "path"
+import { auditGuardedRoutes } from "./lib/api-guard-audit.mjs"
 
 const ROOT = join(process.cwd(), "app", "api")
 const GUARD_PATTERNS = [
@@ -50,6 +55,16 @@ for (const file of routes) {
 
 console.log(`API routes scanned: ${routes.length}`)
 console.log(`Without auth guard: ${missing.length}`)
+
+// G-03: pos/ y caja/ → estricto siempre, por handler
+const posCaja = auditGuardedRoutes(ROOT)
+console.log(`pos/ + caja/ routes audited per handler: ${posCaja.scanned}`)
+if (posCaja.violations.length > 0) {
+  console.error("\nP0 — handlers de pos/caja sin guard (G-03):")
+  for (const v of posCaja.violations) console.error(`  - ${v}`)
+  process.exit(1)
+}
+
 if (criticalMissing.length) {
   console.error("\nP0 — critical config routes without guard (Sprint 0 Gemini):")
   for (const r of criticalMissing) console.error(`  - ${r}`)
@@ -64,4 +79,4 @@ if (missing.length > 0) {
   for (const r of missing.slice(0, 15)) console.log(`  - ${r}`)
 }
 
-console.log("\nAudit passed (no P0 config routes unguarded).")
+console.log("\nAudit passed (pos/caja guards OK; no P0 config routes unguarded).")

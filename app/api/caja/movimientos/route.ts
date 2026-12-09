@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma"
 import { withAuthAndTenant } from "@/lib/auth/empresa-guard"
 import { requirePermiso } from "@/lib/auth/permisos-guard"
 import { z } from "zod"
+import { ipDe, registrarAuditoriaPos } from "@/lib/pos/descuento-supervisor"
 
 const movimientoSchema = z.object({
   cajaId: z.number().int().positive(),
@@ -79,6 +80,18 @@ export const POST = withAuthAndTenant(async (request: NextRequest, auth) => {
 
     const movimiento = await prisma.movimientoCaja.create({
       data: { cajaId, tipo, concepto, monto, medioPago, referencia },
+    })
+
+    await registrarAuditoriaPos({
+      accion: `movimiento_caja_${tipo}`,
+      modulo: "caja",
+      entidad: "MovimientoCaja",
+      entidadId: movimiento.id,
+      auth,
+      monto,
+      motivo: concepto,
+      ip: ipDe(request),
+      extra: { cajaId, medioPago },
     })
 
     return NextResponse.json(movimiento, { status: 201 })

@@ -21,7 +21,8 @@
     "seed:demo": "tsx prisma/seed-demo.ts",
     "db:reset": "prisma migrate reset --force",
     "db:seed-testing": "tsx scripts/seed-testing-maestros.ts",
-    "verify": "npm run test && npm run build",
+    "audit:guards": "node scripts/audit-api-guards.mjs",
+    "verify": "npm run test && npm run audit:guards && npm run build",
     "test:e2e": "playwright test",
     "worker:automation": "tsx workers/automation-outbound-worker.ts"
   },

@@ -49,6 +49,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Label } from "@/components/ui/label"
 import { Alert, AlertDescription } from "@/components/ui/alert"
+import { SupervisorPinDialog } from "@/components/pos/supervisor-pin-dialog"
 import { useToast } from "@/hooks/use-toast"
 import {
   Search, ShoppingCart, Trash2, Plus, Minus, CreditCard,
@@ -278,6 +279,14 @@ export default function POSPage() {
   // ── Carrito ─────────────────────────────────────────────────
   const [carrito, setCarrito] = useState<ItemCarrito[]>([])
   const [descuentoGlobal, setDescuentoGlobal] = useState(0)
+  // G-03: PIN de supervisor cuando el descuento supera el tope del rol (el servidor decide)
+  const autorizacionSupervisorRef = useRef<{ pin: string; motivo: string } | null>(null)
+  const [supervisorDialog, setSupervisorDialog] = useState<{
+    open: boolean
+    error?: string
+    descuentoPct?: number
+    maxPct?: number
+  }>({ open: false })
 
   // ── Cliente / Mesa ──────────────────────────────────────────
   const [clientes, setClientes] = useState<Cliente[]>([])
@@ -1278,6 +1287,8 @@ export default function POSPage() {
     setError("")
 
     try {
+      const autorizacionSupervisor = autorizacionSupervisorRef.current
+      autorizacionSupervisorRef.current = null
       const itemsVenta = carritoActivo
       if (!itemsVenta || itemsVenta.length === 0) {
         setError("El carrito está vacío. Agregá al menos un producto antes de cobrar.")
@@ -1316,6 +1327,7 @@ export default function POSPage() {
         pagos: pagosValidos,
         descuentoGlobal: Number(descuentoGlobal ?? 0),
         propina: indicesCobro ? 0 : Number(propina ?? 0),
+        ...(autorizacionSupervisor ? { autorizacionSupervisor } : {}),
       }
 
       let res
@@ -1330,6 +1342,24 @@ export default function POSPage() {
             body: JSON.stringify(body),
           })
           data = await res.json()
+          if (
+            res.status === 403 &&
+            [
+              "DESCUENTO_REQUIERE_SUPERVISOR",
+              "PIN_SUPERVISOR_INVALIDO",
+              "SUPERVISOR_SIN_TOPE_SUFICIENTE",
+              "AUTORIZACION_PROPIA",
+            ].includes(data.codigo)
+          ) {
+            setSupervisorDialog({
+              open: true,
+              error: data.codigo === "DESCUENTO_REQUIERE_SUPERVISOR" ? undefined : data.error,
+              descuentoPct: data.descuentoSolicitadoPct,
+              maxPct: data.descuentoMaxPct,
+            })
+            setProcesando(false)
+            return
+          }
           if (!res.ok) {
             const extra =
               data.disponible != null
@@ -2932,6 +2962,19 @@ export default function POSPage() {
           authHeaders={authH}
           onMovimiento={verificarCaja}
         />
+
+      <SupervisorPinDialog
+        open={supervisorDialog.open}
+        descuentoPct={supervisorDialog.descuentoPct}
+        maxPct={supervisorDialog.maxPct}
+        error={supervisorDialog.error}
+        onCancel={() => setSupervisorDialog({ open: false })}
+        onConfirm={(pin, motivo) => {
+          autorizacionSupervisorRef.current = { pin, motivo }
+          setSupervisorDialog({ open: false })
+          void ejecutarVenta()
+        }}
+      />
 
       <BalanzaNumpad
         producto={balanzaProducto}

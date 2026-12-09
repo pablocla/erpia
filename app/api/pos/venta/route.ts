@@ -33,6 +33,12 @@ import { RETAIL_EXTENSION_SKUS } from "@/lib/almacen-rosario/retail-skus"
 import { resolverCajaVenta } from "@/lib/caja/caja-seleccion"
 import { afipDeshabilitadoParaEmpresa } from "@/lib/fiscal/afip-off-guard"
 import { z } from "zod"
+import {
+  controlarDescuento,
+  descuentoEfectivoMaximo,
+  ipDe,
+  registrarOverrideDescuento,
+} from "@/lib/pos/descuento-supervisor"
 
 // ──────────────────────────────────────────────────────────────
 // Schemas
@@ -85,6 +91,10 @@ const ventaPosSchema = z.object({
   /** Si true (default), resuelve precio desde listas del cliente/empresa */
   usarListaPrecios: z.boolean().default(true),
   observaciones: z.string().optional(),
+  /** G-03: PIN de supervisor (dueño/gerente de la misma empresa) cuando el descuento supera el tope del rol */
+  autorizacionSupervisor: z
+    .object({ pin: z.string().regex(/^\d{4,6}$/), motivo: z.string().max(200).optional() })
+    .optional(),
 })
 
 // ──────────────────────────────────────────────────────────────
@@ -130,6 +140,21 @@ export async function POST(request: NextRequest) {
 
     const data = parsed.data
     const { empresaId } = ctx.auth
+
+    // ── G-03: tope de descuento por rol/empresa, enforzado en el servidor ──────
+    const descuentoPct = descuentoEfectivoMaximo(data.lineas, data.descuentoGlobal)
+    const controlDescuento = await controlarDescuento({
+      auth: ctx.auth,
+      descuentoPct,
+      autorizacion: data.autorizacionSupervisor,
+      ip: ipDe(request),
+    })
+    if (!controlDescuento.ok) {
+      return NextResponse.json(controlDescuento.body, {
+        status: controlDescuento.status,
+        headers: controlDescuento.headers,
+      })
+    }
 
     // ── 0. Empresa sin AFIP (ticket_solo / facturacion_afip off) → solo ticket ──
     if (data.tipoFactura !== "ticket") {
@@ -495,6 +520,17 @@ export async function POST(request: NextRequest) {
 
     // ── 6. Asiento contable (fuera de la tx atómica para no bloquearla) ───
     void emitFacturaEmitidaLegacy(result.id, empresaId, { total: Number(result.total) })
+
+    // G-03: override de descuento autorizado por supervisor → logs_actividad (quién pidió, quién autorizó)
+    if (controlDescuento.override) {
+      await registrarOverrideDescuento({
+        override: controlDescuento.override,
+        auth: ctx.auth,
+        facturaId: result.id,
+        monto: totalVenta,
+        ip: ipDe(request),
+      })
+    }
 
     let cae: string | undefined
     let qrBase64: string | undefined

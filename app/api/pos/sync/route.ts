@@ -3,6 +3,7 @@ import { getAuthContext } from "@/lib/auth/empresa-guard"
 import { prisma } from "@/lib/prisma"
 import { emitFacturaEmitidaLegacy } from "@/lib/events/emit-domain-event"
 import { z } from "zod"
+import { controlarDescuento, descuentoEfectivoMaximo, ipDe } from "@/lib/pos/descuento-supervisor"
 
 const lineaSchema = z.object({
   productoId: z.number().int().positive().optional(),
@@ -105,6 +106,23 @@ export async function POST(request: NextRequest) {
       }
 
       const pedido = parsed.data
+
+      // G-03: el tope de descuento también rige para ventas offline. Si lo supera queda sin sincronizar
+      // (permanece en la cola local) hasta que un supervisor la cargue con PIN desde el POS online.
+      const controlDescuento = await controlarDescuento({
+        auth: auth.auth,
+        descuentoPct: descuentoEfectivoMaximo(pedido.lineas, pedido.descuentoGlobal),
+        ip: ipDe(request),
+      })
+      if (!controlDescuento.ok) {
+        resultados.push({
+          idLocal: pedido.idLocal,
+          success: false,
+          error: String(controlDescuento.body.error),
+        })
+        continue
+      }
+
       const clienteId = pedido.clienteId ?? consumidorFinal?.id
 
       if (!clienteId) {

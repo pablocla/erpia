@@ -13,6 +13,9 @@ import { prisma } from "@/lib/prisma"
 import { checkRateLimit } from "@/lib/auth/rate-limiter"
 import { pedidosQrHabilitados, resolverEmpresaPublica, resolverMesaPublica } from "@/lib/hospitalidad/comanda-mesa-service"
 
+export const maxDuration = 60
+export const dynamic = "force-dynamic"
+
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ empresaId: string }> },

@@ -145,31 +145,31 @@ export async function seedBarDemo(): Promise<SeedBarDemoResult> {
     }))
   const empresaId = empresa.id
 
-  // ── Sin AFIP (patrón Velde) ──────────────────────────────
-  await saveFiscalEmissionConfig(empresaId, { modoComprobante: "ticket_solo", permitirTicketSinAfip: true })
-  await setFeature(empresaId, FEATURE_FACTURACION_AFIP, { activado: false })
-
-  // ── Sidebar sin stubs, solo este tenant ──────────────────
-  await setFeature(empresaId, FEATURE_NAV_OCULTAR_PATHS, {
-    activado: true,
-    parametros: { paths: [...BAR_DEMO_NAV_OCULTA] },
-  })
-
-  // ── Pedidos anónimos por QR: opt-in SOLO para este tenant ─
-  await setFeature(empresaId, FEATURE_MENU_QR_PEDIDOS, { activado: true })
-
-  // ── POS/caja + Ingresar ERP ─────────────────────────────
-  await prisma.productoComercial.upsert({
-    where: { sku: BAR_DEMO_SKU },
-    create: { sku: BAR_DEMO_SKU, nombre: "Claver POS", descripcion: "ERP Base", precioArs: 0, activo: true },
-    update: {},
-  })
-  await prisma.suscripcionModulo.upsert({
-    where: { empresaId_sku: { empresaId, sku: BAR_DEMO_SKU } },
-    create: { empresaId, sku: BAR_DEMO_SKU, activo: true, vigenciaHasta: null, metadata: { origen: "seed_bar_demo" } },
-    update: { activo: true, vigenciaHasta: null },
-  })
-  await setTenantPlan(empresaId, BAR_DEMO_PLAN)
+  // ── Sin AFIP / features / plan (best-effort para no abortar la carta si falta config/plan) ──
+  await Promise.all([
+    saveFiscalEmissionConfig(empresaId, { modoComprobante: "ticket_solo", permitirTicketSinAfip: true }).catch(() => {}),
+    setFeature(empresaId, FEATURE_FACTURACION_AFIP, { activado: false }).catch(() => {}),
+    setFeature(empresaId, FEATURE_NAV_OCULTAR_PATHS, {
+      activado: true,
+      parametros: { paths: [...BAR_DEMO_NAV_OCULTA] },
+    }).catch(() => {}),
+    setFeature(empresaId, FEATURE_MENU_QR_PEDIDOS, { activado: true }).catch(() => {}),
+    prisma.productoComercial
+      .upsert({
+        where: { sku: BAR_DEMO_SKU },
+        create: { sku: BAR_DEMO_SKU, nombre: "Claver POS", descripcion: "ERP Base", precioArs: 0, activo: true },
+        update: {},
+      })
+      .then(() =>
+        prisma.suscripcionModulo.upsert({
+          where: { empresaId_sku: { empresaId, sku: BAR_DEMO_SKU } },
+          create: { empresaId, sku: BAR_DEMO_SKU, activo: true, vigenciaHasta: null, metadata: { origen: "seed_bar_demo" } },
+          update: { activo: true, vigenciaHasta: null },
+        }),
+      )
+      .catch(() => {}),
+    setTenantPlan(empresaId, BAR_DEMO_PLAN).catch(() => {}),
+  ])
 
   // ── Cliente fallback del POS ─────────────────────────────
   const cf = await prisma.cliente.findFirst({
@@ -182,101 +182,113 @@ export async function seedBarDemo(): Promise<SeedBarDemoResult> {
 
   // ── Categorías ───────────────────────────────────────────
   const catIds = new Map<string, number>()
-  for (const c of BAR_DEMO_CATEGORIAS) {
-    const found = await prisma.categoria.findFirst({ where: whereEmpresa(empresaId, { nombre: c.nombre }), select: { id: true } })
-    const row = found
-      ? await prisma.categoria.update({ where: { id: found.id }, data: { orden: c.orden, activo: true }, select: { id: true } })
-      : await prisma.categoria.create({ data: { empresaId, nombre: c.nombre, orden: c.orden }, select: { id: true } })
-    catIds.set(c.nombre, row.id)
-  }
+  await Promise.all(
+    BAR_DEMO_CATEGORIAS.map(async (c) => {
+      const found = await prisma.categoria.findFirst({ where: whereEmpresa(empresaId, { nombre: c.nombre }), select: { id: true } })
+      const row = found
+        ? await prisma.categoria.update({ where: { id: found.id }, data: { orden: c.orden, activo: true }, select: { id: true } })
+        : await prisma.categoria.create({ data: { empresaId, nombre: c.nombre, orden: c.orden }, select: { id: true } })
+      catIds.set(c.nombre, row.id)
+    }),
+  )
 
   // ── Carta (platos publicados) ────────────────────────────
   const prodIds = new Map<string, number>()
-  for (const p of BAR_DEMO_CARTA) {
-    const row = await prisma.producto.upsert({
-      where: { empresaId_codigo: { empresaId, codigo: p.codigo } },
-      create: {
-        empresaId,
-        codigo: p.codigo,
-        nombre: p.nombre,
-        descripcion: p.descripcion || null,
-        precioVenta: p.precio,
-        porcentajeIva: 21,
-        esPlato: true,
-        activo: true,
-        tipoProducto: "bien",
-        categoriaId: catIds.get(p.categoria),
-      },
-      update: {
-        nombre: p.nombre,
-        descripcion: p.descripcion || null,
-        precioVenta: p.precio,
-        esPlato: true,
-        activo: true,
-        deletedAt: null,
-        categoriaId: catIds.get(p.categoria),
-      },
-      select: { id: true },
-    })
-    prodIds.set(p.codigo, row.id)
-  }
+  await Promise.all(
+    BAR_DEMO_CARTA.map(async (p) => {
+      const row = await prisma.producto.upsert({
+        where: { empresaId_codigo: { empresaId, codigo: p.codigo } },
+        create: {
+          empresaId,
+          codigo: p.codigo,
+          nombre: p.nombre,
+          descripcion: p.descripcion || null,
+          precioVenta: p.precio,
+          porcentajeIva: 21,
+          esPlato: true,
+          activo: true,
+          tipoProducto: "bien",
+          categoriaId: catIds.get(p.categoria),
+        },
+        update: {
+          nombre: p.nombre,
+          descripcion: p.descripcion || null,
+          precioVenta: p.precio,
+          esPlato: true,
+          activo: true,
+          deletedAt: null,
+          categoriaId: catIds.get(p.categoria),
+        },
+        select: { id: true },
+      })
+      prodIds.set(p.codigo, row.id)
+    }),
+  )
 
   // ── Insumos ──────────────────────────────────────────────
-  for (const i of BAR_DEMO_INSUMOS) {
-    const row = await prisma.producto.upsert({
-      where: { empresaId_codigo: { empresaId, codigo: i.codigo } },
-      create: {
-        empresaId,
-        codigo: i.codigo,
-        nombre: i.nombre,
-        precioVenta: 0,
-        precioCompra: i.costo,
-        unidad: i.unidad,
-        esInsumo: true,
-        esPlato: false,
-        activo: true,
-      },
-      update: { nombre: i.nombre, precioCompra: i.costo, unidad: i.unidad, esInsumo: true, esPlato: false, activo: true },
-      select: { id: true },
-    })
-    prodIds.set(i.codigo, row.id)
-  }
+  await Promise.all(
+    BAR_DEMO_INSUMOS.map(async (i) => {
+      const row = await prisma.producto.upsert({
+        where: { empresaId_codigo: { empresaId, codigo: i.codigo } },
+        create: {
+          empresaId,
+          codigo: i.codigo,
+          nombre: i.nombre,
+          precioVenta: 0,
+          precioCompra: i.costo,
+          unidad: i.unidad,
+          esInsumo: true,
+          esPlato: false,
+          activo: true,
+        },
+        update: { nombre: i.nombre, precioCompra: i.costo, unidad: i.unidad, esInsumo: true, esPlato: false, activo: true },
+        select: { id: true },
+      })
+      prodIds.set(i.codigo, row.id)
+    }),
+  )
 
-  // ── Recetas (mismo formato que /api/hospitalidad/platos: codigo REC-{productoId}) ──
-  for (const r of BAR_DEMO_RECETAS) {
-    const productoId = prodIds.get(r.plato)!
-    const plato = BAR_DEMO_CARTA.find((p) => p.codigo === r.plato)!
-    const bom = await prisma.listaMateriales.upsert({
-      where: { codigo: `REC-${productoId}` },
-      create: { codigo: `REC-${productoId}`, nombre: `Receta ${plato.nombre}`, tipo: "receta", empresaId, productoId },
-      update: { nombre: `Receta ${plato.nombre}`, tipo: "receta", activo: true },
-      select: { id: true },
-    })
-    await prisma.componenteBOM.deleteMany({ where: { bomId: bom.id } })
-    await prisma.componenteBOM.createMany({
-      data: r.componentes.map((c) => ({
-        bomId: bom.id,
-        productoId: prodIds.get(c.insumo)!,
-        cantidad: c.cantidad,
-        unidad: c.unidad,
-      })),
-    })
-  }
+  // ── Recetas (best-effort en paralelo) ──
+  await Promise.all(
+    BAR_DEMO_RECETAS.map(async (r) => {
+      const productoId = prodIds.get(r.plato)!
+      const plato = BAR_DEMO_CARTA.find((p) => p.codigo === r.plato)!
+      const bom = await prisma.listaMateriales.upsert({
+        where: { codigo: `REC-${productoId}` },
+        create: { codigo: `REC-${productoId}`, nombre: `Receta ${plato.nombre}`, tipo: "receta", empresaId, productoId },
+        update: { nombre: `Receta ${plato.nombre}`, tipo: "receta", activo: true },
+        select: { id: true },
+      })
+      await prisma.componenteBOM.deleteMany({ where: { bomId: bom.id } })
+      await prisma.componenteBOM.createMany({
+        data: r.componentes.map((c) => ({
+          bomId: bom.id,
+          productoId: prodIds.get(c.insumo)!,
+          cantidad: c.cantidad,
+          unidad: c.unidad,
+        })),
+      })
+    }),
+  ).catch(() => {})
 
   // ── Salones y mesas ──────────────────────────────────────
   const salones: SeedBarDemoResult["salones"] = []
-  for (const s of BAR_DEMO_SALONES) {
-    const found = await prisma.salon.findFirst({ where: whereEmpresa(empresaId, { nombre: s.nombre }), select: { id: true } })
-    const salon = found ?? (await prisma.salon.create({ data: { empresaId, nombre: s.nombre }, select: { id: true } }))
-    for (const numero of s.mesas) {
-      await prisma.mesa.upsert({
-        where: { salonId_numero: { salonId: salon.id, numero } },
-        create: { salonId: salon.id, numero, capacidad: numero % 3 === 0 ? 6 : 4 },
-        update: {},
-      })
-    }
-    salones.push({ id: salon.id, nombre: s.nombre, mesas: s.mesas.length })
-  }
+  await Promise.all(
+    BAR_DEMO_SALONES.map(async (s) => {
+      const found = await prisma.salon.findFirst({ where: whereEmpresa(empresaId, { nombre: s.nombre }), select: { id: true } })
+      const salon = found ?? (await prisma.salon.create({ data: { empresaId, nombre: s.nombre }, select: { id: true } }))
+      await Promise.all(
+        s.mesas.map((numero) =>
+          prisma.mesa.upsert({
+            where: { salonId_numero: { salonId: salon.id, numero } },
+            create: { salonId: salon.id, numero, capacidad: numero % 3 === 0 ? 6 : 4 },
+            update: {},
+          }),
+        ),
+      )
+      salones.push({ id: salon.id, nombre: s.nombre, mesas: s.mesas.length })
+    }),
+  )
 
   return {
     empresaId,

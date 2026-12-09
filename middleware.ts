@@ -38,6 +38,7 @@ const RUTAS_PUBLICAS = [
   "/p/",
   "/api/agent-city",
   "/api/analytics/track",
+  "/api/go-live/status",
 ]
 
 // ─── Static asset extensions ──────────────────────────────────────────────────

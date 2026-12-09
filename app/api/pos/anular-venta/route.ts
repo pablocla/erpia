@@ -3,6 +3,7 @@ import { getAuthContext } from "@/lib/auth/empresa-guard"
 import { requirePermiso } from "@/lib/auth/permisos-guard"
 import { anularVentaPos, listarVentasPosHoy } from "@/lib/pos/anular-venta-pos"
 import { z } from "zod"
+import { ipDe, registrarAuditoriaPos } from "@/lib/pos/descuento-supervisor"
 
 const schema = z.object({
   facturaId: z.number().int().positive().optional(),
@@ -49,6 +50,18 @@ export async function POST(request: NextRequest) {
       facturaId!,
       parsed.data.motivo ?? "Anulación venta POS"
     )
+
+    await registrarAuditoriaPos({
+      accion: "anular_venta",
+      modulo: "ventas",
+      entidad: "Factura",
+      entidadId: facturaId,
+      auth: ctx.auth,
+      monto: result.total,
+      motivo: parsed.data.motivo ?? "Anulación venta POS",
+      ip: ipDe(request),
+      extra: { notaCreditoId: result.notaCreditoId },
+    })
 
     return NextResponse.json({ ok: true, ...result })
   } catch (error) {

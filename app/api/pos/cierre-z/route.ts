@@ -14,6 +14,7 @@ import { getAuthContext } from "@/lib/auth/empresa-guard"
 import { requirePermiso } from "@/lib/auth/permisos-guard"
 import { computarSnapshot, obtenerOCrearJornada } from "@/lib/pos/fiscal-service"
 import { z } from "zod"
+import { ipDe, registrarAuditoriaPos } from "@/lib/pos/descuento-supervisor"
 
 function inicioDia(d = new Date()) {
   const t = new Date(d); t.setHours(0, 0, 0, 0); return t
@@ -251,6 +252,18 @@ export async function POST(request: NextRequest) {
       })
 
       return jornadaCerrada
+    })
+
+    await registrarAuditoriaPos({
+      accion: "cierre_z",
+      modulo: "caja",
+      entidad: "JornadaFiscal",
+      entidadId: resultado.id,
+      auth: ctx.auth,
+      monto: Number(resultado.totalVentas),
+      motivo: data.diferenciaJustif ?? data.observaciones,
+      ip: ipDe(request),
+      extra: { numeroZ: resultado.numeroZ },
     })
 
     return NextResponse.json({

@@ -6,6 +6,7 @@ import {
   obtenerFacturaDevolucion,
 } from "@/lib/pos/devolucion-venta-pos"
 import { z } from "zod"
+import { ipDe, registrarAuditoriaPos } from "@/lib/pos/descuento-supervisor"
 
 const postSchema = z.object({
   facturaId: z.number().int().positive(),
@@ -65,6 +66,18 @@ export async function POST(request: NextRequest) {
       parsed.data.lineas,
       parsed.data.motivo ?? "Devolución parcial POS",
     )
+
+    await registrarAuditoriaPos({
+      accion: "devolucion",
+      modulo: "ventas",
+      entidad: "Factura",
+      entidadId: parsed.data.facturaId,
+      auth: ctx.auth,
+      monto: result.total,
+      motivo: parsed.data.motivo ?? "Devolución parcial POS",
+      ip: ipDe(request),
+      extra: { notaCreditoId: result.notaCreditoId, lineas: parsed.data.lineas.length },
+    })
 
     return NextResponse.json({ ok: true, ...result })
   } catch (error) {

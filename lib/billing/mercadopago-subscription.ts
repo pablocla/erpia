@@ -3,6 +3,11 @@ import { prisma } from "@/lib/prisma"
 import { getSiteUrl } from "@/lib/marketing/landing-seo"
 import { getOfertaEmpresa } from "@/lib/comercial/ofertas-comerciales"
 import { aplicarPisoPrecioSuscripcion } from "@/lib/comercial/precio-minimo"
+import {
+  CLAVER_PRECIOS_MENSUAL_ARS,
+  PRECIO_MINIMO_SUSCRIPCION_ARS,
+  calcularMontoConIva,
+} from "@/lib/comercial/precios"
 import { getMpAccessToken, isMpMockMode } from "@/lib/config/env"
 
 function mpToken() {
@@ -30,10 +35,13 @@ interface MpPreapprovalResponse {
 export async function createMercadoPagoSubscription(params: CreateSubscriptionParams) {
   const isAnnual = params.billingCycle === "annual"
   const externalRef = `claver-empresa-${params.empresaId}-sku-${params.sku ?? "plan"}${isAnnual ? "-annual" : ""}`
-  const priceArs = aplicarPisoPrecioSuscripcion(params.priceArs)
-  if (priceArs <= 0) {
-    throw new Error("Monto de suscripción inválido (mínimo $10.000 o plan gratis por otro flujo)")
+  const priceNetoArs = aplicarPisoPrecioSuscripcion(params.priceArs)
+  if (priceNetoArs <= 0) {
+    throw new Error(
+      `Monto de suscripción inválido (mínimo $${PRECIO_MINIMO_SUSCRIPCION_ARS.toLocaleString("es-AR")} o plan gratis por otro flujo)`,
+    )
   }
+  const transactionAmountConIva = calcularMontoConIva(priceNetoArs)
 
   if (mpMock()) {
     // Oleada 0: en production no se simula cobro salvo FORCE_MOCK_MP_PROD=true
@@ -76,7 +84,7 @@ export async function createMercadoPagoSubscription(params: CreateSubscriptionPa
       auto_recurring: {
         frequency: isAnnual ? 12 : 1,
         frequency_type: "months",
-        transaction_amount: priceArs,
+        transaction_amount: transactionAmountConIva,
         currency_id: "ARS",
       },
       back_url: siteUrl.includes("localhost") 
@@ -178,6 +186,7 @@ export async function cancelMercadoPagoSubscription(empresaId: number) {
 }
 
 export async function handleMercadoPagoWebhook(payload: {
+  id?: string | number
   type?: string
   data?: { id?: string }
   action?: string
@@ -210,33 +219,91 @@ export async function handleMercadoPagoWebhook(payload: {
   }
 
   if (payload.type === "subscription_preapproval" && payload.data?.id) {
-    const subId = payload.data.id
-    const empresa = await prisma.empresa.findFirst({
+    const subId = String(payload.data.id)
+    let status = "updated"
+    let externalReference: string | undefined
+
+    if (!mpMock()) {
+      const res = await fetch(`https://api.mercadopago.com/preapproval/${subId}`, {
+        headers: { Authorization: `Bearer ${mpToken()}` },
+      })
+      if (res.ok) {
+        const detail = (await res.json()) as { status?: string; external_reference?: string }
+        status = detail.status ?? status
+        externalReference = detail.external_reference
+      }
+    } else if (payload.action === "created") {
+      status = "authorized"
+    }
+
+    let empresa = await prisma.empresa.findFirst({
       where: { mpSubscriptionId: subId },
     })
 
-    if (empresa) {
-      let status = "updated"
-      if (!mpMock()) {
-        const res = await fetch(`https://api.mercadopago.com/preapproval/${subId}`, {
-          headers: { Authorization: `Bearer ${mpToken()}` },
-        })
-        if (res.ok) {
-          const detail = (await res.json()) as { status?: string }
-          status = detail.status ?? status
-        }
-      } else if (payload.action === "created") {
-        status = "authorized"
+    // Fallback resiliente si el webhook llega antes de persistir mpSubscriptionId
+    if (!empresa && externalReference) {
+      const parsedId = empresaIdDesdeExternalRef(externalReference)
+      if (parsedId) {
+        empresa = await prisma.empresa.findUnique({ where: { id: parsedId } })
       }
+    }
+
+    if (empresa) {
+      const eventKey =
+        payload.id != null ? String(payload.id) : `${subId}:${status}:${payload.action ?? "updated"}`
+
+      const existingWebhook = await prisma.parametroFiscal.findUnique({
+        where: {
+          empresaId_clave_pais: {
+            empresaId: empresa.id,
+            clave: "mp_wh_ultimo_evento",
+            pais: "AR",
+          },
+        },
+      })
+      if (
+        existingWebhook?.descripcion === eventKey ||
+        (empresa.mpSubscriptionStatus === status &&
+          (status === "authorized" || status === "cancelled"))
+      ) {
+        return { received: true, deduplicated: true as const }
+      }
+
+      await prisma.parametroFiscal.upsert({
+        where: {
+          empresaId_clave_pais: {
+            empresaId: empresa.id,
+            clave: "mp_wh_ultimo_evento",
+            pais: "AR",
+          },
+        },
+        update: { descripcion: eventKey },
+        create: {
+          empresaId: empresa.id,
+          clave: "mp_wh_ultimo_evento",
+          valor: 1,
+          descripcion: eventKey,
+          categoria: "comercial",
+          pais: "AR",
+        },
+      })
 
       await prisma.empresa.update({
         where: { id: empresa.id },
-        data: { mpSubscriptionStatus: status },
+        data: {
+          mpSubscriptionId: subId,
+          mpSubscriptionStatus: status,
+        },
       })
 
       if (status === "authorized") {
-        await activarSuscripcionPagada(empresa.id)
-      } else if (status === "cancelled" || status === "paused") {
+        await activarSuscripcionPagada(
+          empresa.id,
+          externalReference ? skusDesdeExternalRef(externalReference) : undefined,
+        )
+      } else if (status === "paused") {
+        await manejarPausaSuscripcionConGracia(empresa.id, empresa.email)
+      } else if (status === "cancelled") {
         await desactivarSuscripcionPagada(empresa.id)
       }
     }
@@ -245,12 +312,20 @@ export async function handleMercadoPagoWebhook(payload: {
   return { received: true }
 }
 
+function empresaIdDesdeExternalRef(ref: string | null | undefined): number | null {
+  if (!ref) return null
+  const match = /^claver-empresa-(\d+)(?:-|$)/.exec(ref.trim())
+  if (!match) return null
+  const id = Number(match[1])
+  return Number.isInteger(id) && id > 0 ? id : null
+}
+
 function skusDesdeExternalRef(ref: string | null | undefined): string[] {
   if (!ref) return []
   const marker = "-sku-"
   const idx = ref.indexOf(marker)
   if (idx < 0) return []
-  const raw = ref.slice(idx + marker.length)
+  const raw = ref.slice(idx + marker.length).replace(/-annual$/, "")
   return raw.split("+").map((s) => s.trim()).filter(Boolean)
 }
 
@@ -295,6 +370,10 @@ export async function activarSuscripcionPagada(
     },
   })
 
+  await prisma.parametroFiscal.deleteMany({
+    where: { empresaId, clave: "billing_grace_until", pais: "AR" },
+  })
+
   // Growth loop solo con pago real (MP/mock cash)
   if (!opts?.skipComisiones) {
     try {
@@ -308,7 +387,8 @@ export async function activarSuscripcionPagada(
       console.warn("[billing] comisiones afiliado no aplicadas:", err)
     }
 
-    const valueArs = opts?.montoOverride ?? oferta.precioPackArs ?? 39_900
+    const valueArs =
+      opts?.montoOverride ?? oferta.precioPackArs ?? CLAVER_PRECIOS_MENSUAL_ARS.pro
     const eventId = `mp-sub-${empresaId}-${new Date().toISOString().slice(0, 10)}`
     void enviarEventoPurchaseMetaCapi({ empresaId, valueArs, eventId })
   }
@@ -359,7 +439,82 @@ async function enviarEventoPurchaseMetaCapi(params: {
   }
 }
 
-/** Revoca vigencia de módulos pagos tras cancelación o pausa en MP */
+const DUNNING_GRACE_DAYS = 5
+
+/** Otorga 5 días de gracia ante pausa de cobro en MP antes de suspender módulos. */
+export async function manejarPausaSuscripcionConGracia(
+  empresaId: number,
+  email?: string | null,
+) {
+  const now = new Date()
+  const existing = await prisma.parametroFiscal.findUnique({
+    where: {
+      empresaId_clave_pais: {
+        empresaId,
+        clave: "billing_grace_until",
+        pais: "AR",
+      },
+    },
+  })
+
+  const existingDate = existing?.descripcion ? new Date(existing.descripcion) : null
+  if (existingDate && !Number.isNaN(existingDate.getTime()) && existingDate <= now) {
+    await desactivarSuscripcionPagada(empresaId)
+    return { inGrace: false as const, graceUntil: existingDate.toISOString() }
+  }
+
+  const graceUntil =
+    existingDate && !Number.isNaN(existingDate.getTime())
+      ? existingDate
+      : new Date(now.getTime() + DUNNING_GRACE_DAYS * 24 * 60 * 60 * 1000)
+
+  await prisma.parametroFiscal.upsert({
+    where: {
+      empresaId_clave_pais: {
+        empresaId,
+        clave: "billing_grace_until",
+        pais: "AR",
+      },
+    },
+    update: { descripcion: graceUntil.toISOString() },
+    create: {
+      empresaId,
+      clave: "billing_grace_until",
+      valor: DUNNING_GRACE_DAYS,
+      descripcion: graceUntil.toISOString(),
+      categoria: "comercial",
+      pais: "AR",
+    },
+  })
+
+  const oferta = await getOfertaEmpresa(empresaId)
+  const skus = oferta.monetizar.length > 0 ? oferta.monetizar : ["core.claver"]
+  for (const sku of skus) {
+    await prisma.suscripcionModulo.updateMany({
+      where: { empresaId, sku },
+      data: { vigenciaHasta: graceUntil },
+    })
+  }
+
+  if (email) {
+    try {
+      const { emailService } = await import("@/lib/email/email-service")
+      if (emailService.isConfigured()) {
+        await emailService.enviar({
+          to: email,
+          subject: "Aviso de cobro pausado en tu suscripción Claver (5 días de gracia)",
+          html: `<p>Detectamos una pausa en el débito de tu suscripción de Mercado Pago.</p><p>Tenés <strong>${DUNNING_GRACE_DAYS} días de gracia</strong> (hasta el ${graceUntil.toLocaleDateString("es-AR")}) para regularizar el medio de pago desde <strong>Mi plan</strong> sin perder acceso.</p>`,
+        })
+      }
+    } catch (err) {
+      console.warn("[billing] no se pudo enviar aviso dunning:", err)
+    }
+  }
+
+  return { inGrace: true as const, graceUntil: graceUntil.toISOString() }
+}
+
+/** Revoca vigencia de módulos pagos tras cancelación o gracia vencida en MP */
 export async function desactivarSuscripcionPagada(empresaId: number) {
   const oferta = await getOfertaEmpresa(empresaId)
   const skus = oferta.monetizar.length > 0 ? oferta.monetizar : ["core.claver"]
@@ -372,4 +527,4 @@ export async function desactivarSuscripcionPagada(empresaId: number) {
   }
 }
 
-export { skusDesdeExternalRef }
+export { skusDesdeExternalRef, empresaIdDesdeExternalRef }

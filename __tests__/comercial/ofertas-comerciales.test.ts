@@ -38,7 +38,7 @@ describe("ofertas-comerciales", () => {
   })
 
   it("calcula precio del pack monetizado", () => {
-    expect(precioOfertaMonetizada(OFERTA_FIADO_ANCLA)).toBe(12900)
+    expect(precioOfertaMonetizada(OFERTA_FIADO_ANCLA)).toBe(29900)
   })
 
   it("packs marketplace usan trial clásico", () => {

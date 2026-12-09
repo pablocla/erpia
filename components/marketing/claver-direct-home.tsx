@@ -29,6 +29,11 @@ import {
   PRICING_META,
   formatArs,
 } from "@/lib/marketing/pricing-catalog"
+import {
+  CLAVER_PRECIOS_ANUAL_ARS,
+  CLAVER_PRECIOS_MENSUAL_ARS,
+  calcularAnualNeto,
+} from "@/lib/comercial/precios"
 import { INTAKE_BOT_OPEN_EVENT } from "@/lib/marketing/intake-bot-engine"
 
 type BillingCycle = "monthly" | "annual"
@@ -97,19 +102,19 @@ const RUBROS_DESTACADOS = [
 ] as const
 
 export function ClaverDirectHome({
-  posMonthly = 12_900,
-  setupFeeArs = 50_000,
+  posMonthly = CLAVER_PRECIOS_MENSUAL_ARS.starter,
+  setupFeeArs = CLAVER_PRECIOS_MENSUAL_ARS.setup,
 }: ClaverDirectHomeProps) {
   const [navOpen, setNavOpen] = useState(false)
   const [billing, setBilling] = useState<BillingCycle>("monthly")
 
   const omnicanalBundle =
     CLAVER_BUNDLES.find((b) => b.id === "omnicanal") ?? {
-      priceMonthly: 44_900,
-      priceAnnual: 449_000,
+      priceMonthly: CLAVER_PRECIOS_MENSUAL_ARS.omnicanalAddon,
+      priceAnnual: CLAVER_PRECIOS_ANUAL_ARS.omnicanalAddon,
     }
 
-  const posAnnual = posMonthly * 10
+  const posAnnual = calcularAnualNeto(posMonthly)
   const coreMonthly = CLAVER_CORE.priceMonthly
   const coreAnnual = CLAVER_CORE.priceAnnual
   const omniMonthly = coreMonthly + omnicanalBundle.priceMonthly
@@ -704,7 +709,7 @@ export function ClaverDirectHome({
                 {
                   n: "2",
                   title: "Cargás productos o generás tu CSR ARCA en 1 clic",
-                  desc: "Emitís ticket interno al instante o activás Factura A/B/C oficial sin usar consola.",
+                  desc: "El CSR en 1 clic. La clave fiscal nivel 3 y el punto de venta los hacés vos o tu contador con esta guía.",
                 },
                 {
                   n: "3",
@@ -767,9 +772,6 @@ export function ClaverDirectHome({
             </Link>
             <Link href="/claver/partners" className="underline-offset-2 hover:underline">
               Partners
-            </Link>
-            <Link href="/holding" className="underline-offset-2 hover:underline">
-              Grupo / Works
             </Link>
             <Link href="/legal/terminos" className="underline-offset-2 hover:underline">
               Términos

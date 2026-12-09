@@ -58,9 +58,12 @@ export class HistoriaClinicaService {
     })
   }
 
-  async obtenerPaciente(pacienteId: number) {
-    return prisma.paciente.findUnique({
-      where: { id: pacienteId },
+  async obtenerPaciente(pacienteId: number, empresaId: number) {
+    return prisma.paciente.findFirst({
+      where: {
+        id: pacienteId,
+        cliente: { empresaId },
+      },
       include: {
         cliente: true,
         consultas: {

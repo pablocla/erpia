@@ -1,3 +1,5 @@
+import { PRECIO_MINIMO_SUSCRIPCION_ARS } from "@/lib/comercial/precios"
+
 /**
  * SKUs retail adicionales (no duplican marketplace existente).
  */
@@ -23,51 +25,51 @@ export const RETAIL_SKU_META: Record<
   "pos.recargas_servicios": {
     nombre: "Recargas y Servicios",
     lema: "SUBE, celular y pagos en el mostrador.",
-    precioArs: 10000,
+    precioArs: PRECIO_MINIMO_SUSCRIPCION_ARS,
   },
   "pos.balanza_peso": {
     nombre: "Venta por Peso",
     lema: "Verdulería y fiambrería en la balanza.",
-    precioArs: 10000,
+    precioArs: PRECIO_MINIMO_SUSCRIPCION_ARS,
   },
   "pos.promos_cantidad": {
     nombre: "Promos por Cantidad",
     lema: "2×1, 3×2 y llevá N pagá M en caja.",
-    precioArs: 10000,
+    precioArs: PRECIO_MINIMO_SUSCRIPCION_ARS,
   },
   "pos.ticket_regalo": {
     nombre: "Ticket Regalo",
     lema: "Devolución sin devolver efectivo.",
-    precioArs: 10000,
+    precioArs: PRECIO_MINIMO_SUSCRIPCION_ARS,
   },
   "pos.pedido_distribuidora": {
     nombre: "Pedido Distribuidora",
     lema: "Un toque: OC al reparto con lo urgente.",
-    precioArs: 10000,
+    precioArs: PRECIO_MINIMO_SUSCRIPCION_ARS,
   },
   "pos.mermas_roturas": {
     nombre: "Mermas y Roturas",
     lema: "Registrá pérdida en 2 taps.",
-    precioArs: 10000,
+    precioArs: PRECIO_MINIMO_SUSCRIPCION_ARS,
   },
   "pos.arqueo_ciego": {
     nombre: "Arqueo Ciego",
     lema: "El cajero no ve el saldo esperado.",
-    precioArs: 10000,
+    precioArs: PRECIO_MINIMO_SUSCRIPCION_ARS,
   },
   "pos.lista_mayorista_pos": {
     nombre: "Lista Mayorista POS",
     lema: "Precio por bulto en un botón.",
-    precioArs: 10000,
+    precioArs: PRECIO_MINIMO_SUSCRIPCION_ARS,
   },
   "pos.cheques_cartera": {
     nombre: "Cheques en Cartera",
     lema: "Cobrá cheque y controlá vencimiento.",
-    precioArs: 10000,
+    precioArs: PRECIO_MINIMO_SUSCRIPCION_ARS,
   },
   "pos.inventario_express": {
     nombre: "Inventario Express",
     lema: "Conteo rápido por categoría.",
-    precioArs: 10000,
+    precioArs: PRECIO_MINIMO_SUSCRIPCION_ARS,
   },
 }

@@ -186,13 +186,14 @@ export function CommandPalette() {
   const router = useRouter()
   const { setTheme, theme } = useTheme()
   const { commandPaletteOpen, setCommandPaletteOpen, recentPages } = useUIStore()
+  const token = useAuthStore((s) => s.token)
   const userRol = useAuthStore((s) => s.user?.rol)
   const canActores = canSeeActoresButton({ rol: userRol })
   const [docItems, setDocItems] = useState<any[]>([])
   const [modoLite, setModoLite] = useState<string>("completo")
 
   useEffect(() => {
-    if (!commandPaletteOpen) return
+    if (!commandPaletteOpen || !token) return
 
     const fetchDocsIndex = async () => {
       try {
@@ -213,6 +214,7 @@ export function CommandPalette() {
 
   // Keyboard shortcut: Cmd+K / Ctrl+K
   useEffect(() => {
+    if (!token) return
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === "k") {
         e.preventDefault()
@@ -221,7 +223,7 @@ export function CommandPalette() {
     }
     document.addEventListener("keydown", handleKeyDown)
     return () => document.removeEventListener("keydown", handleKeyDown)
-  }, [commandPaletteOpen, setCommandPaletteOpen])
+  }, [commandPaletteOpen, setCommandPaletteOpen, token])
 
   const navigate = useCallback(
     (href: string) => {
@@ -258,6 +260,8 @@ export function CommandPalette() {
     acc[route.section].push(route)
     return acc
   }, {})
+
+  if (!token) return null
 
   return (
     <CommandDialog

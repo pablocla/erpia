@@ -16,6 +16,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { GoogleSignInButton } from "@/components/auth/google-sign-in-button"
 import { RUBROS_SIGNUP } from "@/lib/comercial/rubro-signup"
 import { trackMetaEvent } from "@/lib/analytics/meta-pixel"
+import { normalizeWhatsappAr, sanitizeUtmPayload } from "@/lib/auth/whatsapp-normalize"
 
 function RegisterPageContent() {
   const router = useRouter()
@@ -28,14 +29,23 @@ function RegisterPageContent() {
   const safeNext =
     nextParam?.startsWith("/") && !nextParam.startsWith("//") ? nextParam : null
   const wantsBillingCheckout = Boolean(safeNext?.startsWith("/dashboard/mi-plan"))
+  const utmParams = sanitizeUtmPayload({
+    utm_source: searchParams.get("utm_source") ?? undefined,
+    utm_medium: searchParams.get("utm_medium") ?? undefined,
+    utm_campaign: searchParams.get("utm_campaign") ?? undefined,
+    utm_content: searchParams.get("utm_content") ?? undefined,
+    utm_term: searchParams.get("utm_term") ?? undefined,
+    fbclid: searchParams.get("fbclid") ?? undefined,
+    gclid: searchParams.get("gclid") ?? undefined,
+  })
   const { loginConToken, loginConGoogle } = useAuth()
 
   const [form, setForm] = useState({
     empresa: "",
     nombre: "",
+    telefono: "",
     email: "",
     password: "",
-    confirmar: "",
   })
   const [googleUser, setGoogleUser] = useState<{
     email: string
@@ -51,8 +61,9 @@ function RegisterPageContent() {
 
   const passwordMinLength = 8
   const emailValido = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)
+  const whatsappNormalizado = normalizeWhatsappAr(form.telefono)
+  const whatsappInvalido = form.telefono.length > 0 && !whatsappNormalizado
   const passwordCorta = !googleUser && form.password.length > 0 && form.password.length < passwordMinLength
-  const passwordNoCoincide = !googleUser && form.confirmar.length > 0 && form.password !== form.confirmar
 
   const trackSignupEvents = (activarKey: string | null | undefined) => {
     const activarIntent = resolveActivarIntent(activarKey)
@@ -66,17 +77,17 @@ function RegisterPageContent() {
   const submitDisabledReason = cargando
     ? "Creando tu cuenta..."
     : !form.empresa.trim()
-      ? "Completa el nombre de tu negocio"
+      ? "Completá el nombre de tu negocio"
       : !form.nombre.trim()
-        ? "Completa tu nombre"
-        : !emailValido
-          ? "Ingresa un email valido"
-          : !googleUser && form.password.length < passwordMinLength
-            ? "La contrasena debe tener al menos 8 caracteres"
-            : !googleUser && form.password !== form.confirmar
-              ? "Las contrasenas no coinciden"
+        ? "Completá tu nombre"
+        : !whatsappNormalizado
+          ? "Ingresá tu WhatsApp válido (ej: 11 5555-1234)"
+          : !emailValido
+            ? "Ingresá un email válido"
+            : !googleUser && form.password.length < passwordMinLength
+              ? "La contraseña debe tener al menos 8 caracteres"
               : !acceptTerms
-                ? "Acepta los Terminos y la Politica de privacidad"
+                ? "Aceptá los Términos y la Política de privacidad"
                 : ""
 
   // Si viene de Google auth sin empresa, pre-cargar datos
@@ -115,11 +126,12 @@ function RegisterPageContent() {
     e.preventDefault()
     setError("")
 
+    if (!whatsappNormalizado) {
+      setError("Ingresá un WhatsApp válido para activar tu cuenta (ej: 11 5555-1234)")
+      return
+    }
+
     if (!googleUser) {
-      if (form.password !== form.confirmar) {
-        setError("Las contraseñas no coinciden")
-        return
-      }
       if (form.password.length < passwordMinLength) {
         setError("La contraseña debe tener al menos 8 caracteres")
         return
@@ -138,6 +150,8 @@ function RegisterPageContent() {
         const result = await loginConGoogle(googleUser.idToken, {
           empresaNombre: form.empresa,
           activar: activarKey,
+          telefono: whatsappNormalizado,
+          utm: utmParams ?? undefined,
         })
         if (!result.success) {
           setError(result.error ?? "Error al crear la cuenta con Google")
@@ -177,11 +191,13 @@ function RegisterPageContent() {
         body: JSON.stringify({
           empresa: form.empresa,
           nombre: form.nombre,
+          telefono: whatsappNormalizado,
           email: form.email,
           password: form.password,
           activar: activarParam || selectedRubro || undefined,
           ref: refParam || undefined,
           acceptTerms: true,
+          ...(utmParams ?? {}),
         }),
       })
 
@@ -327,6 +343,27 @@ function RegisterPageContent() {
             </div>
 
             <div className="space-y-2">
+              <Label htmlFor="telefono">
+                WhatsApp de contacto <span className="text-xs text-muted-foreground">(formato +54 9)</span>
+              </Label>
+              <Input
+                id="telefono"
+                name="telefono"
+                type="tel"
+                inputMode="tel"
+                value={form.telefono}
+                onChange={handleChange}
+                required
+                aria-invalid={whatsappInvalido}
+                placeholder="Ej: 11 5555-1234"
+                autoComplete="tel"
+              />
+              {whatsappNormalizado && (
+                <p className="text-[11px] text-muted-foreground">Se guardará como {whatsappNormalizado}</p>
+              )}
+            </div>
+
+            <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
               <Input
                 id="email"
@@ -344,50 +381,32 @@ function RegisterPageContent() {
             </div>
 
             {!googleUser && (
-              <>
-                <div className="space-y-2">
-                  <Label htmlFor="password">Contrase?a <span className="text-xs text-muted-foreground">(8+ caracteres)</span></Label>
-                  <div className="relative">
-                    <Input
-                      id="password"
-                      name="password"
-                      type={showPassword ? "text" : "password"}
-                      value={form.password}
-                      onChange={handleChange}
-                      required
-                      minLength={passwordMinLength}
-                      aria-invalid={passwordCorta}
-                      placeholder="M?nimo 8 caracteres"
-                      autoComplete="new-password"
-                      className="pr-11"
-                    />
-                    <button
-                      type="button"
-                      className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-2 text-muted-foreground hover:text-foreground"
-                      onClick={() => setShowPassword((value) => !value)}
-                      aria-label={showPassword ? "Ocultar contrase?a" : "Mostrar contrase?a"}
-                    >
-                      {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                    </button>
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="confirmar">Confirmar contraseña</Label>
+              <div className="space-y-2">
+                <Label htmlFor="password">Contraseña <span className="text-xs text-muted-foreground">(8+ caracteres)</span></Label>
+                <div className="relative">
                   <Input
-                    id="confirmar"
-                    name="confirmar"
+                    id="password"
+                    name="password"
                     type={showPassword ? "text" : "password"}
-                    value={form.confirmar}
+                    value={form.password}
                     onChange={handleChange}
                     required
                     minLength={passwordMinLength}
-                    aria-invalid={passwordNoCoincide}
-                    placeholder="Repetí la contraseña"
+                    aria-invalid={passwordCorta}
+                    placeholder="Mínimo 8 caracteres"
                     autoComplete="new-password"
+                    className="pr-11"
                   />
+                  <button
+                    type="button"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-2 text-muted-foreground hover:text-foreground"
+                    onClick={() => setShowPassword((value) => !value)}
+                    aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
                 </div>
-              </>
+              </div>
             )}
 
             <label className="flex items-start gap-2 text-sm text-muted-foreground cursor-pointer">
@@ -452,6 +471,8 @@ function RegisterPageContent() {
                       const result = await loginConGoogle(idToken, {
                         empresaNombre: form.empresa || undefined,
                         activar: activarKey,
+                        telefono: whatsappNormalizado ?? undefined,
+                        utm: utmParams ?? undefined,
                       })
                       if (result.success && result.usuario) {
                         try {

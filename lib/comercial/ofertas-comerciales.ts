@@ -10,6 +10,7 @@ import { getEngancheBySku } from "@/lib/marketplace/enganche-catalog"
 import { resolveSku } from "@/lib/marketplace/catalog-resolver"
 import { SUB_SAAS_APPS } from "@/lib/comercial/sub-saas-catalog"
 import { precioCobrableSku, aplicarPisoPrecioSuscripcion } from "@/lib/comercial/precio-minimo"
+import { CLAVER_PRECIOS_MENSUAL_ARS } from "@/lib/comercial/precios"
 import { resolvePrecioIndexadoSiAplica } from "@/lib/inflacion/billing-trigger"
 import { prisma } from "@/lib/prisma"
 
@@ -52,7 +53,7 @@ export const OFERTA_FIADO_ANCLA: OfertaComercial = {
   lema: "Libreta y 1 caja, gratis para siempre. WhatsApp, AFIP y 2ª caja cuando duelan.",
   anclaGratis: ["pos.fiado_barrio"],
   monetizar: ["core.claver"],
-  precioPackArs: 12900,
+  precioPackArs: CLAVER_PRECIOS_MENSUAL_ARS.starter,
   modoLiteEntrada: "fiado",
   trialDias: 0,
   trialScope: "monetizar",
@@ -67,7 +68,7 @@ export const OFERTA_OFICIOS_ANCLA: OfertaComercial = {
   lema: "Presupuesto en el celu, sin tarjeta. El link de seña y el WhatsApp se activan cuando cobrás.",
   anclaGratis: ["niche.oficios"],
   monetizar: ["intang.cobranzas_wa", "core.claver"],
-  precioPackArs: 29900,
+  precioPackArs: CLAVER_PRECIOS_MENSUAL_ARS.starter,
   modoLiteEntrada: "niche",
   trialDias: 0,
   trialScope: "monetizar",
@@ -92,11 +93,11 @@ export const OFERTA_PROTHEUS_LICENCIA: OfertaComercial = {
 export const OFERTA_POS_ANCLA: OfertaComercial = {
   id: "pos-ancla",
   nombre: "POS + Libreta Fiado",
-  lema: "Mostrador y stock en trial 14 días. Después desde $12.900/mes. Fiado se activa gratis cuando lo necesités.",
+  lema: "Mostrador y stock en trial 14 días. Después desde $29.900/mes + IVA. Fiado se activa gratis cuando lo necesités.",
   /** Sin ancla permanente de core: el trial monetiza el pack POS/ERP */
   anclaGratis: [],
   monetizar: ["core.claver"],
-  precioPackArs: 12900,
+  precioPackArs: CLAVER_PRECIOS_MENSUAL_ARS.starter,
   modoLiteEntrada: "pos",
   trialDias: 14,
   trialScope: "monetizar",
@@ -110,7 +111,7 @@ export const OFERTA_CONTADOR: OfertaComercial = {
   lema: "Libros, export y reportes listos para el estudio. Trial 14 días.",
   anclaGratis: [],
   monetizar: ["data.reportes_prog", "core.claver"],
-  precioPackArs: 19900,
+  precioPackArs: CLAVER_PRECIOS_MENSUAL_ARS.starter,
   modoLiteEntrada: "completo",
   trialDias: 14,
   trialScope: "monetizar",
@@ -118,7 +119,7 @@ export const OFERTA_CONTADOR: OfertaComercial = {
 }
 
 /** Setup one-shot (implementador cobra aparte o Claver cobra setup) */
-export const SETUP_FEE_ARS = 50000
+export const SETUP_FEE_ARS = CLAVER_PRECIOS_MENSUAL_ARS.setup
 export const SETUP_FEE_SKU = "impl.setup_one_shot"
 
 /** Hardware POS (checklist + SKU comercial) */

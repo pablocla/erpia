@@ -203,7 +203,12 @@ export function useAuth() {
 
   const loginConGoogle = async (
     idToken: string,
-    opts?: { empresaNombre?: string; activar?: string },
+    opts?: {
+      empresaNombre?: string
+      activar?: string
+      telefono?: string
+      utm?: Record<string, string>
+    },
   ): Promise<{
     success: boolean
     error?: string
@@ -223,6 +228,8 @@ export function useAuth() {
           // Never send empresaId — free join is disabled server-side
           empresaNombre: opts?.empresaNombre,
           activar: opts?.activar,
+          telefono: opts?.telefono,
+          utm: opts?.utm,
         }),
       })
       const data = await res.json()

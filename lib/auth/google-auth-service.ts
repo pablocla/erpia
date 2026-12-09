@@ -225,6 +225,8 @@ export async function authenticateWithGoogle(input: {
   empresaId?: number
   /** Rubro / SKU de puerta (kiosco, taller, oficios, ?activar=) */
   activar?: string
+  telefono?: string
+  utm?: Record<string, string>
 }): Promise<GoogleAuthResult> {
   const verified = await verifyGoogleIdToken(input.idToken)
   if (!verified.ok) {
@@ -329,6 +331,23 @@ export async function authenticateWithGoogle(input: {
 
   const finalEmpresaNombre = input.empresaNombre.trim()
 
+  const { formatUtmNotes, normalizeWhatsappAr, sanitizeUtmPayload } = await import(
+    "@/lib/auth/whatsapp-normalize"
+  )
+  let telefonoNormalizado: string | undefined
+  if (input.telefono?.trim()) {
+    const normalized = normalizeWhatsappAr(input.telefono)
+    if (!normalized) {
+      return {
+        success: false,
+        error: "Ingresá un número de WhatsApp válido (ej: 11 5555-1234)",
+        status: 400,
+      }
+    }
+    telefonoNormalizado = normalized
+  }
+  const utmPayload = sanitizeUtmPayload(input.utm)
+
   const { resolveSignupProfile } = await import("@/lib/comercial/rubro-signup")
   const { resolveActivarIntent } = await import("@/lib/comercial/activar-intent")
   const signupProfile = resolveSignupProfile(input.activar)
@@ -343,6 +362,7 @@ export async function authenticateWithGoogle(input: {
       rubro: signupProfile.rubroEmpresa,
       modoLite: intentAlta?.modoLite ?? signupProfile.modoLite,
       email: google.email,
+      ...(telefonoNormalizado ? { telefono: telefonoNormalizado } : {}),
     },
   })
 
@@ -377,6 +397,54 @@ export async function authenticateWithGoogle(input: {
       empresaId: nuevaEmpresa.id,
       planComercial: "Pro",
     }).catch(() => {})
+  } catch {
+    /* optional */
+  }
+
+  if (utmPayload) {
+    void prisma.parametroFiscal
+      ?.upsert?.({
+        where: {
+          empresaId_clave_pais: {
+            empresaId: nuevaEmpresa.id,
+            clave: "signup_utm",
+            pais: "AR",
+          },
+        },
+        update: { descripcion: JSON.stringify(utmPayload) },
+        create: {
+          empresaId: nuevaEmpresa.id,
+          clave: "signup_utm",
+          valor: 1,
+          descripcion: JSON.stringify(utmPayload),
+          categoria: "marketing",
+          pais: "AR",
+        },
+      })
+      ?.catch?.(() => {})
+  }
+
+  try {
+    const { syncPipelineFromEvent } = await import("@/lib/comercial/comercial-funnel-service")
+    const utmNotas = formatUtmNotes(utmPayload)
+    await Promise.race([
+      Promise.resolve(
+        syncPipelineFromEvent({
+          nombre: google.name,
+          email: google.email,
+          telefono: telefonoNormalizado,
+          negocio: finalEmpresaNombre,
+          rubro: signupProfile.rubroEmpresa,
+          origen: "web_register",
+          etapa: "trial",
+          empresaId: nuevaEmpresa.id,
+          notas: ["Alta automática vía Google Sign-In", utmNotas].filter(Boolean).join(" | "),
+          proximaAccion: "Seguimiento trial — contactar en 48 h",
+          notify: "trial_signup",
+        }),
+      ).catch(() => {}),
+      new Promise<void>((resolve) => setTimeout(resolve, 2500)),
+    ])
   } catch {
     /* optional */
   }

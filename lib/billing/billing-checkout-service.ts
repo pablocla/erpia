@@ -13,6 +13,7 @@ import {
   esSkuAnclaGratis,
   precioCobrableSku,
 } from "@/lib/comercial/precio-minimo"
+import { CLAVER_PRECIOS_MENSUAL_ARS, calcularAnualNeto } from "@/lib/comercial/precios"
 import { tryPayWithPartnerCredit } from "@/lib/partners/partner-wallet-service"
 import { activarProducto } from "@/lib/platform/product-lifecycle"
 import { isSkuProvisionable } from "@/lib/marketplace/sku-availability"
@@ -32,8 +33,9 @@ export async function createPlanSubscriptionCheckout(params: {
   if (!priceArs) {
     priceArs = skus.reduce((s, sku) => s + resolvePrecioSku(sku), 0)
   }
-  const monthlyPriceArs = aplicarPisoPrecioSuscripcion(priceArs || 39_900)
-  const finalPriceArs = billingCycle === "annual" ? monthlyPriceArs * 10 : monthlyPriceArs
+  const monthlyPriceArs = aplicarPisoPrecioSuscripcion(priceArs || CLAVER_PRECIOS_MENSUAL_ARS.pro)
+  const finalPriceArs =
+    billingCycle === "annual" ? calcularAnualNeto(monthlyPriceArs) : monthlyPriceArs
 
   if (params.preferCredit !== false) {
     const credit = await tryPayWithPartnerCredit({
@@ -117,7 +119,7 @@ export async function subscribeSkuCheckout(params: {
     throw new Error(`El módulo ${sku} aún no está disponible para activación automática`)
   }
 
-  const priceArs = precioCobrableSku(sku, resolvePrecioSku(sku) || 12_900)
+  const priceArs = precioCobrableSku(sku, resolvePrecioSku(sku) || CLAVER_PRECIOS_MENSUAL_ARS.starter)
 
   if (params.preferCredit !== false) {
     const credit = await tryPayWithPartnerCredit({

@@ -21,16 +21,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     if (isNaN(pacienteId)) return NextResponse.json({ error: "ID inválido" }, { status: 400 })
 
     // ── TENANT ISOLATION: verify patient belongs to this empresa via client ──
-    const paciente = await prisma.paciente.findFirst({
-      where: { id: pacienteId, cliente: { empresaId: ctx.auth.empresaId } },
-      include: {
-        cliente: true,
-        consultas: {
-          orderBy: { fecha: "desc" },
-          take: 20,
-        },
-      },
-    })
+    const paciente = await historiaClinicaService.obtenerPaciente(pacienteId, ctx.auth.empresaId)
     if (!paciente) return NextResponse.json({ error: "Paciente no encontrado" }, { status: 404 })
 
     // Full consultation history

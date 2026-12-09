@@ -3,6 +3,11 @@
  * Fuente única para landing, propuestas y seed de SKUs.
  */
 
+import {
+  CLAVER_PRECIOS_ANUAL_ARS,
+  CLAVER_PRECIOS_MENSUAL_ARS,
+} from "@/lib/comercial/precios"
+
 export const PRICING_META = {
   currency: "ARS",
   vatNote: "Precios en ARS + IVA",
@@ -63,8 +68,8 @@ export const CLAVER_CORE: ClaverBundle = {
     "Clientes y CxC",
     "3 usuarios incluidos",
   ],
-  priceMonthly: 39_900,
-  priceAnnual: 399_000,
+  priceMonthly: CLAVER_PRECIOS_MENSUAL_ARS.pro,
+  priceAnnual: CLAVER_PRECIOS_ANUAL_ARS.pro,
   isAddOn: false,
   cta: "Empezar con Core",
 }
@@ -75,8 +80,8 @@ export const CLAVER_CORE_INDUSTRIA: ClaverBundle = {
   sku: "core.claver_industria",
   name: "Claver Core Industria",
   tagline: "ERP base para metalmecánica y producción",
-  priceMonthly: 49_900,
-  priceAnnual: 499_000,
+  priceMonthly: CLAVER_PRECIOS_MENSUAL_ARS.pro,
+  priceAnnual: CLAVER_PRECIOS_ANUAL_ARS.pro,
   modules: [
     ...CLAVER_CORE.modules,
     "Rubro metalúrgico preconfigurado",
@@ -137,14 +142,14 @@ export const CLAVER_BUNDLES: ClaverBundle[] = [
       "CxC y conciliación",
       "Facturación automática",
     ],
-    priceMonthly: 44_900,
-    priceAnnual: 449_000,
+    priceMonthly: CLAVER_PRECIOS_MENSUAL_ARS.omnicanalAddon,
+    priceAnnual: CLAVER_PRECIOS_ANUAL_ARS.omnicanalAddon,
     isAddOn: true,
     highlighted: true,
     badge: "Más elegido",
     cta: "Quiero Omnicanal",
     setupFee: 120_000,
-    totalMonthly: CLAVER_CORE.priceMonthly + 44_900,
+    totalMonthly: CLAVER_PRECIOS_MENSUAL_ARS.omnicanalTotal,
   },
   {
     id: "envios-pro",

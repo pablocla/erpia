@@ -6,6 +6,7 @@
 import { prisma } from "@/lib/prisma"
 import { getOfertaEmpresa } from "@/lib/comercial/ofertas-comerciales"
 import { aplicarPisoPrecioSuscripcion } from "@/lib/comercial/precio-minimo"
+import { CLAVER_PRECIOS_MENSUAL_ARS } from "@/lib/comercial/precios"
 import { registrarComisionesPorPago } from "@/lib/partners/affiliate-service"
 
 /**
@@ -30,13 +31,13 @@ export async function resolverMontoSuscripcionPagada(
     const oferta = await getOfertaEmpresa(empresaId)
     // Algunas ofertas exponen precio en metadata — fallback fijo de pack base
     if (oferta.monetizar.includes("core.claver")) {
-      return aplicarPisoPrecioSuscripcion(39900)
+      return aplicarPisoPrecioSuscripcion(CLAVER_PRECIOS_MENSUAL_ARS.pro)
     }
   } catch {
     /* ignore */
   }
 
-  return aplicarPisoPrecioSuscripcion(39900)
+  return aplicarPisoPrecioSuscripcion(CLAVER_PRECIOS_MENSUAL_ARS.pro)
 }
 
 /**

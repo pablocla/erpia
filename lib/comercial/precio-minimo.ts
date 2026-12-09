@@ -3,8 +3,10 @@
  * Excepción: anclas gratis (precio 0), p.ej. pos.fiado_barrio.
  */
 
+import { PRECIO_MINIMO_SUSCRIPCION_ARS } from "@/lib/comercial/precios"
+
 /** Piso mínimo ARS/mes para cualquier suscripción de pago */
-export const PRECIO_MINIMO_SUSCRIPCION_ARS = 10_000
+export { PRECIO_MINIMO_SUSCRIPCION_ARS }
 
 /** SKUs que pueden quedar en $0 (ancla de captación) */
 export const SKUS_ANCLA_GRATIS = new Set<string>([
@@ -14,8 +16,8 @@ export const SKUS_ANCLA_GRATIS = new Set<string>([
 /**
  * Normaliza un precio de catálogo/billing.
  * - 0 o negativo → 0 (gratis / no cobrable)
- * - 1..9999 → sube al piso
- * - >= 10000 → se mantiene
+ * - 1..(piso-1) → sube al piso ($20.000)
+ * - >= piso → se mantiene
  */
 export function aplicarPisoPrecioSuscripcion(precioArs: number): number {
   const n = Math.round(Number(precioArs) || 0)

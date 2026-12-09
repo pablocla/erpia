@@ -1,5 +1,6 @@
 import type { VentasConsultaTipo } from "@/lib/comercial/ventas-consulta-catalog"
 import { CLAVER_BUNDLES, CLAVER_CORE, formatArs } from "@/lib/marketing/pricing-catalog"
+import { CLAVER_PRECIOS_MENSUAL_ARS } from "@/lib/comercial/precios"
 
 export const INTAKE_BOT_OPEN_EVENT = "claver:open-intake-bot"
 
@@ -109,7 +110,7 @@ export function resolveIntakeBotReply(rawText: string): IntakeBotReply {
   if (/(kiosco|almacen|ferreteria|mostrador|pos|fiado|libreta|supermercado|despensa)/.test(q)) {
     return {
       reply:
-        "Para mostrador y comercio tenés POS rápido, stock, apertura/cierre de caja y libreta de fiado (desde $12.900/mes + IVA, con 14 días de prueba gratis sin tarjeta).",
+        `Para mostrador y comercio tenés POS rápido, stock, apertura/cierre de caja y libreta de fiado (desde ${formatArs(CLAVER_PRECIOS_MENSUAL_ARS.starter)}/mes + IVA, con 14 días de prueba gratis sin tarjeta).`,
       links: [
         { label: "Probar demo Mostrador", href: "/demo/ferreteria" },
         { label: "Empezar 14 días gratis", href: "/login/register?activar=pos.core" },
@@ -178,9 +179,11 @@ export function resolveIntakeBotReply(rawText: string): IntakeBotReply {
   // Precios / Planes / Compra / Mercado Pago
   if (/(precio|precios|sale|cuesta|cuanto|plan|planes|pagar|pago|mercado pago|anual|gratis|tarjeta)/.test(q)) {
     const omnicanal = CLAVER_BUNDLES.find((b) => b.id === "omnicanal")
-    const omniTotal = CLAVER_CORE.priceMonthly + (omnicanal?.priceMonthly ?? 44_900)
+    const omniTotal =
+      CLAVER_CORE.priceMonthly +
+      (omnicanal?.priceMonthly ?? CLAVER_PRECIOS_MENSUAL_ARS.omnicanalAddon)
     return {
-      reply: `Precios transparentes en ARS + IVA (sin tarjeta para probar 14 días):\n• Plan Mostrador / POS: $ 12.900/mes\n• Claver Core + Tu Rubro: ${formatArs(CLAVER_CORE.priceMonthly)}/mes (incluye Factura ARCA)\n• Omnicanal Argentina: ${formatArs(omniTotal)}/mes (incluye Mercado Libre y tienda web)\nEn pago anual tenés 2 meses gratis y pagás directo desde tu panel con Mercado Pago.`,
+      reply: `Precios transparentes en ARS + IVA (sin tarjeta para probar 14 días):\n• Plan Mostrador / POS: ${formatArs(CLAVER_PRECIOS_MENSUAL_ARS.starter)}/mes\n• Claver Core + Tu Rubro: ${formatArs(CLAVER_CORE.priceMonthly)}/mes (incluye Factura ARCA)\n• Omnicanal Argentina: ${formatArs(omniTotal)}/mes (incluye Mercado Libre y tienda web)\nEn pago anual tenés 2 meses gratis y pagás directo desde tu panel con Mercado Pago.`,
       links: [
         { label: "Ver planes en la página", href: "/#precios" },
         {

@@ -44,7 +44,7 @@ describe("Public Intake Bot & Canalización Comercial", () => {
     expect(autos.links?.some((l) => l.href === "/demo/concesionaria")).toBe(true)
 
     const precios = resolveIntakeBotReply("cuanto cuesta el plan mensual con mercado pago")
-    expect(precios.reply).toContain("12.900")
+    expect(precios.reply).toContain("29.900")
     expect(precios.links?.some((l) => l.href.includes("/dashboard/mi-plan"))).toBe(true)
 
     const arca = resolveIntakeBotReply("como activo factura electronica arca con mi contador")

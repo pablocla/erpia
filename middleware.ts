@@ -170,6 +170,10 @@ function applyMarketCookies(response: NextResponse, request: NextRequest): NextR
   const queryMarket = request.nextUrl.searchParams.get("market")
   const queryLang =
     request.nextUrl.searchParams.get("lang") ?? request.nextUrl.searchParams.get("locale")
+  const host = (request.headers.get("x-forwarded-host") || request.headers.get("host") || "")
+    .toLowerCase()
+    .split(":")[0]
+  const isArDomain = host.endsWith(".com.ar") || host.endsWith(".ar")
 
   const resolved = resolveMarketFromCookiesAndGeo({
     marketCookie: request.cookies.get(MARKET_COOKIE)?.value,
@@ -179,6 +183,10 @@ function applyMarketCookies(response: NextResponse, request: NextRequest): NextR
     queryLang,
     getHeader: (name) => request.headers.get(name),
   })
+
+  if (isArDomain && !locked && !queryMarket && !queryLang && resolved.marketId !== "ar") {
+    resolved.marketId = "ar"
+  }
 
   // If user locked market/locale, only apply query overrides (explicit switch)
   if (locked && resolved.source !== "query") {

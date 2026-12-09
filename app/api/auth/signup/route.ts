@@ -6,18 +6,31 @@ import { checkRateLimit } from "@/lib/auth/rate-limiter"
 import { ensureProyectoImplementacion } from "@/lib/ops/implementacion-service"
 import { syncPipelineFromEvent } from "@/lib/comercial/comercial-funnel-service"
 import { ensureWebSignupTrial, setSignupOrigen } from "@/lib/ops/signup-tracking"
+import { formatUtmNotes, normalizeWhatsappAr, sanitizeUtmPayload } from "@/lib/auth/whatsapp-normalize"
 import { z } from "zod"
 
 const signupSchema = z.object({
   empresa: z.string().min(2, "El nombre de la empresa debe tener al menos 2 caracteres"),
   nombre: z.string().min(2, "El nombre debe tener al menos 2 caracteres"),
   email: z.string().email("Email inválido"),
+  telefono: z.string().min(8, "Ingresá tu WhatsApp para activar tu cuenta").max(30),
   password: z.string().min(8, "La contraseña debe tener al menos 8 caracteres"),
   activar: z.string().optional(),
   /** Código de partner: /login/register?ref=CONTADOR_PEREZ */
   ref: z.string().max(40).optional(),
-  /** Oleada 0: aceptación de Términos y Privacidad */
-  acceptTerms: z.boolean().optional(),
+  /** Oleada 0 / P0 CLV-03: aceptación obligatoria de Términos y Privacidad */
+  acceptTerms: z.literal(true, {
+    errorMap: () => ({
+      message: "Debés aceptar los Términos y condiciones y la Política de privacidad para crear la cuenta",
+    }),
+  }),
+  utm_source: z.string().max(120).optional(),
+  utm_medium: z.string().max(120).optional(),
+  utm_campaign: z.string().max(120).optional(),
+  utm_content: z.string().max(120).optional(),
+  utm_term: z.string().max(120).optional(),
+  fbclid: z.string().max(120).optional(),
+  gclid: z.string().max(120).optional(),
 })
 
 export async function POST(request: NextRequest) {
@@ -34,8 +47,40 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const { empresa: nombreEmpresa, nombre, email, password, activar, ref, acceptTerms } =
-      validacion.data
+    const {
+      empresa: nombreEmpresa,
+      nombre,
+      email,
+      telefono: telefonoRaw,
+      password,
+      activar,
+      ref,
+      utm_source,
+      utm_medium,
+      utm_campaign,
+      utm_content,
+      utm_term,
+      fbclid,
+      gclid,
+    } = validacion.data
+
+    const telefono = normalizeWhatsappAr(telefonoRaw)
+    if (!telefono) {
+      return NextResponse.json(
+        { error: "Ingresá un número de WhatsApp válido (ej: 11 5555-1234)" },
+        { status: 400 },
+      )
+    }
+
+    const utmPayload = sanitizeUtmPayload({
+      utm_source,
+      utm_medium,
+      utm_campaign,
+      utm_content,
+      utm_term,
+      fbclid,
+      gclid,
+    })
 
     const { resolveSignupProfile } = await import("@/lib/comercial/rubro-signup")
     const { resolveActivarIntent } = await import("@/lib/comercial/activar-intent")
@@ -43,16 +88,6 @@ export async function POST(request: NextRequest) {
     const intentAlta = resolveActivarIntent(activar || signupProfile.activarKey)
     const rubroAlta = signupProfile.rubroEmpresa
     const modoLiteAlta = intentAlta?.modoLite ?? signupProfile.modoLite
-
-    if (acceptTerms !== true) {
-      return NextResponse.json(
-        {
-          error:
-            "Debés aceptar los Términos y condiciones y la Política de privacidad para crear la cuenta",
-        },
-        { status: 400 },
-      )
-    }
 
     // Verificar que el email no esté en uso
     const usuarioExistente = await prisma.$queryRaw<{ id: number }[]>`
@@ -64,12 +99,13 @@ export async function POST(request: NextRequest) {
 
     // Crear empresa usando SQL crudo (evita problemas con columnas nuevas no migradas)
     const empresaCreada = await prisma.$queryRaw<{ id: number }[]>`
-      INSERT INTO empresas ("nombre", "razonSocial", "cuit", "email", "rubro", "modoLite", "createdAt", "updatedAt")
+      INSERT INTO empresas ("nombre", "razonSocial", "cuit", "email", "telefono", "rubro", "modoLite", "createdAt", "updatedAt")
       VALUES (
         ${nombreEmpresa},
         ${nombreEmpresa},
         ${`DEMO-${Date.now()}`},
         ${email},
+        ${telefono},
         ${rubroAlta},
         ${modoLiteAlta},
         NOW(), NOW()
@@ -123,16 +159,40 @@ export async function POST(request: NextRequest) {
       planComercial: "Pro",
     }).catch((err) => console.error("Error auto-crear proyecto CCA en signup:", err))
 
+    if (utmPayload) {
+      void prisma.parametroFiscal
+        .upsert({
+          where: {
+            empresaId_clave_pais: { empresaId, clave: "signup_utm", pais: "AR" },
+          },
+          update: { descripcion: JSON.stringify(utmPayload) },
+          create: {
+            empresaId,
+            clave: "signup_utm",
+            valor: 1,
+            descripcion: JSON.stringify(utmPayload),
+            categoria: "marketing",
+            pais: "AR",
+          },
+        })
+        .catch(() => {})
+    }
+
+    const utmNotas = formatUtmNotes(utmPayload)
     await Promise.race([
       Promise.resolve(
         syncPipelineFromEvent({
           nombre,
           email,
+          telefono,
           negocio: nombreEmpresa,
+          rubro: rubroAlta,
           origen: "web_register",
           etapa: "trial",
           empresaId,
-          notas: "Alta automática desde registro web trial 14d",
+          notas: ["Alta automática desde registro web trial 14d", utmNotas]
+            .filter(Boolean)
+            .join(" | "),
           proximaAccion: "Seguimiento trial — contactar en 48 h",
           notify: "trial_signup",
         }),

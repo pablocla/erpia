@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { withAuthAndTenant } from "@/lib/auth/empresa-guard"
+import { requirePermiso } from "@/lib/auth/permisos-guard"
 import { z } from "zod"
 
 const movimientoSchema = z.object({
@@ -49,6 +50,8 @@ export const GET = withAuthAndTenant(async (request: NextRequest, auth) => {
 
 export const POST = withAuthAndTenant(async (request: NextRequest, auth) => {
   try {
+    const deniedCaja = requirePermiso(auth, "caja", "cerrar_caja")
+    if (deniedCaja) return deniedCaja
 
     const body = await request.json()
     const validacion = movimientoSchema.safeParse(body)
@@ -56,6 +59,11 @@ export const POST = withAuthAndTenant(async (request: NextRequest, auth) => {
       return NextResponse.json({ error: "Datos inválidos", detalles: validacion.error.errors }, { status: 400 })
     }
     const { cajaId, tipo, concepto, monto, medioPago, referencia } = validacion.data
+
+    if (tipo === "egreso") {
+      const deniedEgreso = requirePermiso(auth, "ventas", "anular")
+      if (deniedEgreso) return deniedEgreso
+    }
 
     const caja = await prisma.caja.findUnique({
       where: { id: cajaId },

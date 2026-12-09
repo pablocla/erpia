@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { getAuthContext } from "@/lib/auth/empresa-guard"
+import { requirePermiso } from "@/lib/auth/permisos-guard"
 import {
   devolucionParcialPos,
   obtenerFacturaDevolucion,
@@ -45,6 +46,9 @@ export async function POST(request: NextRequest) {
   try {
     const ctx = await getAuthContext(request)
     if (!ctx.ok) return ctx.response
+
+    const denied = requirePermiso(ctx.auth, "ventas", "anular")
+    if (denied) return denied
 
     const body = await request.json()
     const parsed = postSchema.safeParse(body)

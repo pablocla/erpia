@@ -19,6 +19,26 @@ export type CreateOTInput = {
   }[]
 }
 
+export const OT_ESTADOS_VALIDOS = new Set([
+  "PENDIENTE",
+  "RECEPCION",
+  "DIAGNOSTICO",
+  "PRESUPUESTADO",
+  "CONFIRMADO",
+  "APROBADO",
+  "REPUESTOS",
+  "ESPERANDO_REPUESTO",
+  "EN_REPARACION",
+  "EN_PROCESO",
+  "EN_CURSO",
+  "LISTO",
+  "FINALIZADO",
+  "ENTREGADO",
+  "FACTURADA",
+  "CANCELADO",
+  "EN_GARANTIA",
+])
+
 /** Cliente o producto inexistente o de otra empresa. Las rutas lo mapean a 404. */
 export class OTRecursoNoEncontradoError extends Error {
   readonly status = 404
@@ -144,13 +164,17 @@ export class OTService {
   }
 
   async cambiarEstado(empresaId: number, ordenId: number, nuevoEstado: string) {
-    const existing = await prisma.ordenServicio.findFirst({
+    const estadoNormalizado = nuevoEstado.trim().toUpperCase()
+    if (!OT_ESTADOS_VALIDOS.has(estadoNormalizado)) {
+      throw new Error(`Estado de OT inválido: ${nuevoEstado}`)
+    }
+    const res = await prisma.ordenServicio.updateMany({
       where: { id: ordenId, empresaId, activo: true },
+      data: { estado: estadoNormalizado },
     })
-    if (!existing) throw new Error("Orden no encontrada")
-    return prisma.ordenServicio.update({
-      where: { id: ordenId },
-      data: { estado: nuevoEstado },
+    if (res.count === 0) throw new Error("Orden no encontrada")
+    return prisma.ordenServicio.findFirst({
+      where: { id: ordenId, empresaId, activo: true },
     })
   }
 
@@ -172,7 +196,13 @@ export class OTService {
     if (!existing) throw new Error("Orden de servicio no encontrada")
 
     const updateData: Record<string, unknown> = {}
-    if (patch.estado !== undefined) updateData.estado = patch.estado
+    if (patch.estado !== undefined) {
+      const estadoNormalizado = patch.estado.trim().toUpperCase()
+      if (!OT_ESTADOS_VALIDOS.has(estadoNormalizado)) {
+        throw new Error(`Estado de OT inválido: ${patch.estado}`)
+      }
+      updateData.estado = estadoNormalizado
+    }
     if (patch.tecnicoAsignado !== undefined) updateData.tecnicoAsignado = patch.tecnicoAsignado
     if (patch.titulo !== undefined) updateData.titulo = patch.titulo
     if (patch.descripcion !== undefined) updateData.descripcion = patch.descripcion
@@ -240,9 +270,14 @@ export class OTService {
       }
     }
 
-    return prisma.ordenServicio.update({
-      where: { id: ordenId },
+    const res = await prisma.ordenServicio.updateMany({
+      where: { id: ordenId, empresaId, activo: true },
       data: updateData,
+    })
+    if (res.count === 0) throw new Error("Orden de servicio no encontrada")
+
+    return prisma.ordenServicio.findFirst({
+      where: { id: ordenId, empresaId, activo: true },
       include: {
         cliente: {
           select: {

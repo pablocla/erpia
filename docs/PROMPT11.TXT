@@ -1,0 +1,342 @@
+Auditoría Claver: flujo, riesgos, nichos y backlog
+Lo que ve un dueño de comercio, un revendedor de autos o una ONG que entra desde el celular a claver.com.ar, contrastado con el código de main 9bdf6d2 (9-dic-2026, 02:32 ART). Separa siempre lo verificado de lo estimado.
+En esta página
+Veredicto en 30 segundos
+Choque de precios: una sola tabla
+1. Flujo lineal y conversión
+Momento aha en menos de 2 minutos
+2. Diez escenarios que rompen la retención
+3. Nichos argentinos desatendidos
+4. Product-led growth
+Herramientas imán
+Ángulos de anuncios
+5. Backlog para ingeniería
+Lo que no pudimos verificar
+Veredicto en 30 segundos
+No pongas pauta todavía.
+El producto tiene más código real del que parece: CAEA, tasador con Mercado Libre, REPROCANN, contador multi-empresa y webhooks firmados. Pero el embudo que pagaría la pauta pierde plata o confianza en cada paso: precios contradictorios, el cobro sin IVA, demos que no cargan y un registro que no pide WhatsApp.
+
+| P0                                          | Evidencia                                                                                                                                      | Estado              |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| Huecos cross-tenant residuales              | `OTService.actualizarOrden`, `cambiarEstado`, `obtenerPaciente` y estado libre aún no validan `empresaId` completo antes de operar.            | Verificado          |
+| MP no suma el IVA                           | El sitio dice "+ IVA", pero el preapproval manda transaction_amount: priceArs sin IVA. En lib/billing no hay cálculo de IVA.                    | Verificado          |
+| Claver no factura suscripciones             | `lib/billing/facturacion-suscripcion.ts` solo calcula comisiones de partners; no emite Factura A/B desde el CUIT de Claver.                     | Verificado          |
+| Dos precios de entrada en el mismo sitio    | La home vende POS a $12.900. /claver/claverp/precios dice que Core a $39.900 es "obligatorio" y no muestra el POS suelto.    | Verificado          |
+| Piso de precio sin aplicar                  | Se decidió $20.000 + IVA el 3-dic. El código sigue en PRECIO_MINIMO_SUSCRIPCION_ARS = 10_000 y la home vende a $12.900.      | Verificado          |
+| El registro no pide WhatsApp                | El signup pide empresa, nombre, email y contraseña, pero no teléfono. El CRM agenda "contactar en 48 h" sin número.          | Verificado          |
+| Demos que muestran "Cargando…" para siempre | /menu/bar-demo responde 404 por la API. /agencia/demo queda en "Cargando unidades disponibles...".                           | Verificado          |
+| Permisos de cajero solo en el papel         | roles.ts define anular, descuentos y cierre de caja. El chequeo de permisos aparece solo en 6 rutas /api/v1/agents/*.        | Verificado por grep |
+
+Método: GET públicos con curl y user-agent de iPhone, sin sesión ni escrituras, más lectura del clon de pablocla/erpia main 9bdf6d2 y de los documentos del equipo en /workspace. No ejecutamos JavaScript ni hicimos clics en un navegador real.
+Choque de precios: una sola tabla
+Hoy conviven cuatro fuentes que no coinciden: tu mensaje, la web, el código y la decisión del 3-dic.
+
+| Concepto         | Tu mensaje           | Sitio hoy                                                      | Código                                                         | Decidido 3-dic                                           |
+| ---------------- | -------------------- | -------------------------------------------------------------- | -------------------------------------------------------------- | -------------------------------------------------------- |
+| Entrada / POS    | $12.900              | Home: $12.900. /precios: no existe, Core $39.900 "obligatoria" | OFERTA_POS_ANCLA.precioPackArs: 12900 (ofertas-comerciales.ts) | Starter $29.900 · piso $20.000                           |
+| Plan medio       | Core + Rubro $39.900 | Home y /precios: $39.900                                       | Fallback 39_900 en billing-checkout-service.ts:35              | Pro $49.900 (Core $39.900 "no coincide con ningún plan") |
+| Omnicanal        | $84.800              | $84.800 (Core + $44.900)                                       | Bundle en /precios                                             | No se decidió el 3-dic                                   |
+| Puesta en marcha | $50.000              | $50.000 + IVA                                                  | SETUP_FEE_ARS                                                  | $50.000 + IVA                                            |
+| Gimnasio         | Dentro de $39.900    | Dentro de Core + Rubro                                         | $19.900 y $10.000 en catálogos distintos                       | $29.900 + IVA                                            |
+| Bar              | Dentro de $39.900    | Dentro de Core + Rubro                                         | pack.gastronomia $29.900                                       | Pack Bar $34.900 + IVA                                   |
+| Piso de cobro    | No lo menciona       | No se muestra                                                  | $10.000 (precio-minimo.ts:7)                                   | $20.000 + IVA                                            |
+| IVA              | + IVA                | + IVA                                                          | MP cobra el neto sin IVA                                       | + IVA (decidido)                                         |
+
+No pueden convivir.
+POS a $12.900 queda por debajo del piso de $20.000 + IVA que decidiste el 3-dic. Si querés sostener $12.900, primero hay que revocar ese piso. Recomendamos respetar lo decidido.
+
+| Plan               | + IVA / mes | Qué incluye                                                                                              | Nota                             |
+| ------------------ | ----------: | -------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| Starter            |     $29.900 | POS, stock, caja, fiado, factura ARCA, 3 usuarios. Un pack de rubro de nivel Starter (Oficios, Gimnasio) | Reemplaza a POS $12.900          |
+| Pro / Core + Rubro |     $49.900 | Starter + compras, multi-depósito, 10 usuarios, cualquier módulo vertical (Autos, Taller, ONG)           | Reemplaza a Core + Rubro $39.900 |
+| Pack Bar           |     $34.900 | Mesas, KDS, carta QR, cierre por turno                                                                   | Decidido el 3-dic                |
+| Omnicanal          |     $84.800 | Solo si se verifica en prod la sincronización con ML y Tienda Nube                                       | Lo decide Pablo                  |
+| Puesta en marcha   |     $50.000 | Pago único: catálogo, certificado ARCA con el contador y capacitación                                    | Igual                            |
+| Piso               |     $20.000 | Ninguna suscripción paga por debajo, en código y en la web                                               | Decidido el 3-dic                |
+
+La misma tabla tiene que estar en la home, en /claver/claverp/precios, en ofertas-comerciales.ts, en precio-minimo.ts y en el monto que se manda a MP, con el IVA sumado o facturado aparte.
+1. Flujo lineal y conversión
+
+| Paso                     | Lo que funciona                                                                                                                                                        | Fricción con evidencia                                                                                                                                                                                                                                                                                                                                                 | Efecto               |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
+| Anuncio → home (celular) | Hero claro: "Elegí tu rubro. Probá la demo o comprá en 2 minutos." El primer request tardó 2,6 s (en frío) y los siguientes 0,4 s, medido con curl solo sobre el HTML. | Arriba compiten 4 CTA (Empezar gratis, Probar 14 días, Ver precios, demo) más el chat. No hay un solo testimonio, logo ni caso. No hay botón de WhatsApp: en la home no aparece ningún wa.me. En el HTML de todas las páginas públicas sale "Command Palette · Search modules, actions, and ERP settings" en inglés.                                                   | Pérdida de confianza |
+| Rubro → demo             | La street demo arma una empresa aislada (POST /api/onboarding/industry-demo).                                                                                          | La home promete "creás cuenta en 30 s", /demo dice "15–40 s" y /demo/concesionaria "10 y 40 segundos". En el celular, 40 s mirando un spinner después de un TikTok es abandono. La carta del bar queda en "Cargando carta…" (/api/public/menu/bar-demo da 404). La vidriera de autos no tiene un ejemplo público enlazado.                                             | Abandono             |
+| Precios                  | Home: POS $12.900, Core + Rubro $39.900, Omnicanal $84.800.                                                                                                            | "Ver tabla completa" lleva a /claver/claverp/precios, donde Core $39.900 es "Plataforma base (obligatoria)" y el POS suelto no existe. "Catálogo de apps" lleva a /claver/apps, que está en inglés y en USD ("Claver apps for the United States"). VTEX, Amazon y Stripe aparecen con precio en "Early Access".                                                        | Confusión            |
+| Registro                 | /login/register: 16 rubros y Google Sign-In.                                                                                                                           | Se ve "Contrase?a" con el carácter roto. Pide la contraseña dos veces y no pide WhatsApp. acceptTerms es opcional en el schema (signup/route.ts). Rubros como "Seña Eventos" o "Alquileres & Cocheras" no tienen demo en la home.                                                                                                                                      | Fricción             |
+| Activación               | Después del alta va a /dashboard (register/page.tsx:103).                                                                                                              | La home promete "Certificado ARCA autogestionado (CSR en 1 clic)" y "Factura A/B/C oficial sin usar consola". El CSR sí es de 1 clic. Pero la clave fiscal nivel 3, adherir el WSFE, crear el punto de venta y delegar siguen siendo del cliente. GO_LIVE_PRD prohíbe prometer "AFIP self-serve mágico" (línea 57) y "self-serve total AFIP en 5 minutos" (línea 109). | Promesa rota         |
+| Pago MP                  | Mi plan → preapproval de MP mensual o anual (anual = 10 × mensual).                                                                                                    | Cobra sin IVA. El retorno va a /dashboard/apps?subscription=ok y el alta depende del webhook. Si el webhook no encuentra la empresa por mpSubscriptionId, responde 200 y el evento se pierde. Para recuperarlo hay que llamar a mano a /api/billing/sync-subscription.                                                                                                 | Plata en riesgo      |
+
+Revendedor de autos: el anuncio promete "publicación directa en ML y tasador", pero para ver el tasador hay que esperar a que se cree la demo. No hay ningún tasador sin registro.
+Gestor de ONG: REPROCANN no tiene demo en la home (está en "Más rubros") y la pauta paga en Meta y TikTok no está permitida para cannabis.
+Dueño de comercio: ve $12.900, toca "Ver tabla completa" y le aparece $39.900 obligatorio. Ahí se cae la confianza.
+URLs que la gente tipea o que usan los anuncios dan 404: /precios, /registro, /checkout, /contacto y /rubros. /oficios sí redirige a /f/servicios.
+/demo ofrece Farmacia con "obra social" y Clínica con "facturación OS", en contra del catálogo honesto (Health enterprise quedó en piloto, sin facturación a obras sociales).
+La home y el sitemap siguen enlazando /holding, /claver/agent-city ("el mapa, el feed y la GPU son simulación") y /claver/protheus. Para el que llega de un TikTok es ruido que resta.
+Momento aha en menos de 2 minutos
+1
+Comercio: vendé un ticket en 60 s
+La demo abre directo en el POS con 10 productos cargados. El usuario toca 2 productos, cobra con QR de MP simulado y ve la caja del día actualizada. Sin formulario.
+2
+Revendedor de autos: tasá un auto en 20 s
+Sin registro: escribe marca, modelo y año, y ve los comparables reales de Mercado Libre (MLA1744, que ya está en meli-autos-service.ts:84), con precio sugerido de toma y una placa 9:16 para el estado de WhatsApp.
+3
+ONG REPROCANN: semáforo de vencimientos
+Carga un socio con su código REPROCANN y la fecha de vencimiento. Ve el estado vigente, por vencer o vencido y el cupo de gramos del mes (ya existe en ong-reprocann-service.ts).
+4
+Pedí el WhatsApp recién después del aha
+Un solo campo para guardar la demo y seguir mañana. Es el dato que el CRM necesita y hoy no se pide.
+5
+Demo precalentada
+Un pool de empresas demo ya sembradas por rubro: el clic asigna una en menos de 3 s, en vez de crearla en 10–40 s.
+2. Diez escenarios que rompen la retención
+
+| Escenario                                             | Hoy          | Evidencia en código                                                                                                                                                                                                                                                                                                                                                             | Endurecer                                                                                                                                                |
+| ----------------------------------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Se cae ARCA/WSFE                                   | Parcial      | Existen CAEA, cola de reintentos y servicio de contingencia (emitir-caea-factura.ts, afip-retry-queue.ts, afip-contingency-service.ts). Pero si no hay CAEA pedido de antes, devuelve "No hay CAEA vigente" (emitir-caea-factura.ts:82).                                                                                                                                        | Pedir el CAEA solo, cada quincena, al activar la factura. Banner "ARCA caída: seguís vendiendo". Test de la caída simulada.                              |
+| 2. Se corta internet en el mostrador                  | Parcial      | El service worker cachea solo /dashboard/pos (sw.ts:23). Las ventas offline van a una cola con sync a /api/pos/sync, pero solo como Ticket sin CAE (pos/page.tsx:1355).                                                                                                                                                                                                         | Probar que la cola sobrevive al cierre del navegador y que el sync no duplica ventas: clave idempotente por offlineId.                                   |
+| 3. Venta en USD con dólar que se mueve                | Parcial      | Cotización desde dolarapi.com y bluelytics (cotizacion-auto-service.ts:11, cotizacion-service.ts:147). Los autos tienen precio de toma y de venta en USD (concesionaria-service.ts:42).                                                                                                                                                                                         | Guardar en cada operación el TC, la fuente (oficial, MEP o blue) y la hora. Factura en ARS con el TC usado como leyenda.                                 |
+| 4. Te bloquean el WhatsApp                            | Riesgo       | Hay 41 links wa.me (envío manual, sin riesgo de ban) y un whatsapp-service.ts con webhook. /demo promete "avisá por WhatsApp a todos" (consorcios).                                                                                                                                                                                                                             | Que el manual wa.me sea el modo por defecto. Si se usa la API: plantillas aprobadas, tope por hora y nada de difusión masiva desde un número de cliente. |
+| 5. El cliente no tiene clave fiscal nivel 3           | Promesa rota | El wizard existe (arca-self-service-wizard.tsx) y el CSR se genera en el server (/api/afip/generar-csr). La home promete "sin usar consola".                                                                                                                                                                                                                                    | Checklist con capturas, mientras tanto modo ticket interno e invitar al contador a terminar el paso. Cambiar el copy.                                    |
+| 6. Fallan los webhooks de MP                          | Parcial      | Bien: firma x-signature fail-closed en prod, relectura del preapproval en MP, upserts y comisiones idempotentes por clave. Mal: el webhook de pago recorre todos los MercadoPagoConfig activos de todos los tenants y llama a MP con cada token (mercadopago-subscription.ts:186-210). Si no encuentra la empresa, responde 200 y el evento se pierde. No hay tabla de eventos. | Tabla webhook_event única por (topic, id). Resolver por external_reference. Cron diario de reconciliación de preapprovals.                               |
+| 7. El cajero anula o descuenta sin permiso            | No aplicado  | Los permisos anular, dar_descuentos, descuentoMaxPct y montoAnulacionMax están en lib/auth/roles.ts. /api/pos/anular-venta solo valida la sesión (getAuthContext).                                                                                                                                                                                                              | Guard de permiso en el server para anular, devolver, descontar, cerrar Z y mover caja. PIN de supervisor por encima del tope.                            |
+| 8. Datos de una empresa en otra                       | Mejoró       | Los arreglos del PR #2 y del lote 2 aparecen en main 9bdf6d2 (updateMany con empresaId en oficios, crearOrden valida el cliente). Siguen los residuales: OTService.actualizarOrden, cambiarEstado, obtenerPaciente y estado libre.                                                                                                                                              | Cerrar los 4 residuales y sumar un test cross-tenant al CI por cada ruta nueva.                                                                          |
+| 9. Inflación: el precio de la suscripción queda viejo | Sin resolver | El preapproval guarda un monto fijo. No encontré lógica para actualizarlo en clientes activos.                                                                                                                                                                                                                                                                                  | Ajuste trimestral con aviso a 30 días y PUT del preapproval. Mostrar "precio congelado por 3 meses" como argumento de venta.                             |
+| 10. Demos basura o abuso en prod                      | Riesgo       | Cada street demo crea una empresa y un usuario reales. El rate limit es un Map en memoria (rate-limiter.ts:13), así que en serverless es por instancia y no frena. El POST no tiene el guard ALLOW_DEMO.                                                                                                                                                                        | Pool de demos reciclables, rate limit en Postgres o KV, purga de demos de más de 7 días.                                                                 |
+
+Verificado quiere decir que leímos el código de main. Ninguno de estos escenarios lo probamos contra producción.
+3. Nichos argentinos desatendidos
+
+| Nicho                             | Urgencia | Pago | Autogestión | Viral | Total |
+| --------------------------------- | -------: | ---: | ----------: | ----: | ----: |
+| Revendedores de autos             |        8 |    8 |           7 |     9 |    32 |
+| Oficios (gas, luz, plomería)      |        8 |    5 |           9 |     8 |    30 |
+| Estudios contables (B2B2B)        |        7 |    8 |           6 |     5 |    26 |
+| Inmobiliarias chicas / alquileres |        7 |    7 |           6 |     6 |    26 |
+| Talleres mecánicos y chapa        |        7 |    6 |           6 |     7 |    26 |
+| Ferreterías de barrio             |        7 |    7 |           6 |     4 |    24 |
+| ONG REPROCANN                     |        8 |    5 |           6 |     2 |    21 |
+
+Los puntajes del 1 al 10 son estimaciones del comité, no mediciones. Gimnasios quedan como están ($29.900): ticket bajo y el cobro de cuota todavía es manual.
+Revendedores de autos
+Dolor: tasar rápido, papeles del 08 y consignaciones de palabra. Ya existe: tasador con ML MLA1744, legajo con tiene08Firmado y score (concesionaria-service.ts:180), USD/ARS y vidriera /agencia/[id]. Falta: contrato de consignación y boleto en PDF (no lo encontré; @react-pdf/renderer ya está en package.json).
+Mejor nicho
+Oficios
+Dolor: presupuestos por audio que nadie contesta y señas sin cobrar. Ya existe: presupuesto en 3 opciones, link público y seña por MP (/api/oficios/publico/[token]/pagar-sena). Falta: cobrar el saldo, porque hoy no hay forma de marcarlo cobrado. Ticket bajo: es volumen.
+Viral
+Estudios contables
+Dolor: 30 clientes con el papelerío desordenado a fin de mes. Ya existe: lib/contador/multi-empresa-service.ts (listar, vincular y resumen fiscal por cliente), /dashboard/contador, landing /claver/claverp/contadores y comisiones de partners. Un estudio trae entre 10 y 30 cuentas: es canal, no cliente.
+Canal
+Inmobiliarias chicas
+Dolor: ajuste de alquileres por índice y cobranza mes a mes. Ya existe: /api/inmobiliaria (contratos, cobrar-alquiler, facturar-mes, portales) y alquileres-service.ts con lógica de ajuste, que no auditamos a fondo.
+Por verificar
+Talleres
+Dolor: el teléfono que no para con "¿ya está mi auto?". Ya existe: /api/taller (estado, notificar-listo, vehiculos) y OT con tenant validado. El tablero lo pone en 38%.
+Piloto
+Ferreterías
+Dolor: stock, cuenta corriente y presupuesto de obra. Ya existe: presupuesto de obra con tenant validado. Prospección ya tiene 49 ferreterías de Rosario con top 10. Viraliza poco: se vende puerta a puerta.
+Venta directa
+ONG REPROCANN
+Dolor real: vencimientos y cupos. Pero Meta y TikTok no aceptan pauta de cannabis, y los datos de salud de los socios son sensibles (Ley 25.326). Crece por asociaciones y boca en boca, no por anuncios.
+Sin pauta
+Fuera de alcance por el anti-scope y el catálogo honesto: drones, NDVI, MQTT, LoRa, flota con GPS o telemetría, franquicias, reputación Google y facturación a obras sociales.
+4. Product-led growth
+Herramientas imán
+
+| Herramienta                                     | Qué hace y por qué se comparte                                                                                                                 | Qué ya existe                                                               |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Tasador de autos público                        | /tasar sin login: marca, modelo y año → comparables de ML y precio de toma sugerido → placa 9:16 con "Tasado con Claver".                      | Tasador MLA1744 en meli-autos-service.ts y /api/concesionaria/tasar         |
+| Presupuesto en 3 opciones por link              | El link público que recibe el cliente del plomero lleva al pie "Hacé tu presupuesto gratis en Claver". Cada presupuesto enviado es un anuncio. | Link público de oficios. Hoy no hay ningún "Powered by Claver" en el código |
+| Calculadora "¿cuánto cobro?"                    | Precio neto deseado → precio con IVA, comisión MP e IIBB. Botón "Mandalo por WhatsApp".                                                        | Cálculo puro, no hace falta backend                                         |
+| Carta QR gratis para bares                      | Carta pública en /menu/[slug] con pie "Carta hecha con Claver". Cada mesa que la escanea ve la marca.                                          | /menu/[slug] y /api/public/menu/[empresaId] (hoy da 404 en la demo)         |
+| Checklist "¿Estás listo para facturar en ARCA?" | 6 preguntas (clave nivel 3, punto de venta, servicio adherido…) → semáforo y PDF "Llevale esto a tu contador". Al final pide el WhatsApp.      | Wizard ARCA existente (arca-self-service-wizard.tsx)                        |
+
+Ángulos de anuncios
+
+| Rubro     | Hook                                                                    | Guion en 3 tomas                                                                                                                                     | Métrica                                                                                |
+| --------- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Oficios   | "Mandaste el presupuesto por audio y te clavaron el visto."             | 1) Chat de WhatsApp con el audio en visto. 2) Arma un presupuesto en 3 opciones en el celu en 40 s. 3) El cliente toca "Recomendado" y paga la seña. | Costo por registro activar=oficios y % que envía un presupuesto en 24 h                |
+| Autos     | "¿A cuánto lo tomo? Tasalo con los avisos reales de ML en 20 segundos." | 1) Un Gol 2018 en la puerta de la agencia. 2) La pantalla del tasador con comparables. 3) La placa 9:16 publicada en estados.                        | Tasaciones por día y registros activar=concesionaria                                   |
+| Almacén   | "En tu cuaderno de fiado hay plata que no vas a cobrar."                | 1) Un cuaderno lleno de tachones. 2) Carga 3 fiados en 2 toques. 3) Recordatorio por WhatsApp con el saldo.                                          | Fiados cargados en la primera sesión                                                   |
+| Mostrador | "Viernes 23 h y la caja no te cierra."                                  | 1) Billetes sobre el mostrador. 2) Cierre Z con la diferencia marcada por medio de pago. 3) Reporte al celular del dueño.                            | Cajas cerradas en la semana 1 del trial. Solo después del ticket de permisos de cajero |
+| Taller    | "Dejá de atender el '¿ya está mi auto?'."                               | 1) Teléfono vibrando bajo el capot. 2) Cambio de estado de la OT. 3) Llega el WhatsApp "listo para retirar" con el total.                            | OT creadas y avisos enviados por taller activo                                         |
+
+No vamos con un ángulo de «ARCA caída y seguís facturando» hasta probar el CAEA en prod, ni con «presupuesto por voz», que quedó en piloto.
+5. Backlog para ingeniería
+
+| ID     | Prioridad | Título                                                       |
+| ------ | --------: | ------------------------------------------------------------ |
+| CLV-00 |        P0 | Cerrar 4 residuales cross-tenant (Seguridad)                 |
+| CLV-01 |        P0 | Tabla única de precios en código y sitio                     |
+| CLV-02 |        P0 | Cobro MP con IVA, webhook robusto y dunning 5 días           |
+| CLV-03 |        P0 | Registro mobile (email y Google) con WhatsApp obligatorio    |
+| CLV-04 |        P0 | Demos que abren en menos de 5 s y nunca quedan en "Cargando" |
+| CLV-05 |        P0 | Copy honesto, market AR, redirects 301 y checklist pre-pauta |
+| CLV-06 |        P0 | Permisos de cajero en el servidor                            |
+| CLV-07 |        P1 | Tasador de autos público y placa 9:16                        |
+| CLV-08 |        P1 | Onboarding Propio/Consignación, fotos móviles y PDFs legales |
+| CLV-09 |        P1 | Cobro de saldo en oficios y "Powered by Claver"              |
+| CLV-10 |        P1 | Panel del estudio contable multi-cliente                     |
+| CLV-11 |        P1 | Factura A/B automática de Claver al suscriptor               |
+
+Están ordenados por impacto en facturación. P0 es esta semana y P1 las próximas 2 semanas. Push, PR y merge siguen en tus manos.
+CLV-00 · Cerrar 4 residuales cross-tenant (Seguridad)
+Problema
+Quedan 4 métodos sin cierre multi-tenant estricto (`OTService.actualizarOrden`, `cambiarEstado`, `obtenerPaciente` y estado libre), lo cual permite lecturas/escrituras cruzadas si un ID no pertenece a la empresa.
+Spec
+Agregar `whereEmpresa(empresaId)` o `findFirst({ where: { id, empresaId } })` antes de actualizar/leer en los 4 métodos y en el endpoint de anulación/cambios de estado.
+1
+Test cross-tenant en CI
+Empresa B intenta actualizar o leer una OT/paciente/estado de Empresa A y recibe 403 o 404.
+2
+Auditoría estática
+`audit-api-guards` y suite de tests multi-tenant en verde al 100%.
+CLV-01 · Tabla única de precios
+Problema
+Cuatro fuentes de precio que no coinciden y el piso decidido sin aplicar.
+Spec
+PRECIO_MINIMO_SUSCRIPCION_ARS = 20_000. Un solo módulo lib/comercial/precios.ts con Starter 29.900, Pro 49.900, Bar 34.900, Omnicanal 84.800 y setup 50.000. La home, /claver/claverp/precios, ofertas-comerciales.ts y el checkout leen de ahí. Se sacan POS 12.900 y Core 39.900 "obligatoria".
+1
+Test unitario
+Ningún SKU pago resuelve por debajo de 20.000.
+2
+Curl a la home y a /claver/claverp/precios
+Los dos muestran los mismos importes que la tabla.
+3
+Checkout
+Un alta nueva de Starter crea el preapproval por el monto de la tabla.
+CLV-02 · Cobro MP con IVA, webhook robusto y dunning 5 días
+Problema
+MP cobra el neto sin IVA, el webhook de pago recorre los tokens de todos los tenants, los eventos sin empresa se pierden y si una tarjeta rebota el comercio queda bloqueado sin aviso previo.
+Spec
+transaction_amount = neto × 1,21 (o facturar el IVA aparte, pero no las dos cosas). Tabla WebhookEvent con clave única (topic, dataId) y estado. Resolver empresa y SKU por external_reference. El pago de deudores se resuelve por el collector_id o la referencia, no probando tokens. Cron diario que relee los preapprovals pending y authorized. Si un cobro falla o pasa a `paused`, activar período de gracia de 5 días con aviso por email/WhatsApp y link directo a `/dashboard/mi-plan` antes de bloquear la caja.
+1
+Reenvío del mismo evento 3 veces
+Una sola fila, una activación y cero comisiones duplicadas.
+2
+Evento con empresa desconocida
+Queda en estado unmatched y alerta en platform-events.
+3
+Preapproval de prueba en sandbox + rechazo simulado
+El monto en MP es igual a la tabla × 1,21; un rechazo abre 5 días de gracia sin cortar el POS el mismo día.
+CLV-03 · Registro mobile (email y Google) con WhatsApp obligatorio
+Problema
+No se pide teléfono ni en email ni en Google Sign-In, se ve "Contrase?a", la contraseña va dos veces y acceptTerms es opcional.
+Spec
+Campo WhatsApp obligatorio con formato +54 9 tanto en el alta tradicional como al completar empresa en Google Sign-In (`app/login/register/page.tsx` + `/api/auth/google`). Una sola contraseña con botón de mostrar. Arreglar el encoding. acceptTerms obligatorio. Guardar UTM y fbclid en la empresa y en el lead del CRM. Botón de envío de al menos 48 px.
+1
+Curl a /login/register
+No aparece "?" en lugar de la ñ.
+2
+Alta desde un celular con utm_source=tiktok
+El lead del CRM tiene teléfono y UTM.
+3
+Alta sin aceptar términos
+Responde 400.
+CLV-04 · Demos rápidas y siempre vivas
+Problema
+Demos de 10 a 40 s, la carta del bar con 404, la vidriera de autos vacía y demos basura en prod con un rate limit que no frena.
+Spec
+Pool de 3 empresas precalentadas por rubro: el clic asigna una y un job repone. Seed de bar-demo en prod (lo corrés vos desde tu consola). Agencia demo con 8 autos y link /agencia/<id> desde la home. Rate limit en Postgres. Purga de demos de más de 7 días.
+1
+Smoke con curl
+/api/public/menu/bar-demo y /api/public/agencia/<id-demo> dan 200 con datos.
+2
+Cronómetro
+Del clic en "Probar demo" al panel, menos de 5 s en 4G.
+3
+16 POST seguidos desde la misma IP
+El 16 recibe 429 sin importar la instancia.
+CLV-05 · Copy honesto, market AR, redirects 301 y checklist pre-pauta
+Problema
+Promesas que choca el cliente: ARCA "sin consola", obra social en /demo, catálogo `/claver/apps` en inglés/USD para bots o IPs de EE. UU. (`getEffectiveMarketId()` en `app/claver/apps/page.tsx`), URLs cortas con 404 (`/precios`, `/registro`, `/checkout`, `/contacto`, `/rubros`), "Command Palette" en inglés en todas las páginas y cero prueba visual de producto en la home.
+Spec
+"El CSR en 1 clic. La clave fiscal nivel 3 y el punto de venta los hacés vos o tu contador, con esta guía". Sacar Farmacia OS y Clínica OS de /demo. Forzar mercado `"ar"` en el dominio `claver.com.ar` (dejar `"us"` solo por host internacional o `?market=us`). Agregar redirects 301: `/precios` → `/#precios`, `/registro` → `/login/register`, `/contacto` → `/claver/contacto`, `/rubros` → `/#rubros`, `/checkout` → `/login/register?activar=pos.core&next=/dashboard/mi-plan`. Sumar 3 capturas reales o video corto 30 s del nuevo UI ClearTrack en la portada y checklist pre-pauta en `/claver-cloud` que valide en verde las 5 env vars críticas (`MP_ACCESS_TOKEN`, `RESEND_API_KEY`, `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_CLAVER_WHATSAPP`, `NEXT_PUBLIC_META_PIXEL_ID`). El texto del Command Palette solo se renderiza logueado. /holding, /agent-city y /protheus salen de la home y del sitemap comercial.
+1
+Grep del HTML de las páginas públicas + curls 301
+Cero ocurrencias de "Command Palette", "obra social" y "sin usar consola"; `/precios`, `/registro`, `/checkout`, `/contacto` y `/rubros` responden 301/308 sin 404.
+2
+Curl a /claver/apps desde IP de EE. UU.
+Responde en español y en ARS cuando se solicita bajo `claver.com.ar`.
+3
+Checklist pre-pauta en /claver-cloud
+Muestra verde/rojo real para las 5 variables antes de lanzar campañas.
+CLV-06 · Permisos de cajero en el servidor
+Problema
+El que mete la mano en la caja anula o descuenta sin control, y el dueño se va del sistema.
+Spec
+requirePermiso(ctx, "anular") en anular-venta, devolución, cierre Z, movimientos de caja y descuentos por encima de descuentoMaxPct. Por encima del tope, PIN de supervisor. Auditoría con usuario, monto y motivo.
+1
+Test con rol cajero
+POST a /api/pos/anular-venta responde 403.
+2
+Descuento de 30% con tope de 10%
+Pide PIN y queda en la auditoría.
+3
+CI
+El script audit-api-guards falla si una ruta de caja no tiene guard.
+CLV-07 · Tasador público y placa 9:16
+Problema
+El mejor imán del producto está detrás del registro.
+Spec
+/tasar sin login: marca, modelo, año y km → comparables de MLA1744, mediana y rango, y precio de toma sugerido (mediana menos un margen configurable). Botón "Placa para estados" que genera una imagen de 1080×1920 con "Tasado con Claver" y un QR a /tasar. CTA "Guardá tus tasaciones" que lleva al registro con activar=concesionaria.
+1
+Curl a /tasar?q=gol+2018
+Devuelve al menos 5 comparables reales.
+2
+Placa
+La imagen se genera en menos de 3 s y lleva el QR.
+3
+Pixel
+El evento ViewContent sale con content_name=tasador.
+CLV-08 · Onboarding Propio/Consignación, fotos móviles y PDFs legales
+Problema
+Las consignaciones se hacen de palabra, hoy solo se guarda nombre/teléfono/DNI en backend (`consignanteDni`, `motor` y `chasis` faltan en `vehiculo-form-dialog.tsx`) y el formulario obliga a pegar URLs de fotos a mano (1 por línea) en vez de subir desde el celular.
+Spec
+Wizard de alta en 2 pasos reales (*Paso 1: ¿Auto Propio de Reventa o A Consignación?* + *Paso 2: Subida directa de hasta 10 fotos desde galería vía Storage + Motor/Chasis/DNI*). Con `@react-pdf/renderer`: contrato de consignación (plazo, precio mínimo en USD o ARS, comisión/excedente, gastos a cargo y estado del 08 desde el legajo) y boleto de compraventa con los datos del vehículo y el TC del día. Link para firmar por WhatsApp. Plantillas revisadas por un abogado antes de vender (no lo hace ingeniería).
+1
+Desde una unidad en consignación o alta móvil
+Permite subir fotos reales desde galería, elegir Propio vs Consignación y descargar un PDF con motor/chasis/DNI completos.
+2
+Legajo incompleto
+El PDF marca los checks que faltan.
+CLV-09 · Cobro de saldo en oficios y «Powered by Claver»
+Problema
+No hay forma de marcar cobrado el saldo de un trabajo, y el link que ve el cliente final no trae a nadie.
+Spec
+"Cobrar saldo": efectivo, transferencia o link de MP. Registra un movimiento de caja, actualiza la CxC y escribe saldoPagado solo desde ese flujo. Pie en el presupuesto público con "Hacé el tuyo gratis" y ?ref=<empresaId>.
+1
+Trabajo con seña paga
+Al cobrar el saldo hay movimiento de caja y el saldo queda en 0.
+2
+Registro desde el pie del presupuesto
+La empresa nueva queda con el referido.
+CLV-10 · Panel del estudio contable
+Problema
+Un contador trae entre 10 y 30 clientes, pero hoy no tiene una pantalla para manejarlos.
+Spec
+Sobre multi-empresa-service.ts: lista de clientes con semáforo (CAE pendientes, cierre de IVA, comprobantes del mes). El cliente lo autoriza con un link. Export de libro IVA por cliente. Comisión de partner visible en el panel.
+1
+El estudio invita a 2 empresas
+Las ve en su panel cuando ellas aceptan, y no antes.
+2
+Test cross-tenant
+Un estudio no puede leer una empresa que no lo autorizó (403).
+CLV-11 · Factura A/B automática de Claver al suscriptor
+Problema
+`lib/billing/facturacion-suscripcion.ts` hoy solo liquida comisiones de afiliados y no emite comprobante fiscal de Claver hacia el tenant que paga suscripción + IVA. Si se cobra con IVA en MP sin entregar Factura A/B, los Responsables Inscriptos reclaman el primer mes.
+Spec
+Capturar CUIT y condición frente al IVA del cliente en `/dashboard/mi-plan` antes del checkout. Al acreditarse el pago en el webhook de MP, emitir (o encolar vía ARCA desde el CUIT emisor de Claver) la Factura A o B con su PDF descargable desde `Mi plan`.
+1
+Suscriptor Responsable Inscripto con CUIT cargado
+Tras aprobarse el pago en MP queda registrado el comprobante fiscal asociado a la suscripción en `Mi plan`.
+2
+Suscriptor sin CUIT completo
+El checkout solicita CUIT / condición fiscal antes de redirigir a Mercado Pago.
+Lo que no pudimos verificar
+Nada que corra con JavaScript en el navegador: tiempo real de la demo, el chat de consultas, la carga del Meta Pixel (el componente lee NEXT_PUBLIC_META_PIXEL_ID y no aparece en el HTML del server) y el CAPI.
+El checkout real de MP, si el token de prod está configurado y si alguna vez entró un pago real.
+Ya verificado en código: `lib/billing/facturacion-suscripcion.ts` no emite factura fiscal propia al suscriptor (solo calcula comisiones de partners) → cubierto en ticket `CLV-11`.
+El CAEA, la cola offline y el sync contra ARCA en producción.
+La sincronización real con Mercado Libre y Tienda Nube que sostiene el precio de Omnicanal.
+CI: según el log de QA, verify dio success en 9bdf6d2 a las 02:40 ART del 9-dic, así que "nunca dio verde" ya no sería cierto. No lo revisamos en GitHub.
+Conversión, CAC y cantidad de clientes pagos: no hay datos en el box, así que no damos números de embudo.

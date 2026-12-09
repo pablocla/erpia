@@ -11,6 +11,7 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { getAuthContext } from "@/lib/auth/empresa-guard"
+import { requirePermiso } from "@/lib/auth/permisos-guard"
 import { computarSnapshot, obtenerOCrearJornada } from "@/lib/pos/fiscal-service"
 import { z } from "zod"
 
@@ -91,6 +92,9 @@ export async function POST(request: NextRequest) {
   try {
     const ctx = await getAuthContext(request)
     if (!ctx.ok) return ctx.response
+
+    const denied = requirePermiso(ctx.auth, "caja", "cerrar_caja")
+    if (denied) return denied
 
     const { empresaId } = ctx.auth
 

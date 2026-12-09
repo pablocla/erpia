@@ -21,11 +21,13 @@ export async function POST(request: NextRequest) {
 
   try {
     const body = await request.json()
-    const { idToken, empresaNombre, empresaId, activar } = body as {
+    const { idToken, empresaNombre, empresaId, activar, telefono, utm } = body as {
       idToken?: string
       empresaNombre?: string
       empresaId?: number
       activar?: string
+      telefono?: string
+      utm?: Record<string, string>
     }
 
     if (!idToken) {
@@ -40,6 +42,8 @@ export async function POST(request: NextRequest) {
       empresaNombre,
       empresaId,
       activar,
+      telefono,
+      utm,
     })
 
     if (!result.success) {

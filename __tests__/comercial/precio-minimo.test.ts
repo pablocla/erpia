@@ -9,15 +9,15 @@ import {
 import { resolvePrecioSku, precioOfertaMonetizada, OFERTA_FIADO_ANCLA } from "@/lib/comercial/ofertas-comerciales"
 
 describe("precio-minimo go-live", () => {
-  it("piso es $10.000", () => {
-    expect(PRECIO_MINIMO_SUSCRIPCION_ARS).toBe(10_000)
+  it("piso es $20.000", () => {
+    expect(PRECIO_MINIMO_SUSCRIPCION_ARS).toBe(20_000)
   })
 
   it("sube precios de pago por debajo del piso", () => {
-    expect(aplicarPisoPrecioSuscripcion(3990)).toBe(10_000)
-    expect(aplicarPisoPrecioSuscripcion(9999)).toBe(10_000)
-    expect(aplicarPisoPrecioSuscripcion(10_000)).toBe(10_000)
-    expect(aplicarPisoPrecioSuscripcion(25_000)).toBe(25_000)
+    expect(aplicarPisoPrecioSuscripcion(3990)).toBe(20_000)
+    expect(aplicarPisoPrecioSuscripcion(19_999)).toBe(20_000)
+    expect(aplicarPisoPrecioSuscripcion(20_000)).toBe(20_000)
+    expect(aplicarPisoPrecioSuscripcion(29_900)).toBe(29_900)
   })
 
   it("deja gratis en 0", () => {
@@ -28,13 +28,13 @@ describe("precio-minimo go-live", () => {
   it("ancla fiado sigue gratis", () => {
     expect(esSkuAnclaGratis("pos.fiado_barrio")).toBe(true)
     expect(precioCobrableSku("pos.fiado_barrio", 4990)).toBe(0)
-    expect(precioCobrableSku("intang.cobranzas_wa", 4990)).toBe(10_000)
+    expect(precioCobrableSku("intang.cobranzas_wa", 4990)).toBe(20_000)
   })
 
   it("assert rechaza 0 y acepta piso", () => {
     expect(assertPrecioSuscripcionValido(0).ok).toBe(false)
     expect(assertPrecioSuscripcionValido(5000).ok).toBe(true)
-    expect(assertPrecioSuscripcionValido(5000).precio).toBe(10_000)
+    expect(assertPrecioSuscripcionValido(5000).precio).toBe(20_000)
   })
 
   it("resolvePrecioSku no devuelve pago bajo el piso (salvo ancla 0)", () => {

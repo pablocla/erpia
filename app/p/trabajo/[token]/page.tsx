@@ -327,9 +327,29 @@ export default function PortalClienteTrabajoPage({ params }: { params: Promise<{
                     </Button>
                   </div>
                 ) : (
-                  <div className="flex items-center gap-2 text-xs font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-950/50 p-3 rounded-lg">
-                    <ShieldCheck className="h-4 w-4" />
-                    <span>Seña recibida correctamente. Trabajo programado para ejecución.</span>
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2 text-xs font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-950/50 p-3 rounded-lg">
+                      <ShieldCheck className="h-4 w-4" />
+                      <span>Seña recibida correctamente. Trabajo programado para ejecución.</span>
+                    </div>
+                    {trabajo.saldoPagado ? (
+                      <div className="flex items-center gap-2 text-xs font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/30 p-3 rounded-lg border border-emerald-500/30">
+                        <CheckCircle2 className="h-4 w-4" />
+                        <span>
+                          Saldo final cancelado
+                          {trabajo.medioPagoFinal ? ` (${trabajo.medioPagoFinal})` : ""}.
+                        </span>
+                      </div>
+                    ) : (
+                      Number(trabajo.montoAcordado || 0) > montoSeña && (
+                        <div className="flex items-center justify-between text-xs bg-slate-50 dark:bg-slate-900 p-3 rounded-lg border">
+                          <span className="text-muted-foreground">Saldo pendiente al finalizar:</span>
+                          <span className="font-mono font-bold">
+                            {fmt(Math.max(0, Number(trabajo.montoAcordado || 0) - montoSeña))}
+                          </span>
+                        </div>
+                      )
+                    )}
                   </div>
                 )}
               </CardContent>

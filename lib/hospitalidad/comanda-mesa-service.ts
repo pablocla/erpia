@@ -70,19 +70,36 @@ export async function pedidosQrHabilitados(empresaId: number): Promise<boolean> 
  * para listar nombres de empresas por id (sin carta → null → 404, sin nombre).
  */
 export async function resolverEmpresaPublica(raw: string): Promise<{ id: number; nombre: string } | null> {
-  let empresa: { id: number; nombre: string } | null = null
-  if (raw === BAR_DEMO_ALIAS) {
-    empresa = await prisma.empresa.findUnique({ where: { cuit: BAR_DEMO_CUIT }, select: { id: true, nombre: true } })
-  } else {
-    const id = Number(raw)
-    if (!Number.isInteger(id) || id <= 0) return null
-    empresa = await prisma.empresa.findUnique({ where: { id }, select: { id: true, nombre: true } })
+  const fetchEmpresaYPlatos = async () => {
+    let empresa: { id: number; nombre: string } | null = null
+    if (raw === BAR_DEMO_ALIAS) {
+      empresa = await prisma.empresa.findUnique({ where: { cuit: BAR_DEMO_CUIT }, select: { id: true, nombre: true } })
+    } else {
+      const id = Number(raw)
+      if (!Number.isInteger(id) || id <= 0) return { empresa: null, platos: 0 }
+      empresa = await prisma.empresa.findUnique({ where: { id }, select: { id: true, nombre: true } })
+    }
+    if (!empresa) return { empresa: null, platos: 0 }
+    const platos = await prisma.producto.count({
+      where: { empresaId: empresa.id, esPlato: true, activo: true, deletedAt: null },
+    })
+    return { empresa, platos }
   }
-  if (!empresa) return null
-  const platos = await prisma.producto.count({
-    where: { empresaId: empresa.id, esPlato: true, activo: true, deletedAt: null },
-  })
-  return platos > 0 ? empresa : null
+
+  let { empresa, platos } = await fetchEmpresaYPlatos()
+  if (raw === BAR_DEMO_ALIAS && (!empresa || platos === 0)) {
+    try {
+      const { seedBarDemo } = await import("@/lib/provisioning/seed-bar-demo")
+      await seedBarDemo()
+      const refreshed = await fetchEmpresaYPlatos()
+      empresa = refreshed.empresa
+      platos = refreshed.platos
+    } catch (err) {
+      console.warn("[resolverEmpresaPublica] Error auto-sembrando bar-demo:", err)
+    }
+  }
+
+  return empresa && platos > 0 ? empresa : null
 }
 
 export async function resolverMesaPublica(

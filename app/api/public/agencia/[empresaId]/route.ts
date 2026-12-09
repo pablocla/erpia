@@ -6,18 +6,67 @@ import {
   type FichaVehiculoMeta,
 } from "@/lib/concesionaria/concesionaria-service"
 
+const DEMO_AGENCIA_CUIT = "DEMO-AGENCIA-0001"
+
 export async function GET(
   _request: NextRequest,
   { params }: { params: Promise<{ empresaId: string }> },
 ) {
-  const empresaId = Number((await params).empresaId)
-  if (!empresaId) return NextResponse.json({ error: "Agencia inválida" }, { status: 400 })
+  const rawParam = (await params).empresaId.trim()
+  let empresa: { id: number; nombre: string; telefono: string | null; direccion: string | null } | null = null
 
-  const empresa = await prisma.empresa.findUnique({
-    where: { id: empresaId },
-    select: { id: true, nombre: true, telefono: true, direccion: true },
-  })
+  if (rawParam.toLowerCase() === "demo") {
+    empresa = await prisma.empresa.findUnique({
+      where: { cuit: DEMO_AGENCIA_CUIT },
+      select: { id: true, nombre: true, telefono: true, direccion: true },
+    })
+
+    if (!empresa) {
+      empresa = await prisma.empresa.create({
+        data: {
+          nombre: "Claver Motors Demo",
+          razonSocial: "Claver Motors Demo SRL",
+          cuit: DEMO_AGENCIA_CUIT,
+          direccion: "Av. Pellegrini 1420, Rosario",
+          telefono: "+54 9 341 555-0100",
+          email: "agencia-demo@claver.com.ar",
+          puntoVenta: 1,
+          entorno: "homologacion",
+          rubro: "concesionaria",
+          modoLite: "completo",
+        },
+        select: { id: true, nombre: true, telefono: true, direccion: true },
+      })
+    }
+
+    const totalVehiculos = await prisma.vehiculoConcesionaria.count({
+      where: { empresaId: empresa.id, activo: true },
+    })
+    if (totalVehiculos === 0) {
+      try {
+        const { provisionIndustryDemo } = await import("@/lib/comercial/industry-demo-service")
+        await provisionIndustryDemo(empresa.id, "concesionaria")
+        empresa = await prisma.empresa.findUnique({
+          where: { id: empresa.id },
+          select: { id: true, nombre: true, telefono: true, direccion: true },
+        })
+      } catch (err) {
+        console.warn("[GET /api/public/agencia/demo] auto-provision falló:", err)
+      }
+    }
+  } else {
+    const numericId = Number(rawParam)
+    if (!Number.isInteger(numericId) || numericId <= 0) {
+      return NextResponse.json({ error: "Agencia inválida" }, { status: 400 })
+    }
+    empresa = await prisma.empresa.findUnique({
+      where: { id: numericId },
+      select: { id: true, nombre: true, telefono: true, direccion: true },
+    })
+  }
+
   if (!empresa) return NextResponse.json({ error: "Agencia no encontrada" }, { status: 404 })
+  const empresaId = empresa.id
 
   const [vehiculosRaw, fichasRaw] = await Promise.all([
     prisma.vehiculoConcesionaria.findMany({

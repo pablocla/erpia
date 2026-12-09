@@ -83,8 +83,50 @@ export async function GET(request: NextRequest) {
     !checks.mpWebhookSecret && "MP_WEBHOOK_SECRET — alias: MERCADOPAGO_WEBHOOK_SECRET",
   ].filter(Boolean) as string[]
 
+  const preAdsChecklist = [
+    {
+      key: "MP_ACCESS_TOKEN",
+      label: "Cobro real Mercado Pago (no mock)",
+      ok: checks.mpConfigured && !checks.mpMock,
+      detail: checks.mpMock
+        ? "MP_MOCK=1 o sin MP_ACCESS_TOKEN"
+        : checks.mpConfigured
+          ? "Token configurado"
+          : "Falta MP_ACCESS_TOKEN",
+    },
+    {
+      key: "RESEND_API_KEY",
+      label: "Emails de alta y avisos (Resend)",
+      ok: checks.resend,
+      detail: checks.resend ? "API key configurada" : "Falta RESEND_API_KEY",
+    },
+    {
+      key: "NEXT_PUBLIC_APP_URL",
+      label: "URL canónica de producción",
+      ok: Boolean(process.env.NEXT_PUBLIC_APP_URL?.trim()),
+      detail: process.env.NEXT_PUBLIC_APP_URL?.trim() || "Falta NEXT_PUBLIC_APP_URL",
+    },
+    {
+      key: "NEXT_PUBLIC_CLAVER_WHATSAPP",
+      label: "Botón WhatsApp ventas en portada",
+      ok: Boolean(process.env.NEXT_PUBLIC_CLAVER_WHATSAPP?.trim()),
+      detail: process.env.NEXT_PUBLIC_CLAVER_WHATSAPP?.trim() ? "Configurado" : "Falta NEXT_PUBLIC_CLAVER_WHATSAPP",
+    },
+    {
+      key: "NEXT_PUBLIC_META_PIXEL_ID",
+      label: "Tracking Meta Ads (Lead / Registration / Purchase)",
+      ok: Boolean((process.env.NEXT_PUBLIC_META_PIXEL_ID || process.env.META_PIXEL_ID)?.trim()),
+      detail: (process.env.NEXT_PUBLIC_META_PIXEL_ID || process.env.META_PIXEL_ID)?.trim()
+        ? "Pixel configurado"
+        : "Falta NEXT_PUBLIC_META_PIXEL_ID",
+    },
+  ]
+  const preAdsReady = preAdsChecklist.every((item) => item.ok)
+
   return NextResponse.json({
     go,
+    preAdsReady,
+    preAdsChecklist,
     precioMinimoSuscripcionArs: PRECIO_MINIMO_SUSCRIPCION_ARS,
     anclaGratis: "pos.fiado_barrio",
     webhookUrl: `${publicUrl}/api/webhooks/mercadopago`,

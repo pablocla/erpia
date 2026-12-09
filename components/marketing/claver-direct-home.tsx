@@ -352,6 +352,22 @@ export function ClaverDirectHome({
                     <p className="mt-2 text-sm leading-relaxed text-[var(--muted-foreground)]">
                       {rubro.description}
                     </p>
+                    {rubro.id === "concesionaria" && (
+                      <div className="mt-3 flex flex-wrap gap-3 text-xs font-medium">
+                        <Link
+                          href="/agencia/demo"
+                          className="text-primary underline underline-offset-2 hover:text-primary/80"
+                        >
+                          Ver vidriera pública
+                        </Link>
+                        <Link
+                          href="/tasar"
+                          className="text-primary underline underline-offset-2 hover:text-primary/80"
+                        >
+                          Tasador de autos gratis →
+                        </Link>
+                      </div>
+                    )}
                   </div>
 
                   <div className="mt-6 flex items-center gap-2">

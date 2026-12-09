@@ -32,6 +32,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { LiveDeploymentStatusBar } from "@/components/claver-cloud/live-deployment-status"
+import { PreAdsChecklistCard } from "@/components/claver-cloud/pre-ads-checklist-card"
 import { CustomerLifecyclePipeline } from "@/components/claver-cloud/customer-lifecycle-pipeline"
 import { useAuthStore } from "@/lib/stores"
 import {
@@ -454,6 +455,7 @@ export function CommandCenterDashboard() {
 
       {/* Estado de Despliegue & Producción en vivo */}
       <LiveDeploymentStatusBar onRefresh={cargar} />
+      <PreAdsChecklistCard />
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6">
         <Card className="xl:col-span-2 border-violet-500/30 bg-violet-500/5">

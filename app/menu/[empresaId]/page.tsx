@@ -279,9 +279,9 @@ export default function MenuPublicoPage({ params, searchParams }: PageProps) {
       )}
 
       <footer className="mt-12 text-center text-xs text-slate-400">
-        Menú con{" "}
-        <a href="https://claver.com.ar/claver/apps/menu-qr" className="underline hover:text-slate-600">
-          Claver Menú
+        Carta hecha con{" "}
+        <a href="/demo/bar_restaurant" className="underline hover:text-slate-600">
+          Claver
         </a>
       </footer>
     </main>

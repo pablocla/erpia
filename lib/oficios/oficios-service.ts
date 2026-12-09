@@ -302,3 +302,44 @@ export async function addGastoMaterial(
     },
   })
 }
+
+export async function registrarCobroSaldoTrabajo(
+  empresaId: number,
+  trabajoId: string,
+  input: {
+    medioPagoFinal: string
+    mpPaymentIdSaldo?: string
+  },
+) {
+  const existing = await prisma.oficioTrabajo.findFirst({
+    where: { id: trabajoId, empresaId },
+  })
+  if (!existing) return null
+
+  const nuevoEstado =
+    existing.estado === "PRESUPUESTADO" ||
+    existing.estado === "CONFIRMADO" ||
+    existing.estado === "EN_CURSO"
+      ? "FINALIZADO"
+      : existing.estado
+
+  const updated = await prisma.oficioTrabajo.updateMany({
+    where: { id: trabajoId, empresaId },
+    data: {
+      saldoPagado: true,
+      medioPagoFinal: input.medioPagoFinal,
+      ...(input.mpPaymentIdSaldo ? { mpPaymentIdSaldo: input.mpPaymentIdSaldo } : {}),
+      estado: nuevoEstado,
+    },
+  })
+  if (updated.count === 0) return null
+
+  return prisma.oficioTrabajo.findFirst({
+    where: { id: trabajoId, empresaId },
+    include: {
+      cliente: true,
+      asignaciones: { include: { operario: true } },
+      gastosMateriales: true,
+    },
+  })
+}

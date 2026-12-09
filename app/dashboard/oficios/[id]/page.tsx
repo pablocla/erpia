@@ -45,7 +45,35 @@ export default function TrabajoFichaPage({ params }: { params: Promise<{ id: str
   const [nuevoGastoMonto, setNuevoGastoMonto] = useState("")
   const [nuevoGastoProveedor, setNuevoGastoProveedor] = useState("")
   const [cargandoGasto, setCargandoGasto] = useState(false)
+  const [medioPagoSaldo, setMedioPagoSaldo] = useState<string>("transferencia")
+  const [cobrandoSaldo, setCobrandoSaldo] = useState(false)
   const [disparoModal, setDisparoModal] = useState<DisparoKey | null>(null)
+
+  async function handleMarcarSaldoCobrado() {
+    setCobrandoSaldo(true)
+    try {
+      const res = await authFetch(`/api/oficios/trabajos/${resolvedParams.id}/cobrar-saldo`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ medioPagoFinal: medioPagoSaldo }),
+      })
+      const json = await res.json().catch(() => ({}))
+      if (!res.ok || !json.ok) {
+        toast({
+          title: "No se pudo registrar el saldo",
+          description: json.error ?? "Intentá nuevamente.",
+          variant: "destructive",
+        })
+        return
+      }
+      setTrabajo(json.data)
+      toast({ title: "Saldo final registrado como cobrado" })
+    } catch {
+      toast({ title: "Error de conexión", variant: "destructive" })
+    } finally {
+      setCobrandoSaldo(false)
+    }
+  }
 
   async function cargarFicha() {
     setLoading(true)
@@ -415,7 +443,41 @@ export default function TrabajoFichaPage({ params }: { params: Promise<{ id: str
                     {trabajo.saldoPagado ? "Cobrado" : "A cobrar al terminar"}
                   </Badge>
                 </div>
+                {trabajo.saldoPagado && trabajo.medioPagoFinal && (
+                  <div className="flex justify-between text-[11px] text-muted-foreground">
+                    <span>Medio de pago:</span>
+                    <span className="capitalize font-medium">{trabajo.medioPagoFinal}</span>
+                  </div>
+                )}
               </div>
+
+              {Number(trabajo.montoAcordado || 0) > 0 && !trabajo.saldoPagado && (
+                <div className="border-t pt-3 space-y-2">
+                  <Label htmlFor="medioPagoSaldo" className="text-[11px] text-muted-foreground">
+                    Medio de cobro del saldo
+                  </Label>
+                  <select
+                    id="medioPagoSaldo"
+                    value={medioPagoSaldo}
+                    onChange={(e) => setMedioPagoSaldo(e.target.value)}
+                    className="h-9 w-full rounded-md border border-input bg-background px-2.5 text-xs"
+                  >
+                    <option value="transferencia">Transferencia</option>
+                    <option value="efectivo">Efectivo</option>
+                    <option value="mercadopago">Mercado Pago</option>
+                    <option value="tarjeta">Tarjeta</option>
+                  </select>
+                  <Button
+                    size="sm"
+                    onClick={handleMarcarSaldoCobrado}
+                    disabled={cobrandoSaldo}
+                    className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold"
+                  >
+                    <CheckCircle2 className="mr-1.5 h-3.5 w-3.5" />
+                    {cobrandoSaldo ? "Registrando..." : "Marcar saldo cobrado"}
+                  </Button>
+                </div>
+              )}
             </CardContent>
           </Card>
 

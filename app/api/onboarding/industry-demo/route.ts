@@ -2,7 +2,7 @@ import { type NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import bcrypt from "bcryptjs"
 import { AuthService } from "@/lib/auth/auth-service"
-import { checkRateLimit } from "@/lib/auth/rate-limiter"
+import { checkRateLimitDb } from "@/lib/auth/rate-limiter-db"
 import { DEMO_ADMIN_PASSWORD } from "@/lib/brand"
 import { provisionIndustryDemo, resolveIndustryId } from "@/lib/comercial/industry-demo-service"
 import { syncPipelineFromEvent } from "@/lib/comercial/comercial-funnel-service"
@@ -28,7 +28,7 @@ export async function POST(request: NextRequest) {
     const isQA = Boolean(envDemoSecret && demoSecret && demoSecret === envDemoSecret)
     
     if (!isQA) {
-      const blocked = checkRateLimit(request, "industry-demo", 15, 15 * 60 * 1000)
+      const blocked = await checkRateLimitDb(request, "industry-demo", 15, 15 * 60 * 1000)
       if (blocked) return blocked
     }
     const industryId = typeof body.industryId === "string" ? body.industryId.trim() : ""

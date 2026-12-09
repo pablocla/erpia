@@ -179,6 +179,7 @@ export async function provisionIndustryDemo(
       rubro,
       nombre: demoNombre,
       razonSocial: `${demoNombre} SRL`,
+      modoLite: "completo",
     },
   })
 

@@ -107,6 +107,7 @@ function getModuloScore(
   prioridad: string[],
 ) {
   if (modulo.label === "Principal") return -1000
+  if (modulo.label === "ONG REPROCANN & Cultivo" || modulo.label === "Concesionaria & Flota") return -900
   if (modulo.label === "Claver Nicho") return -800
   if (modulo.label === "Claver Platform") return -700
   if (modulo.label === "Configuración") return 10000 + index

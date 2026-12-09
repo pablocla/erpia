@@ -28,6 +28,12 @@ import {
   FileCheck,
   Gamepad2,
   Bot,
+  Sprout,
+  FlaskConical,
+  Beaker,
+  Layers,
+  Leaf,
+  Car,
 } from "lucide-react"
 
 export interface DashboardMenuItem {
@@ -59,6 +65,25 @@ export interface DashboardModuloSection {
 }
 
 export const DASHBOARD_SIDEBAR_MODULOS: DashboardModuloSection[] = [
+  {
+    label: "ONG REPROCANN & Cultivo",
+    color: "text-emerald-500",
+    items: [
+      { href: "/dashboard/agro/cannabis", icon: Leaf, label: "Cultivo regulado", allowedRubros: ["agro_cannabis"] },
+      { href: "/dashboard/ong-reprocann", icon: Shield, label: "ONG REPROCANN (Socios)", allowedRubros: ["agro_cannabis"] },
+      { href: "/dashboard/agro/cannabis/ciclos", icon: Sprout, label: "Ciclos de cultivo", allowedRubros: ["agro_cannabis"] },
+      { href: "/dashboard/agro/cannabis/insumos", icon: FlaskConical, label: "Insumos y stock", allowedRubros: ["agro_cannabis"] },
+      { href: "/dashboard/agro/cannabis/aplicaciones", icon: Beaker, label: "Aplicaciones y dosis", allowedRubros: ["agro_cannabis"] },
+      { href: "/dashboard/agro/cannabis/suelo", icon: Layers, label: "Suelo y sustrato", allowedRubros: ["agro_cannabis"] },
+    ],
+  },
+  {
+    label: "Concesionaria & Flota",
+    color: "text-blue-500",
+    items: [
+      { href: "/dashboard/concesionaria", icon: Car, label: "Vehículos & Flota", allowedRubros: ["concesionaria"] },
+    ],
+  },
   {
     label: "Operación del día",
     color: "text-emerald-500",

@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react"
 import Link from "next/link"
+import { usePathname } from "next/navigation"
 import { ThemeCustomizer } from "@/components/theme-customizer"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { FontZoomToggle } from "@/components/font-zoom-toggle"
@@ -58,6 +59,10 @@ interface TopbarProps {
 }
 
 export function Topbar({ onSearchClick, onMenuClick, modoLite, productosSku }: TopbarProps) {
+  const pathname = usePathname()
+  const isOngCannabisRoute =
+    Boolean(pathname?.startsWith("/dashboard/agro/cannabis")) ||
+    Boolean(pathname?.startsWith("/dashboard/ong-reprocann"))
   const toggleCommandPalette = useUIStore((s) => s.toggleCommandPalette)
   const toggleChatWidget = useUIStore((s) => s.toggleChatWidget)
   const userRol = useAuthStore((s) => s.user?.rol)
@@ -211,7 +216,7 @@ export function Topbar({ onSearchClick, onMenuClick, modoLite, productosSku }: T
         {/* Mantiene montado el modal de "Probar como" sin ocupar espacio en la barra */}
         <ExperienceSwitcher className="hidden" />
 
-        {tieneModuloPosOCaja && (
+        {tieneModuloPosOCaja && !isOngCannabisRoute && (
           <Button variant="ghost" size="sm" className="hidden sm:inline-flex h-9 gap-1.5 text-xs" asChild>
             <Link href="/dashboard/caja">
               <Wallet className="h-3.5 w-3.5 text-muted-foreground" />
@@ -423,9 +428,17 @@ export function Topbar({ onSearchClick, onMenuClick, modoLite, productosSku }: T
           className="hidden sm:inline-flex h-9 gap-1.5 rounded-lg bg-primary px-3.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90 ml-1"
           asChild
         >
-          <Link href={tieneModuloPosOCaja ? "/dashboard/pos" : "/dashboard/ventas"}>
+          <Link
+            href={
+              isOngCannabisRoute
+                ? "/dashboard/agro/cannabis/ciclos"
+                : tieneModuloPosOCaja
+                  ? "/dashboard/pos"
+                  : "/dashboard/ventas"
+            }
+          >
             <Plus className="h-3.5 w-3.5" />
-            Nueva Venta
+            {isOngCannabisRoute ? "Nuevo Ciclo" : "Nueva Venta"}
           </Link>
         </Button>
       </div>

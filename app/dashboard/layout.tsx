@@ -176,6 +176,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                   sidebarOpen={effectiveSidebarOpen}
                   defaultExpanded={
                     modulo.label === "Principal" ||
+                    modulo.label === "ONG REPROCANN & Cultivo" ||
+                    modulo.label === "Concesionaria & Flota" ||
                     modulo.label === "Claver Nicho" ||
                     !!sidebarSearch
                   }
@@ -328,6 +330,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                         sidebarOpen
                         defaultExpanded={
                           modulo.label === "Principal" ||
+                          modulo.label === "ONG REPROCANN & Cultivo" ||
+                          modulo.label === "Concesionaria & Flota" ||
                           modulo.label === "Claver Nicho" ||
                           !!sidebarSearch
                         }

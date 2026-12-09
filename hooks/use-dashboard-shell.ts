@@ -98,12 +98,23 @@ export function useDashboardShell() {
     [demoIndustryId],
   )
 
+  const effectiveRubro = industryTemplate?.rubro ?? rubro
+  const isVerticalNonPos =
+    effectiveRubro === "agro_cannabis" ||
+    effectiveRubro === "agro_acopio" ||
+    effectiveRubro === "concesionaria" ||
+    demoIndustryId === "agro_cannabis" ||
+    demoIndustryId === "ong_reprocann" ||
+    demoIndustryId === "concesionaria" ||
+    pathname.startsWith("/dashboard/agro/cannabis") ||
+    pathname.startsWith("/dashboard/ong-reprocann")
+  const effectiveModoLite = modoLite === "pos" && isVerticalNonPos ? "completo" : modoLite
+
   const sidebarBranding = useMemo(() => {
-    const effectiveRubro = industryTemplate?.rubro ?? rubro
     const base = resolveDashboardBranding(empresaDisplayName, effectiveRubro)
-    
-    // Override con la marca del producto si es un sub-saas (modoLite !== completo)
-    const shell = getActiveProductShell(modoLite, productosSku)
+
+    // Override con la marca del producto si es un sub-saas (effectiveModoLite !== completo)
+    const shell = getActiveProductShell(effectiveModoLite, productosSku)
     if (shell && shell.marca) {
       base.title = shell.marca
     }
@@ -115,7 +126,7 @@ export function useDashboardShell() {
       subtitle: `Demo · ${industryTemplate.tagline}`,
       liveLabel: industryTemplate.wowMoment,
     }
-  }, [empresaDisplayName, rubro, industryTemplate, modoLite, productosSku])
+  }, [empresaDisplayName, effectiveRubro, industryTemplate, effectiveModoLite, productosSku])
 
   useEffect(() => setMounted(true), [])
 
@@ -307,18 +318,17 @@ export function useDashboardShell() {
   const previewingActor = isImpersonatingSession()
   const analystForNav = isClaverAnalyst && !previewingActor
   const isAdmin = ["administrador", "admin", "dueno"].includes(role || "")
-  const effectiveRubro = industryTemplate?.rubro ?? rubro
 
   const sidebarAllowlist = useMemo(
     () =>
       getSidebarAllowlist({
         rubro: effectiveRubro,
         industryId: demoIndustryId,
-        modoLite,
+        modoLite: effectiveModoLite,
         presentMode,
         isAdmin,
       }),
-    [effectiveRubro, demoIndustryId, modoLite, presentMode, isAdmin],
+    [effectiveRubro, demoIndustryId, effectiveModoLite, presentMode, isAdmin],
   )
 
   const modulosFiltrados = useMemo(
@@ -342,7 +352,7 @@ export function useDashboardShell() {
           ) {
             return false
           }
-          if (modoLite !== "completo" && (!item.href || !isMenuItemAllowedInModoLite(item.href, modoLite as ModoLite))) {
+          if (effectiveModoLite !== "completo" && (!item.href || !isMenuItemAllowedInModoLite(item.href, effectiveModoLite as ModoLite))) {
             return false
           }
           if (!item.href || !isMenuHrefVisibleInAllowlist(item.href, sidebarAllowlist)) {
@@ -377,7 +387,7 @@ export function useDashboardShell() {
       userId,
       analystForNav,
       countryFeatures,
-      modoLite,
+      effectiveModoLite,
       sidebarAllowlist,
       pathsOcultosTenant,
       effectiveRubro,
@@ -457,7 +467,7 @@ export function useDashboardShell() {
     isPosShell,
     isKioskMode,
     handleLogout,
-    modoLite,
+    modoLite: effectiveModoLite,
     productosSku,
   }
 }

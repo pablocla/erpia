@@ -685,6 +685,7 @@ const RUBRO_ALIASES: Record<string, Rubro> = {
   cereales: "agro_acopio",
   cannabis: "agro_cannabis",
   ong_cannabis: "agro_cannabis",
+  ong_reprocann: "agro_cannabis",
   reprocann: "agro_cannabis",
   construccion: "ferreteria",
   gasolinera: "estacion_servicio",

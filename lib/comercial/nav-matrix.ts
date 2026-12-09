@@ -133,6 +133,8 @@ export const NAV_PATHS_BY_RUBRO: Partial<Record<Rubro, string[]>> = {
     "/dashboard/agro/cannabis/insumos",
     "/dashboard/agro/cannabis/aplicaciones",
     "/dashboard/agro/cannabis/suelo",
+    "/dashboard/ong-reprocann",
+    "/dashboard/membresias",
     "/dashboard/productos",
     "/dashboard/clientes",
     "/dashboard/compras",

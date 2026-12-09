@@ -61,7 +61,7 @@ export function getSidebarAllowlist(opts: {
     if (t && t.id !== "otro") {
       const fromMatrix = getNavAllowlistForRubro(t.rubro)
       if (fromMatrix) {
-        return [...new Set([...fromMatrix, ...pathsForIndustry(industryId)])]
+        return [...new Set([...fromMatrix, t.goldenPath, ...Object.keys(t.menuLabels)])]
       }
       return pathsForIndustry(industryId)
     }

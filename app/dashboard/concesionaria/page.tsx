@@ -21,6 +21,7 @@ import {
   Users,
   AlertTriangle,
   ExternalLink,
+  FileText,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -40,6 +41,9 @@ import { UnidadDetalleDialog } from "@/components/concesionaria/unidad-detalle-d
 import { TasadorPanel } from "@/components/concesionaria/tasador-panel"
 import { InfoGridComparador } from "@/components/concesionaria/infogrid-comparador"
 import { authFetch } from "@/lib/stores"
+import { buildWhatsAppDocumentoUrl } from "@/lib/concesionaria/documentos-legales"
+import { redimensionarFoto } from "@/lib/concesionaria/foto-resize"
+import { MAX_FOTOS_UNIDAD } from "@/lib/concesionaria/fotos-config"
 import { useToast } from "@/hooks/use-toast"
 import {
   buildWhatsAppFichaUrl,
@@ -221,7 +225,47 @@ export default function ConcesionariaPage() {
     void cargar()
   }, [cargar])
 
-  async function handleSaveVehiculo(data: VehiculoData) {
+  async function descargarPdf(url: string, filename: string) {
+    const res = await authFetch(url)
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}))
+      toast({ title: "No se pudo generar el PDF", description: err.error, variant: "destructive" })
+      return
+    }
+    const blob = await res.blob()
+    const href = URL.createObjectURL(blob)
+    const a = document.createElement("a")
+    a.href = href
+    a.download = filename
+    a.click()
+    URL.revokeObjectURL(href)
+  }
+
+  async function subirFotos(vehiculoId: number, archivos: File[]): Promise<string[]> {
+    const urls: string[] = []
+    for (const archivo of archivos) {
+      try {
+        const blob = await redimensionarFoto(archivo)
+        const res = await authFetch(`/api/concesionaria/vehiculos/${vehiculoId}/fotos`, {
+          method: "POST",
+          headers: { "Content-Type": blob.type || "image/jpeg" },
+          body: blob,
+        })
+        const body = await res.json().catch(() => ({}))
+        if (!res.ok) throw new Error(body.error || "No se pudo subir la foto")
+        urls.push(body.url as string)
+      } catch (e) {
+        toast({
+          title: "Una foto no se subió",
+          description: e instanceof Error ? e.message : undefined,
+          variant: "destructive",
+        })
+      }
+    }
+    return urls
+  }
+
+  async function handleSaveVehiculo(data: VehiculoData, nuevasFotos: File[] = []) {
     const isEdit = Boolean(data.id)
     const url = isEdit ? `/api/concesionaria/vehiculos/${data.id}` : "/api/concesionaria/vehiculos"
     const method = isEdit ? "PUT" : "POST"
@@ -250,10 +294,8 @@ export default function ConcesionariaPage() {
 
     const saved = (await res.json()) as { id: number }
     if (saved?.id && data.ficha) {
-      const fotos = (data.ficha.fotosText ?? "")
-        .split(/\r?\n/)
-        .map((l) => l.trim())
-        .filter(Boolean)
+      const subidas = nuevasFotos.length > 0 ? await subirFotos(saved.id, nuevasFotos) : []
+      const fotos = [...(data.ficha.fotos ?? []), ...subidas].slice(0, MAX_FOTOS_UNIDAD)
 
       await authFetch(`/api/concesionaria/vehiculos/${saved.id}/ficha`, {
         method: "PUT",
@@ -272,7 +314,14 @@ export default function ConcesionariaPage() {
           precioColega: data.ficha.precioColega ? Number(data.ficha.precioColega) : undefined,
           consignanteNombre: data.ficha.consignanteNombre || undefined,
           consignanteTelefono: data.ficha.consignanteTelefono || undefined,
+          consignanteDni: data.ficha.consignanteDni || undefined,
           comisionPct: data.ficha.comisionPct ? Number(data.ficha.comisionPct) : undefined,
+          consignacionPlazoDias: data.ficha.consignacionPlazoDias ? Number(data.ficha.consignacionPlazoDias) : undefined,
+          precioMinimo: data.ficha.precioMinimo ? Number(data.ficha.precioMinimo) : undefined,
+          gastosACargo: data.ficha.gastosACargo || undefined,
+          motor: data.ficha.motor || undefined,
+          chasis: data.ficha.chasis || undefined,
+          legajo: data.ficha.legajo,
         }),
       })
     }
@@ -678,6 +727,9 @@ export default function ConcesionariaPage() {
                           ficha: v.ficha,
                           publicUrl,
                         })
+                        const opVenta = (resumen?.operaciones ?? []).find(
+                          (o) => o.vehiculoId === v.id && o.tipo === "venta",
+                        )
                         const editPayload: VehiculoData = {
                           id: v.id,
                           patente: v.patente,
@@ -690,10 +742,7 @@ export default function ConcesionariaPage() {
                           precioVenta: v.precioVenta,
                           consignacion: v.consignacion,
                           observaciones: v.observaciones ?? "",
-                          ficha: {
-                            ...v.ficha,
-                            fotosText: (v.ficha.fotos ?? []).join("\n"),
-                          },
+                          ficha: { ...v.ficha },
                         }
 
                         return (
@@ -811,6 +860,66 @@ export default function ConcesionariaPage() {
                                   <Handshake className="h-3.5 w-3.5" />
                                   Vender
                                 </Button>
+                              )}
+                              {v.consignacion && (
+                                <>
+                                  <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    className="h-7 w-7"
+                                    title="Contrato de consignación (PDF)"
+                                    onClick={() =>
+                                      void descargarPdf(
+                                        `/api/concesionaria/vehiculos/${v.id}/pdf-consignacion`,
+                                        `consignacion-${v.patente}.pdf`,
+                                      )
+                                    }
+                                  >
+                                    <FileText className="h-3.5 w-3.5" />
+                                  </Button>
+                                  <Button variant="ghost" size="icon" className="h-7 w-7" asChild title="Avisar al consignante por WhatsApp">
+                                    <a
+                                      href={buildWhatsAppDocumentoUrl({
+                                        telefono: v.ficha.consignanteTelefono,
+                                        texto: `Hola ${v.ficha.consignanteNombre || ""}! Te paso el contrato de consignación de tu ${v.marca} ${v.modelo} (${v.patente}) de ${resumen?.empresa?.nombre ?? "la agencia"}. Lo adjunto en PDF para que lo revises y lo firmemos.`,
+                                      })}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                    >
+                                      <MessageCircle className="h-3.5 w-3.5 text-sky-600" />
+                                    </a>
+                                  </Button>
+                                </>
+                              )}
+                              {opVenta && (
+                                <>
+                                  <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    className="h-7 w-7"
+                                    title="Boleto de compraventa (PDF)"
+                                    onClick={() =>
+                                      void descargarPdf(
+                                        `/api/concesionaria/vehiculos/${v.id}/pdf-boleto`,
+                                        `boleto-${v.patente}.pdf`,
+                                      )
+                                    }
+                                  >
+                                    <FileText className="h-3.5 w-3.5 text-amber-600" />
+                                  </Button>
+                                  <Button variant="ghost" size="icon" className="h-7 w-7" asChild title="Enviar boleto al comprador por WhatsApp">
+                                    <a
+                                      href={buildWhatsAppDocumentoUrl({
+                                        telefono: opVenta.compradorTelefono,
+                                        texto: `Hola ${opVenta.compradorNombre}! Te paso el boleto de compraventa del ${v.marca} ${v.modelo} (${v.patente}) de ${resumen?.empresa?.nombre ?? "la agencia"}. Lo adjunto en PDF para que lo revises y lo firmemos.`,
+                                      })}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                    >
+                                      <MessageCircle className="h-3.5 w-3.5 text-amber-600" />
+                                    </a>
+                                  </Button>
+                                </>
                               )}
                               <Button variant="ghost" size="icon" className="h-7 w-7" asChild title="Compartir ficha por WhatsApp">
                                 <a href={waUrl} target="_blank" rel="noopener noreferrer">

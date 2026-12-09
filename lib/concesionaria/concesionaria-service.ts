@@ -1,6 +1,7 @@
 import type { Prisma } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
 import { obtenerCredencialesIntegracion } from "@/lib/integrations/credentials"
+import { MAX_FOTOS_UNIDAD } from "./fotos-config"
 
 export const CONCESIONARIA_SKU = "niche.concesionaria"
 
@@ -51,6 +52,12 @@ export interface FichaVehiculoMeta {
   consignanteDni?: string
   comisionPct?: number
   comisionFija?: number
+  /** G-01: plazo del contrato de consignación, en días corridos */
+  consignacionPlazoDias?: number
+  /** G-01: precio mínimo autorizado por el consignante (en la moneda de la ficha) */
+  precioMinimo?: number
+  /** G-01: quién paga alistamiento/gestoría */
+  gastosACargo?: "consignante" | "agencia" | "compartidos"
   legajo: LegajoAutomotor
   meli?: MeliAutoMeta
 }
@@ -152,7 +159,9 @@ export function normalizeFichaMeta(
     precioTomaUsd: raw?.precioTomaUsd != null ? Number(raw.precioTomaUsd) : undefined,
     precioVentaUsd: raw?.precioVentaUsd != null ? Number(raw.precioVentaUsd) : undefined,
     valorInfoAuto: raw?.valorInfoAuto != null ? Number(raw.valorInfoAuto) : undefined,
-    fotos: Array.isArray(raw?.fotos) ? raw.fotos.filter(Boolean) : [],
+    fotos: Array.isArray(raw?.fotos)
+      ? raw.fotos.filter((f): f is string => typeof f === "string" && f.trim().length > 0).slice(0, MAX_FOTOS_UNIDAD)
+      : [],
     compartirRedB2B: Boolean(raw?.compartirRedB2B),
     precioColega: raw?.precioColega != null ? Number(raw.precioColega) : undefined,
     consignanteNombre: raw?.consignanteNombre,
@@ -160,6 +169,16 @@ export function normalizeFichaMeta(
     consignanteDni: raw?.consignanteDni,
     comisionPct: raw?.comisionPct != null ? Number(raw.comisionPct) : undefined,
     comisionFija: raw?.comisionFija != null ? Number(raw.comisionFija) : undefined,
+    consignacionPlazoDias:
+      raw?.consignacionPlazoDias != null && Number(raw.consignacionPlazoDias) > 0
+        ? Math.round(Number(raw.consignacionPlazoDias))
+        : undefined,
+    precioMinimo:
+      raw?.precioMinimo != null && Number(raw.precioMinimo) > 0 ? Number(raw.precioMinimo) : undefined,
+    gastosACargo:
+      raw?.gastosACargo === "consignante" || raw?.gastosACargo === "agencia" || raw?.gastosACargo === "compartidos"
+        ? raw.gastosACargo
+        : undefined,
     legajo: {
       tiene08Firmado: Boolean(leg.tiene08Firmado),
       tieneTitulo: Boolean(leg.tieneTitulo),

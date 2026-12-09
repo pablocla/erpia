@@ -5,6 +5,7 @@
 import { prisma } from "@/lib/prisma"
 import { obtenerCredencialesIntegracion, guardarCredencialesIntegracion } from "@/lib/integrations/credentials"
 import { VentasService } from "@/lib/ventas/ventas-service"
+import { singleFlight } from "@/lib/integrations/http-resilience"
 import { tnFetch, type TNOrder, type TNProduct } from "./tiendanube-api"
 
 export interface ProductoTN {
@@ -137,7 +138,8 @@ async function pedidoTNYaImportado(empresaId: number, orderId: number) {
   return prisma.pedidoVenta.findFirst({
     where: {
       empresaId,
-      observaciones: { contains: `TN-ORDER:${orderId}` },
+      // con delimitador: "TN-ORDER:100" también matcheaba "TN-ORDER:1000"
+      observaciones: { contains: `TN-ORDER:${orderId} |` },
     },
   })
 }
@@ -197,10 +199,11 @@ export async function importarPedidosTN(empresaId: number, opts?: { desde?: Date
   return { ok: true as const, importados, total: orders.length }
 }
 
-export async function recibirPedidoTN(
-  empresaId: number,
-  order: TNOrder,
-) {
+export function recibirPedidoTN(empresaId: number, order: TNOrder) {
+  return singleFlight(`tn-order:${empresaId}:${order.id}`, () => recibirPedidoTNImpl(empresaId, order))
+}
+
+async function recibirPedidoTNImpl(empresaId: number, order: TNOrder) {
   if (await pedidoTNYaImportado(empresaId, order.id)) {
     return { ok: true, orderId: order.id, duplicado: true }
   }

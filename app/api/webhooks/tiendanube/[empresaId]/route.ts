@@ -2,6 +2,7 @@ import { type NextRequest, NextResponse } from "next/server"
 import { recibirPedidoTN } from "@/lib/tiendanube/tiendanube-service"
 import { tnFetch, type TNOrder } from "@/lib/tiendanube/tiendanube-api"
 import { validarFirmaWebhook } from "@/lib/auth/webhook-guard"
+import { isTransientIntegrationError } from "@/lib/integrations/http-resilience"
 /**
  * POST /api/webhooks/tiendanube/{empresaId}
  * Eventos: order/created, order/paid, etc.
@@ -35,6 +36,10 @@ export async function POST(
     return NextResponse.json({ ok: true, ignored: event })
   } catch (error) {
     console.error("[TN Webhook]", error)
+    // Falla transitoria → 502 para que Tienda Nube reintente (la importación es idempotente)
+    if (isTransientIntegrationError(error)) {
+      return NextResponse.json({ ok: false, error: "processing_error" }, { status: 502 })
+    }
     return NextResponse.json({ ok: true })
   }
 }

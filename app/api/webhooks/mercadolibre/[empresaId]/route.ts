@@ -4,6 +4,7 @@ import { mlFetch, type MLOrder } from "@/lib/mercadolibre/mercadolibre-api"
 import { validarWebhookMercadoLibre } from "@/lib/auth/webhook-guard"
 import { recordPlatformEvent } from "@/lib/ops/platform-events"
 import { prisma } from "@/lib/prisma"
+import { isTransientIntegrationError } from "@/lib/integrations/http-resilience"
 
 /**
  * POST /api/webhooks/mercadolibre/{empresaId}
@@ -80,8 +81,11 @@ export async function POST(
     return NextResponse.json({ ok: true, ignored: body.topic ?? "unknown" })
   } catch (error) {
     console.error("[ML Webhook]", error)
-    // ML reintenta si no es 2xx; devolvemos 200 para notificaciones no críticas
-    // y 502 solo si falló un orders_v2 ya autenticado
+    // ML reintenta si no es 2xx. Falla transitoria (red/timeout/5xx/DB) → 502 para que reintente
+    // (la importación es idempotente); 4xx permanente (token revocado, pedido inexistente) → 200 para no loopear.
+    if (isTransientIntegrationError(error)) {
+      return NextResponse.json({ ok: false, error: "processing_error" }, { status: 502 })
+    }
     return NextResponse.json({ ok: true, error: "processing_error" })
   }
 }

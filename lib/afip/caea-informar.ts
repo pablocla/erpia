@@ -82,7 +82,6 @@ export async function informarComprobantesCaeaPendientes(
 
   const erroresTotal: string[] = []
   let informados = 0
-  const informadosIds: number[] = []
 
   for (const [pv, facturas] of grupos) {
     const comprobantes = facturas.map((f) => {
@@ -140,18 +139,15 @@ export async function informarComprobantesCaeaPendientes(
       )
       if (resultado.ok) {
         informados += 1
-        informadosIds.push(f.id)
+        // Marcar al instante: si el proceso muere o corre otra pasada, no se re-informa lo ya informado
+        await prisma.factura.updateMany({
+          where: { id: f.id, estado: "caea_emitida" },
+          data: { estado: "caea_informada" },
+        })
       } else {
         erroresTotal.push(...resultado.errores)
       }
     }
-  }
-
-  if (informadosIds.length > 0) {
-    await prisma.factura.updateMany({
-      where: { id: { in: informadosIds } },
-      data: { estado: "caea_informada" },
-    })
   }
 
   return {

@@ -1,5 +1,6 @@
 import { obtenerCredencialesIntegracion, guardarCredencialesIntegracion } from "@/lib/integrations/credentials"
 import { refreshMLToken } from "@/lib/integrations/oauth/mercadolibre-oauth"
+import { fetchWithRetry, singleFlight } from "@/lib/integrations/http-resilience"
 
 const API = "https://api.mercadolibre.com"
 
@@ -8,6 +9,32 @@ export class MercadoLibreApiError extends Error {
     super(message)
     this.name = "MercadoLibreApiError"
   }
+}
+
+/**
+ * Refresca y persiste el token. Una sola corrida por empresa a la vez: el refresh_token de ML es de un solo uso,
+ * si dos requests refrescan en paralelo la segunda invalida la conexión.
+ */
+function refreshAndStore(empresaId: number, refreshToken: string): Promise<{ token: string; sellerId: string }> {
+  return singleFlight(`ml-refresh:${empresaId}`, async () => {
+    const refreshed = await refreshMLToken(refreshToken)
+    await guardarCredencialesIntegracion(empresaId, "mercado_libre", {
+      accessToken: refreshed.access_token,
+      refreshToken: refreshed.refresh_token,
+      sellerId: String(refreshed.user_id),
+    }, {
+      tokenExpiresAt: new Date(Date.now() + refreshed.expires_in * 1000),
+    })
+    return { token: refreshed.access_token, sellerId: String(refreshed.user_id) }
+  })
+}
+
+/** Ante un 401: si otro request ya rotó el token usamos ese; si no, refrescamos. null = no hay cómo renovar. */
+async function renewAfter401(empresaId: number, failedToken: string): Promise<string | null> {
+  const { credenciales } = await obtenerCredencialesIntegracion(empresaId, "mercado_libre")
+  if (credenciales.accessToken && credenciales.accessToken !== failedToken) return credenciales.accessToken
+  if (!credenciales.refreshToken) return null
+  return (await refreshAndStore(empresaId, credenciales.refreshToken)).token
 }
 
 async function ensureAccessToken(empresaId: number): Promise<{ token: string; sellerId: string }> {
@@ -21,15 +48,7 @@ async function ensureAccessToken(empresaId: number): Promise<{ token: string; se
   const expiresAt = row?.tokenExpiresAt
   const needsRefresh = expiresAt && expiresAt.getTime() < Date.now() + 60_000
   if (needsRefresh && credenciales.refreshToken) {
-    const refreshed = await refreshMLToken(credenciales.refreshToken)
-    await guardarCredencialesIntegracion(empresaId, "mercado_libre", {
-      accessToken: refreshed.access_token,
-      refreshToken: refreshed.refresh_token,
-      sellerId: String(refreshed.user_id),
-    }, {
-      tokenExpiresAt: new Date(Date.now() + refreshed.expires_in * 1000),
-    })
-    return { token: refreshed.access_token, sellerId: String(refreshed.user_id) }
+    return refreshAndStore(empresaId, credenciales.refreshToken)
   }
 
   return { token, sellerId }
@@ -41,14 +60,22 @@ export async function mlFetch<T>(
   init?: RequestInit,
 ): Promise<T> {
   const { token } = await ensureAccessToken(empresaId)
-  const res = await fetch(`${API}${path}`, {
-    ...init,
-    headers: {
-      Authorization: `Bearer ${token}`,
-      Accept: "application/json",
-      ...(init?.headers ?? {}),
-    },
-  })
+  const call = (t: string) =>
+    fetchWithRetry(`${API}${path}`, {
+      ...init,
+      headers: {
+        Authorization: `Bearer ${t}`,
+        Accept: "application/json",
+        ...(init?.headers ?? {}),
+      },
+    })
+
+  let res = await call(token)
+  if (res.status === 401) {
+    // Token vencido/revocado antes de lo que decía tokenExpiresAt: renovar y reintentar UNA vez
+    const renewed = await renewAfter401(empresaId, token)
+    if (renewed) res = await call(renewed)
+  }
 
   if (!res.ok) {
     const body = await res.text()

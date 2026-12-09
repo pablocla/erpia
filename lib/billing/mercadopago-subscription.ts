@@ -222,15 +222,22 @@ export async function handleMercadoPagoWebhook(payload: {
     const subId = String(payload.data.id)
     let status = "updated"
     let externalReference: string | undefined
+    let montoCobradoConIva: number | undefined
 
     if (!mpMock()) {
       const res = await fetch(`https://api.mercadopago.com/preapproval/${subId}`, {
         headers: { Authorization: `Bearer ${mpToken()}` },
       })
       if (res.ok) {
-        const detail = (await res.json()) as { status?: string; external_reference?: string }
+        const detail = (await res.json()) as {
+          status?: string
+          external_reference?: string
+          auto_recurring?: { transaction_amount?: number }
+        }
         status = detail.status ?? status
         externalReference = detail.external_reference
+        const amt = Number(detail.auto_recurring?.transaction_amount)
+        if (Number.isFinite(amt) && amt > 0) montoCobradoConIva = amt
       }
     } else if (payload.action === "created") {
       status = "authorized"
@@ -300,6 +307,9 @@ export async function handleMercadoPagoWebhook(payload: {
         await activarSuscripcionPagada(
           empresa.id,
           externalReference ? skusDesdeExternalRef(externalReference) : undefined,
+          montoCobradoConIva
+            ? { montoFacturaNeto: Math.round((montoCobradoConIva / 1.21) * 100) / 100 }
+            : undefined,
         )
       } else if (status === "paused") {
         await manejarPausaSuscripcionConGracia(empresa.id, empresa.email)
@@ -337,6 +347,8 @@ export async function activarSuscripcionPagada(
     /** Crédito interno / canjes: no genera comisiones (no hubo cash de cliente) */
     skipComisiones?: boolean
     montoOverride?: number
+    /** G-02: neto cobrado por MP para la factura al suscriptor (anual incluido) */
+    montoFacturaNeto?: number
   },
 ) {
   const oferta = await getOfertaEmpresa(empresaId)
@@ -382,6 +394,7 @@ export async function activarSuscripcionPagada(
         empresaId,
         skus,
         montoOverride: opts?.montoOverride,
+        montoFacturaNeto: opts?.montoFacturaNeto,
       })
     } catch (err) {
       console.warn("[billing] comisiones afiliado no aplicadas:", err)

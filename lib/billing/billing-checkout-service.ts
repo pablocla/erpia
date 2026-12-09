@@ -17,6 +17,7 @@ import { CLAVER_PRECIOS_MENSUAL_ARS, calcularAnualNeto } from "@/lib/comercial/p
 import { tryPayWithPartnerCredit } from "@/lib/partners/partner-wallet-service"
 import { activarProducto } from "@/lib/platform/product-lifecycle"
 import { isSkuProvisionable } from "@/lib/marketplace/sku-availability"
+import { asegurarDatosFiscalesParaCheckout } from "@/lib/billing/datos-fiscales-suscriptor"
 
 export async function createPlanSubscriptionCheckout(params: {
   empresaId: number
@@ -25,6 +26,8 @@ export async function createPlanSubscriptionCheckout(params: {
   /** Preferir crédito partner si alcanza */
   preferCredit?: boolean
   billingCycle?: "monthly" | "annual"
+  /** G-02: { cuit, razonSocial, condicionIva } capturados en /dashboard/mi-plan */
+  datosFiscales?: unknown
 }) {
   const billingCycle: "monthly" | "annual" = params.billingCycle === "annual" ? "annual" : "monthly"
   const oferta = await getOfertaEmpresa(params.empresaId)
@@ -57,6 +60,9 @@ export async function createPlanSubscriptionCheckout(params: {
       }
     }
   }
+
+  // G-02: sin datos fiscales del suscriptor no se manda a Mercado Pago (DatosFiscalesError → 400)
+  await asegurarDatosFiscalesParaCheckout(params.empresaId, params.datosFiscales)
 
   const empresa = await prisma.empresa.findUnique({
     where: { id: params.empresaId },
@@ -94,6 +100,8 @@ export async function subscribeSkuCheckout(params: {
   email: string
   sku: string
   preferCredit?: boolean
+  /** G-02: { cuit, razonSocial, condicionIva } */
+  datosFiscales?: unknown
 }) {
   const sku = params.sku.trim()
   if (!sku) throw new Error("sku requerido")
@@ -140,6 +148,9 @@ export async function subscribeSkuCheckout(params: {
       }
     }
   }
+
+  // G-02: datos fiscales obligatorios antes de Mercado Pago
+  await asegurarDatosFiscalesParaCheckout(params.empresaId, params.datosFiscales)
 
   const sub = await createMercadoPagoSubscription({
     empresaId: params.empresaId,

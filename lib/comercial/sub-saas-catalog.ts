@@ -1283,7 +1283,7 @@ export function subSaasHrefBySku(sku: string): string | null {
 }
 
 export function subSaasDestacadas(): SubSaasApp[] {
-  return SUB_SAAS_DESTACADOS.map((slug) => getSubSaasApp(slug)).filter((a): a is SubSaasApp => Boolean(a) && a.estado !== "oculto")
+  return SUB_SAAS_DESTACADOS.map((slug) => getSubSaasApp(slug)).filter((a): a is SubSaasApp => a !== null && a.estado !== "oculto")
 }
 
 export function formatPublicPath(app: SubSaasApp, ids: { empresaId?: number; slug?: string }): string | null {

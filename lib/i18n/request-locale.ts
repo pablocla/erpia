@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
-import { i18nConfig, AppLocale } from "../config";
+import { i18nConfig } from "./config";
+import type { AppLocale } from "./types";
 import { AuthService } from "@/lib/auth/auth-service";
 import { prisma } from "@/lib/prisma";
 import { MARKET_COOKIE, isMarketId } from "@/lib/comercial/markets";

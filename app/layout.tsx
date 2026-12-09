@@ -92,7 +92,7 @@ export default async function RootLayout({
   children: React.ReactNode
 }>) {
   const locale = await getEffectiveLocale();
-  const messageKey = locale === "en" || locale === "en-US" ? "en-US" : locale === "es-MX" ? "es-MX" : "es-AR"
+  const messageKey = locale === "en-US" ? "en-US" : locale === "es-MX" ? "es-MX" : "es-AR"
   let messages;
   try {
     messages = (await import(`@/messages/${messageKey}.json`)).default;

@@ -27,7 +27,7 @@ function toResult(
 ): ErpQueryResult {
   return {
     entity: raw.entity as ErpQueryResult["entity"],
-    source: raw.source,
+    source: raw.source ?? "claver_db",
     count: raw.count,
     data: raw.data as Record<string, unknown>[],
     adapterId: "claver_native",

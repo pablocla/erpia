@@ -22,6 +22,7 @@ import {
   subSaasLandingHref,
   subSaasMarketplaceGroups,
   type SubSaasApp,
+  type SubSaasEstado,
 } from "@/lib/comercial/sub-saas-catalog"
 import {
   COMBATE_APPS,
@@ -57,11 +58,12 @@ function tipoCobroLabel(tipo: string): string {
   return "/ mes"
 }
 
-const SUB_SAAS_STATUS = {
+const SUB_SAAS_STATUS: Record<SubSaasEstado, { text: string; className: string }> = {
   disponible: { text: "Disponible", className: "bg-emerald-600 text-white" },
   beta: { text: "Beta", className: "bg-blue-600 text-white" },
   proximamente: { text: "Próximamente", className: "bg-slate-500 text-white" },
-} as const
+  oculto: { text: "No publicado", className: "bg-slate-500 text-white" },
+}
 
 /**
  * Tres productos destacados en home: precio claro + CTA + landing.

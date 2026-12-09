@@ -8,6 +8,10 @@ import { getOfertaEmpresa } from "@/lib/comercial/ofertas-comerciales"
 import { aplicarPisoPrecioSuscripcion } from "@/lib/comercial/precio-minimo"
 import { CLAVER_PRECIOS_MENSUAL_ARS } from "@/lib/comercial/precios"
 import { registrarComisionesPorPago } from "@/lib/partners/affiliate-service"
+import {
+  registrarComprobanteSuscripcion,
+  type RegistrarComprobanteResult,
+} from "@/lib/billing/comprobantes-suscripcion"
 
 /**
  * Resuelve monto ARS del periodo a comisionar (mejor esfuerzo).
@@ -47,11 +51,28 @@ export async function onSuscripcionPagada(params: {
   empresaId: number
   skus: string[]
   montoOverride?: number
-}): Promise<{ comisionesCreadas: number }> {
+  /** G-02: neto efectivamente cobrado por MP (transaction_amount / 1.21), si se conoce */
+  montoFacturaNeto?: number
+}): Promise<{ comisionesCreadas: number; comprobante?: RegistrarComprobanteResult | null }> {
   const monto =
     params.montoOverride != null && params.montoOverride > 0
       ? params.montoOverride
       : await resolverMontoSuscripcionPagada(params.empresaId, params.skus)
+
+  // G-02 (CLV-11): Factura A/B al suscriptor. Idempotente por período; nunca rompe el cobro.
+  let comprobante: RegistrarComprobanteResult | null = null
+  try {
+    comprobante = await registrarComprobanteSuscripcion({
+      empresaId: params.empresaId,
+      skus: params.skus,
+      montoNeto:
+        params.montoFacturaNeto != null && params.montoFacturaNeto > 0
+          ? params.montoFacturaNeto
+          : monto,
+    })
+  } catch (err) {
+    console.warn("[billing] comprobante de suscripción no registrado:", err)
+  }
 
   const sku = params.skus[0] ?? "core.claver"
   const result = await registrarComisionesPorPago({
@@ -60,5 +81,5 @@ export async function onSuscripcionPagada(params: {
     sku,
   })
 
-  return { comisionesCreadas: result.creadas }
+  return { comisionesCreadas: result.creadas, comprobante }
 }

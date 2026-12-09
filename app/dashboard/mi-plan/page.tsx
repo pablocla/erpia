@@ -1,17 +1,28 @@
 "use client"
 
 import Link from "next/link"
-import { useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import {
   ArrowRight,
   Check,
   CreditCard,
+  Download,
   LifeBuoy,
   Sparkles,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
 import { authFetch } from "@/lib/stores"
 import { useToast } from "@/hooks/use-toast"
 import { useComercialAccess } from "@/hooks/use-comercial-access"
@@ -20,21 +31,144 @@ import { fmtPrecioArs } from "@/lib/comercial/sub-saas-catalog"
 import { MpCheckoutReturn } from "@/components/billing/mp-checkout-return"
 import { IaSaasCatalogPanel } from "@/components/comercial/ia-saas-catalog-panel"
 
+type CondicionIvaForm = "" | "RI" | "MONOTRIBUTO" | "EXENTO" | "CF"
+
+interface DatosFiscalesForm {
+  cuit: string
+  razonSocial: string
+  condicionIva: CondicionIvaForm
+}
+
+interface ComprobanteSuscripcion {
+  id: number
+  periodo: string
+  tipo: "A" | "B"
+  estado: "pendiente" | "emitida"
+  numero: string | null
+  total: number
+  cae: string | null
+}
+
+const CONDICIONES_IVA: { value: Exclude<CondicionIvaForm, "">; label: string }[] = [
+  { value: "RI", label: "Responsable Inscripto (Factura A)" },
+  { value: "MONOTRIBUTO", label: "Monotributista (Factura B)" },
+  { value: "EXENTO", label: "Exento (Factura B)" },
+  { value: "CF", label: "Consumidor Final (Factura B)" },
+]
+
 export default function MiPlanPage() {
   const { toast } = useToast()
   const { trial, access, loading } = useComercialAccess()
   const [checkoutLoading, setCheckoutLoading] = useState(false)
   const [skuLoading, setSkuLoading] = useState<string | null>(null)
   const [billingCycle, setBillingCycle] = useState<"monthly" | "annual">("monthly")
+  const [fiscal, setFiscal] = useState<DatosFiscalesForm>({ cuit: "", razonSocial: "", condicionIva: "" })
+  const [fiscalConfirmado, setFiscalConfirmado] = useState(false)
+  const [fiscalGuardando, setFiscalGuardando] = useState(false)
+  const [comprobantes, setComprobantes] = useState<ComprobanteSuscripcion[]>([])
+  const [descargando, setDescargando] = useState<number | null>(null)
+
+  const cargarFiscalYComprobantes = useCallback(async () => {
+    try {
+      const [rf, rc] = await Promise.all([
+        authFetch("/api/billing/datos-fiscales"),
+        authFetch("/api/billing/comprobantes"),
+      ])
+      if (rf.ok) {
+        const d = await rf.json()
+        const src = d.datos ?? d.sugerencia
+        if (src) {
+          setFiscal({
+            cuit: src.cuit ?? "",
+            razonSocial: src.razonSocial ?? "",
+            condicionIva: (src.condicionIva ?? "") as CondicionIvaForm,
+          })
+        }
+        setFiscalConfirmado(Boolean(d.confirmados))
+      }
+      if (rc.ok) {
+        const d = await rc.json()
+        setComprobantes(Array.isArray(d.comprobantes) ? d.comprobantes : [])
+      }
+    } catch {
+      /* la página sigue usable sin estos datos */
+    }
+  }, [])
+
+  useEffect(() => {
+    void cargarFiscalYComprobantes()
+  }, [cargarFiscalYComprobantes])
+
+  const fiscalCompleto =
+    fiscal.razonSocial.trim().length >= 2 &&
+    fiscal.condicionIva !== "" &&
+    (fiscal.condicionIva === "CF" || fiscal.cuit.replace(/\D/g, "").length === 11)
+
+  function avisarFiscalFaltante(mensaje?: string) {
+    toast({
+      title: "Faltan tus datos de facturación",
+      description: mensaje ?? "Completá CUIT, razón social y condición frente al IVA antes de pagar.",
+      variant: "destructive",
+    })
+    document.getElementById("datos-facturacion")?.scrollIntoView({ behavior: "smooth" })
+  }
+
+  async function guardarFiscal() {
+    setFiscalGuardando(true)
+    try {
+      const res = await authFetch("/api/billing/datos-fiscales", {
+        method: "PUT",
+        body: JSON.stringify(fiscal),
+      })
+      const data = await res.json()
+      if (res.ok) {
+        setFiscalConfirmado(true)
+        toast({ title: "Datos de facturación guardados" })
+      } else {
+        toast({ title: "Revisá tus datos", description: data.error, variant: "destructive" })
+      }
+    } catch {
+      toast({ title: "Error de conexión", variant: "destructive" })
+    } finally {
+      setFiscalGuardando(false)
+    }
+  }
+
+  async function descargarComprobante(c: ComprobanteSuscripcion) {
+    setDescargando(c.id)
+    try {
+      const res = await authFetch(`/api/billing/comprobantes/${c.id}/pdf`)
+      if (!res.ok) throw new Error("pdf")
+      const blob = await res.blob()
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement("a")
+      a.href = url
+      a.download = `claver-${c.tipo}-${c.periodo}.pdf`
+      a.click()
+      URL.revokeObjectURL(url)
+    } catch {
+      toast({ title: "No se pudo descargar el comprobante", variant: "destructive" })
+    } finally {
+      setDescargando(null)
+    }
+  }
 
   async function handleUpgrade() {
+    if (!fiscalCompleto) {
+      avisarFiscalFaltante()
+      return
+    }
     setCheckoutLoading(true)
     try {
       const res = await authFetch("/api/billing/create-subscription", {
         method: "POST",
-        body: JSON.stringify({ billingCycle }),
+        body: JSON.stringify({ billingCycle, datosFiscales: fiscal }),
       })
       const data = await res.json()
+      if (res.status === 400 && data.code === "DATOS_FISCALES_REQUERIDOS") {
+        avisarFiscalFaltante(data.error)
+        return
+      }
       if (res.ok && data.paidWithCredit) {
         toast({
           title: "Pagado con crédito partner",
@@ -64,9 +198,13 @@ export default function MiPlanPage() {
     try {
       const res = await authFetch("/api/billing/subscribe", {
         method: "POST",
-        body: JSON.stringify({ sku }),
+        body: JSON.stringify(fiscalCompleto ? { sku, datosFiscales: fiscal } : { sku }),
       })
       const data = await res.json()
+      if (res.status === 400 && data.code === "DATOS_FISCALES_REQUERIDOS") {
+        avisarFiscalFaltante(data.error)
+        return
+      }
       if (res.ok && data.free) {
         toast({ title: data.message ?? "Módulo activado" })
         window.location.reload()
@@ -270,6 +408,116 @@ export default function MiPlanPage() {
               </CardContent>
             </Card>
           )}
+
+          <Card id="datos-facturacion">
+            <CardHeader>
+              <CardTitle className="text-base">Datos de facturación</CardTitle>
+              <CardDescription>
+                {fiscalConfirmado
+                  ? "Con estos datos te emitimos la factura de cada pago."
+                  : "Los necesitamos antes de pagar para emitirte la factura A o B."}
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="grid gap-3 sm:grid-cols-2">
+              <div className="grid gap-1.5">
+                <Label htmlFor="fiscal-cuit">CUIT</Label>
+                <Input
+                  id="fiscal-cuit"
+                  inputMode="numeric"
+                  placeholder="30-12345678-9"
+                  value={fiscal.cuit}
+                  onChange={(e) => setFiscal((f) => ({ ...f, cuit: e.target.value }))}
+                />
+              </div>
+              <div className="grid gap-1.5">
+                <Label htmlFor="fiscal-condicion">Condición frente al IVA</Label>
+                <select
+                  id="fiscal-condicion"
+                  className="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm"
+                  value={fiscal.condicionIva}
+                  onChange={(e) =>
+                    setFiscal((f) => ({ ...f, condicionIva: e.target.value as CondicionIvaForm }))
+                  }
+                >
+                  <option value="">Elegí una opción</option>
+                  {CONDICIONES_IVA.map((c) => (
+                    <option key={c.value} value={c.value}>
+                      {c.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="grid gap-1.5 sm:col-span-2">
+                <Label htmlFor="fiscal-razon">Razón social</Label>
+                <Input
+                  id="fiscal-razon"
+                  value={fiscal.razonSocial}
+                  onChange={(e) => setFiscal((f) => ({ ...f, razonSocial: e.target.value }))}
+                />
+              </div>
+              <div className="sm:col-span-2 flex justify-end">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={!fiscalCompleto || fiscalGuardando}
+                  onClick={() => void guardarFiscal()}
+                >
+                  {fiscalGuardando ? "Guardando…" : "Guardar datos"}
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+
+          <section className="space-y-2">
+            <h2 className="text-base font-semibold tracking-tight">Mis comprobantes de suscripción</h2>
+            {comprobantes.length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                Todavía no hay comprobantes. Se generan cuando Mercado Pago confirma el pago.
+              </p>
+            ) : (
+              <div className="rounded-lg border border-border">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Período</TableHead>
+                      <TableHead>Comprobante</TableHead>
+                      <TableHead className="text-right">Total</TableHead>
+                      <TableHead>Estado</TableHead>
+                      <TableHead className="text-right">PDF</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {comprobantes.map((c) => (
+                      <TableRow key={c.id}>
+                        <TableCell className="tabular-nums">{c.periodo}</TableCell>
+                        <TableCell>
+                          Factura {c.tipo}
+                          {c.numero ? <span className="text-muted-foreground"> · {c.numero}</span> : null}
+                        </TableCell>
+                        <TableCell className="text-right tabular-nums">{fmtPrecioArs(c.total)}</TableCell>
+                        <TableCell>
+                          <Badge variant={c.estado === "emitida" ? "secondary" : "outline"}>
+                            {c.estado === "emitida" ? "Emitida" : "Pendiente de emisión"}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            disabled={descargando === c.id}
+                            onClick={() => void descargarComprobante(c)}
+                          >
+                            <Download className="h-3.5 w-3.5 mr-1.5" />
+                            {descargando === c.id ? "…" : "Descargar"}
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            )}
+          </section>
 
           <Card>
             <CardContent className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-4">

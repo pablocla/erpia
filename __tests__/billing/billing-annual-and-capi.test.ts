@@ -31,6 +31,15 @@ vi.mock("@/lib/comercial/ofertas-comerciales", () => ({
   resolvePrecioSku: vi.fn().mockReturnValue(39_900),
 }))
 
+// G-02: el gate de datos fiscales se testea en g02-factura-suscripcion.test.ts
+vi.mock("@/lib/billing/datos-fiscales-suscriptor", () => ({
+  asegurarDatosFiscalesParaCheckout: vi.fn().mockResolvedValue({
+    cuit: "30-71234567-1",
+    razonSocial: "Comercio Demo SRL",
+    condicionIva: "RI",
+  }),
+}))
+
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     empresa: {

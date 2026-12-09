@@ -9,6 +9,47 @@ export type ContadorPermiso = "lectura_fiscal" | "export" | "full_ro"
 
 export type SemaforoEstudio = "verde" | "amarillo" | "rojo"
 
+/** Estados reales de Factura sin CAE o rechazada por AFIP (ver lib/afip/*). `rechazada`/`error_afip` quedan por compatibilidad. */
+export const ESTADOS_CAE_PENDIENTE_O_RECHAZADO = ["pendiente_cae", "rechazada_afip", "rechazada", "error_afip"] as const
+
+/** Estados de suscripción MP que ponen la cuenta en riesgo (lib/billing/mercadopago-subscription.ts). */
+export const ESTADOS_PLAN_EN_RIESGO = ["paused", "cancelled"] as const
+
+const PERMISOS_CONTADOR: readonly ContadorPermiso[] = ["lectura_fiscal", "export", "full_ro"]
+
+/** Cualquier valor desconocido cae al permiso mínimo (`lectura_fiscal`). */
+export function normalizarPermisoContador(raw: unknown): ContadorPermiso {
+  return typeof raw === "string" && (PERMISOS_CONTADOR as readonly string[]).includes(raw)
+    ? (raw as ContadorPermiso)
+    : "lectura_fiscal"
+}
+
+export function evaluarSemaforoEstudio(i: {
+  caePendientes: number
+  facturasMes: number
+  trial: { expirado?: boolean; diasRestantes?: number } | null | undefined
+  planEstado?: string | null
+}): { semaforo: SemaforoEstudio; motivos: string[] } {
+  const planActivo = i.planEstado === "authorized"
+  const planEnRiesgo = !!i.planEstado && (ESTADOS_PLAN_EN_RIESGO as readonly string[]).includes(i.planEstado)
+  // Si ya paga (suscripción authorized), el trial viejo no cuenta
+  const trialVencido = !planActivo && !!i.trial?.expirado
+  const trialPorVencer = !planActivo && !!i.trial && !i.trial.expirado && Number(i.trial.diasRestantes ?? 99) <= 3
+
+  const rojos: string[] = []
+  if (i.caePendientes > 0) rojos.push("cae_pendiente_o_rechazado")
+  if (trialVencido) rojos.push("trial_vencido")
+  if (planEnRiesgo) rojos.push("plan_pausado_o_cancelado")
+  if (rojos.length > 0) return { semaforo: "rojo", motivos: rojos }
+
+  const amarillos: string[] = []
+  if (i.facturasMes === 0) amarillos.push("sin_comprobantes_en_el_mes")
+  if (trialPorVencer) amarillos.push("trial_por_vencer")
+  if (amarillos.length > 0) return { semaforo: "amarillo", motivos: amarillos }
+
+  return { semaforo: "verde", motivos: [] }
+}
+
 export async function listClientesDelEstudio(estudioEmpresaId: number) {
   const links = await prisma.contadorClienteLink.findMany({
     where: { estudioEmpresaId, activo: true },
@@ -46,7 +87,7 @@ export async function listClientesDelEstudio(estudioEmpresaId: number) {
             where: {
               empresaId: l.clienteEmpresaId,
               createdAt: { gte: inicio },
-              estado: { in: ["pendiente_cae", "rechazada", "error_afip"] },
+              estado: { in: [...ESTADOS_CAE_PENDIENTE_O_RECHAZADO] },
             },
           }) ?? Promise.resolve(0),
           prisma.factura?.aggregate?.({
@@ -65,12 +106,12 @@ export async function listClientesDelEstudio(estudioEmpresaId: number) {
         /* fallback en mocks mínimos */
       }
 
-      const semaforo: SemaforoEstudio =
-        caePendientes > 0 || trial?.expirado
-          ? "rojo"
-          : facturasMes === 0
-            ? "amarillo"
-            : "verde"
+      const { semaforo, motivos } = evaluarSemaforoEstudio({
+        caePendientes,
+        facturasMes,
+        trial,
+        planEstado: l.clienteEmpresa?.mpSubscriptionStatus,
+      })
 
       return {
         linkId: l.id,
@@ -82,6 +123,8 @@ export async function listClientesDelEstudio(estudioEmpresaId: number) {
           caePendientes,
           ventasMesArs,
           semaforo,
+          motivos,
+          planEstado: l.clienteEmpresa?.mpSubscriptionStatus ?? null,
         },
       }
     }),
@@ -130,14 +173,14 @@ export async function invitarClienteAEstudio(params: {
     },
     update: {
       activo: false,
-      permisos: params.permisos ?? "lectura_fiscal",
+      permisos: normalizarPermisoContador(params.permisos),
       notas: `PENDIENTE_AUTORIZACION${params.notas ? `: ${params.notas}` : ""}`,
     },
     create: {
       estudioEmpresaId: params.estudioEmpresaId,
       clienteEmpresaId: params.clienteEmpresaId,
       creadoPorUserId: params.creadoPorUserId,
-      permisos: params.permisos ?? "lectura_fiscal",
+      permisos: normalizarPermisoContador(params.permisos),
       notas: `PENDIENTE_AUTORIZACION${params.notas ? `: ${params.notas}` : ""}`,
       activo: false,
     },
@@ -237,15 +280,15 @@ export async function vincularClienteAEstudio(params: {
     },
     update: {
       activo: true,
-      permisos: params.permisos ?? "lectura_fiscal",
-      notas: params.notas,
+      permisos: normalizarPermisoContador(params.permisos),
+      notas: params.notas ?? "AUTORIZADA",
     },
     create: {
       estudioEmpresaId: params.estudioEmpresaId,
       clienteEmpresaId: params.clienteEmpresaId,
       creadoPorUserId: params.creadoPorUserId,
-      permisos: params.permisos ?? "lectura_fiscal",
-      notas: params.notas,
+      permisos: normalizarPermisoContador(params.permisos),
+      notas: params.notas ?? "AUTORIZADA",
       activo: true,
     },
   })
@@ -287,7 +330,7 @@ export async function desvincularCliente(
 ): Promise<void> {
   await prisma.contadorClienteLink.updateMany({
     where: { estudioEmpresaId, clienteEmpresaId },
-    data: { activo: false },
+    data: { activo: false, notas: "DESVINCULADA" },
   })
 }
 

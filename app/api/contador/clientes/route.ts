@@ -1,14 +1,30 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { getAuthContext } from "@/lib/auth/empresa-guard"
+import { normalizarRolSistema } from "@/lib/auth/permisos-guard"
 import {
   autorizarEstudioDesdeCliente,
   desvincularCliente,
   invitarClienteAEstudio,
   listClientesDelEstudio,
   listInvitacionesPendientesParaCliente,
+  normalizarPermisoContador,
   rechazarInvitacionEstudio,
   resumenComisionesEstudio,
 } from "@/lib/contador/multi-empresa-service"
+
+/** Otorgar o revocar acceso fiscal de terceros es decisión del dueño (alias admin/administrador/propietario → dueno). */
+function denegarSinRol(lado: "cliente" | "estudio") {
+  return NextResponse.json(
+    {
+      error:
+        lado === "cliente"
+          ? "Solo el dueño de la empresa puede autorizar o revocar el acceso de un estudio contable."
+          : "Solo el dueño o el contador del estudio pueden invitar o desvincular clientes.",
+      codigo: "PERMISO_DENEGADO",
+    },
+    { status: 403 },
+  )
+}
 
 /** GET — lista de empresas cliente del estudio + solicitudes pendientes + comisiones partner */
 export async function GET(request: NextRequest) {
@@ -51,8 +67,12 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
     const action = body.action as string
+    const rol = normalizarRolSistema(auth.auth.rol)
+    const esDueno = rol === "dueno"
+    const puedeComoEstudio = rol === "dueno" || rol === "contador"
 
     if (action === "invitar" || action === "vincular") {
+      if (!puedeComoEstudio) return denegarSinRol("estudio")
       const clienteEmpresaId = Number(body.clienteEmpresaId)
       if (!clienteEmpresaId) {
         return NextResponse.json({ error: "clienteEmpresaId requerido" }, { status: 400 })
@@ -61,7 +81,7 @@ export async function POST(request: NextRequest) {
         estudioEmpresaId: auth.auth.empresaId,
         clienteEmpresaId,
         creadoPorUserId: auth.auth.userId,
-        permisos: body.permisos ?? "lectura_fiscal",
+        permisos: normalizarPermisoContador(body.permisos),
         notas: body.notas,
       })
       return NextResponse.json({
@@ -73,6 +93,7 @@ export async function POST(request: NextRequest) {
     }
 
     if (action === "autorizar_estudio") {
+      if (!esDueno) return denegarSinRol("cliente")
       const estudioCuitOrId = String(body.estudioCuitOrId ?? "").trim()
       if (!estudioCuitOrId) {
         return NextResponse.json({ error: "estudioCuitOrId requerido" }, { status: 400 })
@@ -86,6 +107,7 @@ export async function POST(request: NextRequest) {
     }
 
     if (action === "rechazar_invitacion") {
+      if (!esDueno) return denegarSinRol("cliente")
       const estudioEmpresaId = Number(body.estudioEmpresaId)
       if (!estudioEmpresaId) {
         return NextResponse.json({ error: "estudioEmpresaId requerido" }, { status: 400 })
@@ -98,10 +120,12 @@ export async function POST(request: NextRequest) {
       const clienteEmpresaId = Number(body.clienteEmpresaId)
       const estudioEmpresaId = Number(body.estudioEmpresaId)
       if (clienteEmpresaId) {
+        if (!puedeComoEstudio) return denegarSinRol("estudio")
         await desvincularCliente(auth.auth.empresaId, clienteEmpresaId)
         return NextResponse.json({ ok: true })
       }
       if (estudioEmpresaId) {
+        if (!esDueno) return denegarSinRol("cliente")
         await desvincularCliente(estudioEmpresaId, auth.auth.empresaId)
         return NextResponse.json({ ok: true })
       }

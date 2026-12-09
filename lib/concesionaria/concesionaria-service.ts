@@ -1,3 +1,4 @@
+import type { Prisma } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
 import { obtenerCredencialesIntegracion } from "@/lib/integrations/credentials"
 
@@ -701,9 +702,9 @@ export class ConcesionariaService {
           vendedorNombre: input.vendedorNombre,
           comisionVendedorPct: comisionPct,
           comisionVendedorMonto,
-          permuta: permutaRegistrada,
+          permuta: permutaRegistrada as Prisma.InputJsonValue | null,
           notas: input.notas,
-        },
+        } as Prisma.InputJsonValue,
       },
     })
 

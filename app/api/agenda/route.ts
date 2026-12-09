@@ -122,7 +122,7 @@ export async function POST(request: NextRequest) {
         fecha: new Date(data.fecha),
         horaInicio: data.horaInicio,
         horaFin,
-        duracionMinutos,
+        duracionMinutos: durationMinutos,
         profesionalId: data.profesionalId,
         clienteId: data.clienteId,
         motivo: data.motivo ?? servicio?.nombre ?? "Turno",

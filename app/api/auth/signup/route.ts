@@ -123,17 +123,22 @@ export async function POST(request: NextRequest) {
       planComercial: "Pro",
     }).catch((err) => console.error("Error auto-crear proyecto CCA en signup:", err))
 
-    void syncPipelineFromEvent({
-      nombre,
-      email,
-      negocio: nombreEmpresa,
-      origen: "web_register",
-      etapa: "trial",
-      empresaId,
-      notas: "Alta automática desde registro web trial 14d",
-      proximaAccion: "Seguimiento trial — contactar en 48 h",
-      notify: "trial_signup",
-    }).catch((err) => console.error("Error sync pipeline signup:", err))
+    await Promise.race([
+      Promise.resolve(
+        syncPipelineFromEvent({
+          nombre,
+          email,
+          negocio: nombreEmpresa,
+          origen: "web_register",
+          etapa: "trial",
+          empresaId,
+          notas: "Alta automática desde registro web trial 14d",
+          proximaAccion: "Seguimiento trial — contactar en 48 h",
+          notify: "trial_signup",
+        }),
+      ).catch((err) => console.error("Error sync pipeline signup:", err)),
+      new Promise<void>((resolve) => setTimeout(resolve, 3500)),
+    ])
 
     // Track funnel de adquisición: complete_signup
     import("@/lib/analytics/tracking-service").then(({ trackFunnelStep }) => {
@@ -170,7 +175,7 @@ export async function POST(request: NextRequest) {
         const { emailSubSaasWelcome } = await import("@/lib/email/email-sub-saas-welcome")
 
         if (emailService.isConfigured()) {
-          const loginUrl = `${process.env.NEXT_PUBLIC_APP_URL || "https://claver.app"}/login?activar=${activarKey}`
+          const loginUrl = `${process.env.NEXT_PUBLIC_APP_URL || "https://claver.com.ar"}/login?activar=${activarKey}`
           await emailService.enviar({
             to: email,
             subject: `Bienvenido a ${intentAlta.marca} - Empezá en 3 pasos`,

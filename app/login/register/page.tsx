@@ -20,7 +20,7 @@ import { trackMetaEvent } from "@/lib/analytics/meta-pixel"
 function RegisterPageContent() {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const activarParam = searchParams.get("activar")
+  const activarParam = searchParams.get("activar") || searchParams.get("rubro")
   const refParam = searchParams.get("ref")
   const googleIdToken = searchParams.get("google")
   const activarIntent = resolveActivarIntent(activarParam)

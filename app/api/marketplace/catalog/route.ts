@@ -7,6 +7,11 @@ import { MARKETPLACE_BUNDLES } from "@/lib/marketplace/bundles"
 import { getRunbook } from "@/lib/marketplace/product-runbooks"
 import { getEmpresaCountry } from "@/lib/country/get-empresa-country"
 
+function isEnabledForPais(item: unknown, pais: string): boolean {
+  const paises = (item as { paisesHabilitados?: readonly string[] } | null)?.paisesHabilitados
+  return !paises || paises.includes(pais)
+}
+
 export async function GET(request: NextRequest) {
   const auth = await getAuthContext(request)
   if (!auth.ok) return auth.response
@@ -38,7 +43,7 @@ export async function GET(request: NextRequest) {
     })
 
   const autopool = AUTOPOOL_ENTRIES
-    .filter((entry) => !entry.paisesHabilitados || entry.paisesHabilitados.includes(pais))
+    .filter((entry) => isEnabledForPais(entry, pais))
     .map((entry) => ({
       ...entry,
       instalada: suscripcionesMap.has(entry.sku),
@@ -46,9 +51,7 @@ export async function GET(request: NextRequest) {
       provisionJobId: null,
     }))
 
-  const bundles = MARKETPLACE_BUNDLES.filter(
-    (bundle) => !bundle.paisesHabilitados || bundle.paisesHabilitados.includes(pais),
-  )
+  const bundles = MARKETPLACE_BUNDLES.filter((bundle) => isEnabledForPais(bundle, pais))
 
   return NextResponse.json({ catalog, autopool, bundles })
 }

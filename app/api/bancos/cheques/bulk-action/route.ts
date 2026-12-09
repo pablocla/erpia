@@ -35,7 +35,7 @@ export async function POST(request: NextRequest) {
       await prisma.$transaction(async (tx) => {
         // Find first bank account (idealmente se pasaría por parámetro)
         const cuenta = await tx.cuentaBancaria.findFirst({
-          where: { empresaId: auth.auth.empresaId, activa: true }
+          where: { empresaId: auth.auth.empresaId, activo: true }
         })
 
         if (!cuenta) throw new Error("No hay cuenta bancaria configurada")
@@ -49,7 +49,7 @@ export async function POST(request: NextRequest) {
         const total = cheques.reduce((acc, c) => acc + Number(c.monto), 0)
         await tx.movimientoBancario.create({
           data: {
-            cuentaId: cuenta.id,
+            cuentaBancariaId: cuenta.id,
             fecha: new Date(),
             tipo: "credito",
             importe: total,

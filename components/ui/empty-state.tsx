@@ -21,6 +21,7 @@ export interface EmptyStateProps {
   onAction?: () => void
   secondaryActionLabel?: string
   onSecondaryAction?: () => void
+  action?: React.ReactNode
   className?: string
   children?: React.ReactNode
 }
@@ -33,6 +34,7 @@ export function EmptyState({
   onAction,
   secondaryActionLabel,
   onSecondaryAction,
+  action,
   className,
   children,
 }: EmptyStateProps) {
@@ -57,21 +59,24 @@ export function EmptyState({
         )}
       </EmptyHeader>
 
-      {(actionLabel || secondaryActionLabel || children) && (
+      {(actionLabel || secondaryActionLabel || action || children) && (
         <EmptyContent className="mt-2">
           {children}
-          <div className="flex flex-wrap items-center justify-center gap-3">
-            {onSecondaryAction && secondaryActionLabel && (
-              <Button variant="outline" size="sm" onClick={onSecondaryAction} className="min-h-[40px]">
-                {secondaryActionLabel}
-              </Button>
-            )}
-            {onAction && actionLabel && (
-              <Button size="sm" onClick={onAction} className="min-h-[40px] shadow-sm">
-                {actionLabel}
-              </Button>
-            )}
-          </div>
+          {action}
+          {(onSecondaryAction || onAction) && (
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              {onSecondaryAction && secondaryActionLabel && (
+                <Button variant="outline" size="sm" onClick={onSecondaryAction} className="min-h-[40px]">
+                  {secondaryActionLabel}
+                </Button>
+              )}
+              {onAction && actionLabel && (
+                <Button size="sm" onClick={onAction} className="min-h-[40px] shadow-sm">
+                  {actionLabel}
+                </Button>
+              )}
+            </div>
+          )}
         </EmptyContent>
       )}
     </Empty>

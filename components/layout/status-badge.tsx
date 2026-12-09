@@ -26,12 +26,13 @@ const DOT: Record<StatusVariant, string> = {
 
 interface StatusBadgeProps {
   variant: StatusVariant
-  label: string
+  label?: string
+  children?: React.ReactNode
   dot?: boolean
   className?: string
 }
 
-export function StatusBadge({ variant, label, dot = true, className }: StatusBadgeProps) {
+export function StatusBadge({ variant, label, children, dot = true, className }: StatusBadgeProps) {
   return (
     <span
       className={cn(
@@ -41,7 +42,7 @@ export function StatusBadge({ variant, label, dot = true, className }: StatusBad
       )}
     >
       {dot && <span className={cn("h-1.5 w-1.5 shrink-0 rounded-full", DOT[variant])} />}
-      {label}
+      {label ?? children}
     </span>
   )
 }

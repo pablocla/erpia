@@ -18,24 +18,24 @@ function isDemoUserEmail(email?: string | null): boolean {
  * Permite pasar de demo a cuenta real en 1 clic sin tarjeta.
  */
 export function DemoConversionBanner({ demoIndustryId }: { demoIndustryId?: string | null }) {
-  const user = useAuthStore((s) => s.usuario)
+  const user = useAuthStore((s) => s.user)
   if (!isDemoUserEmail(user?.email)) return null
 
   const registerHref = demoIndustryId
-    ? `/login/register?rubro=${encodeURIComponent(demoIndustryId)}`
+    ? `/login/register?activar=${encodeURIComponent(demoIndustryId)}`
     : "/login/register"
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-card px-4 py-2 text-xs sm:text-sm">
       <div className="flex items-center gap-2 text-foreground">
-        <Sparkles className="h-4 w-4 shrink-0 text-[var(--landing-accent)]" aria-hidden />
+        <Sparkles className="h-4 w-4 shrink-0 text-primary" aria-hidden />
         <span>
           Estás probando una <strong>demo con datos de ejemplo</strong>. ¿Te sirve para tu negocio?
         </span>
       </div>
       <Button
         size="sm"
-        className="h-8 bg-[var(--landing-cta)] text-xs font-semibold text-[var(--landing-cta-fg)] hover:bg-[var(--landing-cta-hover)]"
+        className="h-8 bg-primary text-xs font-semibold text-primary-foreground hover:bg-primary/90"
         asChild
       >
         <Link href={registerHref} data-meta-event="Lead">

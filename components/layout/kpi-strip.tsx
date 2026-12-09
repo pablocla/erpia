@@ -11,6 +11,15 @@ export interface KpiItem {
   icon?: ElementType
   iconClassName?: string
   trend?: number
+  tone?: "default" | "neutral" | "success" | "warning" | "error"
+}
+
+const VALUE_TONE_CLASS: Record<NonNullable<KpiItem["tone"]>, string> = {
+  default: "text-foreground",
+  neutral: "text-foreground",
+  success: "text-[var(--status-success-foreground)]",
+  warning: "text-[var(--status-warning-foreground)]",
+  error: "text-[var(--status-error-foreground)]",
 }
 
 interface KpiStripProps {
@@ -43,7 +52,12 @@ export function KpiStrip({ items, columns = 3, className }: KpiStripProps) {
                 {Icon && <Icon className={cn("h-4 w-4 shrink-0 text-muted-foreground/80", item.iconClassName)} />}
                 <span className="truncate">{item.label}</span>
               </div>
-              <p className="kpi-number mt-2.5 text-2xl font-bold tracking-tight text-foreground">
+              <p
+                className={cn(
+                  "kpi-number mt-2.5 text-2xl font-bold tracking-tight",
+                  VALUE_TONE_CLASS[item.tone ?? "default"],
+                )}
+              >
                 {item.value}
               </p>
             </div>

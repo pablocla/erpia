@@ -6,11 +6,15 @@ import { cn } from "@/lib/utils"
 interface PageToolbarProps {
   children?: ReactNode
   actions?: ReactNode
+  left?: ReactNode
+  right?: ReactNode
   className?: string
 }
 
-export function PageToolbar({ children, actions, className }: PageToolbarProps) {
-  if (!children && !actions) return null
+export function PageToolbar({ children, actions, left, right, className }: PageToolbarProps) {
+  const leftSlot = children ?? left
+  const rightSlot = actions ?? right
+  if (!leftSlot && !rightSlot) return null
 
   return (
     <div
@@ -19,10 +23,10 @@ export function PageToolbar({ children, actions, className }: PageToolbarProps) 
         className,
       )}
     >
-      <div className="flex flex-1 flex-wrap items-center gap-2 sm:gap-3 min-w-0 w-full">{children}</div>
-      {actions && (
+      <div className="flex flex-1 flex-wrap items-center gap-2 sm:gap-3 min-w-0 w-full">{leftSlot}</div>
+      {rightSlot && (
         <div className="flex flex-wrap items-center gap-2 shrink-0 w-full sm:w-auto [&>button]:flex-1 sm:[&>button]:flex-none [&>a]:flex-1 sm:[&>a]:flex-none">
-          {actions}
+          {rightSlot}
         </div>
       )}
     </div>

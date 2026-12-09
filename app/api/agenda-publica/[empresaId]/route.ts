@@ -191,7 +191,7 @@ export async function POST(request: NextRequest, { params }: { params: { empresa
       fecha: new Date(data.data.fecha),
       horaInicio: data.data.horaInicio,
       horaFin,
-      duracionMinutos,
+      duracionMinutos: durationMinutos,
       profesionalId,
       clienteId: cliente.id,
       motivo: servicio?.nombre ?? "Reserva online",

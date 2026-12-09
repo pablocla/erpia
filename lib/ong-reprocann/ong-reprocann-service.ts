@@ -9,6 +9,7 @@
  * - Mensajes rápidos de WhatsApp (wa.me) por socio
  */
 
+import type { Prisma } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
 import { buildWaMeUrl, formatCurrencyArs } from "@/lib/comercial/whatsapp-copy"
 
@@ -484,7 +485,7 @@ export class OngReprocannService {
       titulo: `Legajo REPROCANN — ${cliente.nombre}`,
       estado: evaluacion.reprocannEstado,
       venceEn,
-      metadata: meta as unknown as Record<string, unknown>,
+      metadata: meta as unknown as Prisma.InputJsonValue,
     }
 
     const saved = existente

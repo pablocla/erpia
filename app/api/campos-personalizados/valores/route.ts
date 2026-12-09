@@ -98,8 +98,9 @@ export async function GET(request: NextRequest) {
     // Flatten: return field definition + current value
     const result = campos.map((c) => {
       const valor = c.valores[0] ?? null
-      const computedValue = c.tipoDato === "formula" && c.formula && registro
-        ? evaluateFormula(c.formula, { ...registro, ...valor })
+      const formula = (c as { formula?: string | null }).formula ?? null
+      const computedValue = c.tipoDato === "formula" && formula && registro
+        ? evaluateFormula(formula, { ...registro, ...valor })
         : null
 
       return {
@@ -112,7 +113,7 @@ export async function GET(request: NextRequest) {
         placeholder: c.placeholder,
         ayuda: c.ayuda,
         valorDefault: c.valorDefault,
-        formula: c.formula,
+        formula,
         valor: c.tipoDato === "formula"
           ? { ...valor, valorTexto: typeof computedValue === "string" ? computedValue : computedValue?.toString() ?? null }
           : valor,

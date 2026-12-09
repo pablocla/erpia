@@ -17,6 +17,7 @@
  */
 
 import { prisma } from "@/lib/prisma"
+import { assertCuentaBancoEmpresa, assertProveedorEmpresa, TenantViolationError } from "@/lib/auth/tenant-validate"
 import { siguienteNumeroAsiento } from "@/lib/numeracion/asiento-numero"
 import { siguienteNumeroOrdenPago } from "@/lib/numeracion/documento-numero"
 import { eventBus } from "@/lib/events/event-bus"
@@ -119,6 +120,15 @@ export class PagosService {
     } = input
     const fechaOp = fecha ?? new Date()
 
+    // Multi-tenant: el proveedor y TODAS las CxP deben ser de `empresaId` (CxP se filtra por `proveedor: { empresaId }`).
+    if (!Array.isArray(items) || items.length === 0) {
+      throw new Error("Debe indicar al menos una cuenta a pagar")
+    }
+    for (const i of items) {
+      if (!Number.isFinite(i.monto) || i.monto <= 0) throw new Error("El monto de cada ítem debe ser mayor a 0")
+    }
+    const proveedor = await assertProveedorEmpresa(proveedorId, empresaId)
+
     await periodoFiscalService.validarPeriodoAbierto(fechaOp, empresaId)
 
     const montoTotal = items.reduce((acc, i) => acc + i.monto, 0)
@@ -161,29 +171,33 @@ export class PagosService {
     if (usaCheque && !cheque?.cuentaEmisorId) {
       throw new Error("Cuenta bancaria emisora requerida para cheque propio")
     }
+    if (usaCheque && cheque?.cuentaEmisorId) {
+      // La cuenta emisora viene del body: debe ser de la empresa (antes se guardaba cualquier id).
+      await assertCuentaBancoEmpresa(cheque.cuentaEmisorId, empresaId)
+    }
 
     if (netoPagado < 0) {
       throw new Error("Las retenciones superan el monto total a pagar")
     }
 
-    // Validate all CP exist and have sufficient balance
+    // Validate all CP exist (de ESTE proveedor y de ESTA empresa) and have sufficient balance.
+    // Se suma por CxP para que repetir una cuenta en `items` no permita pagar más que el saldo.
+    const montoPorCp = new Map<number, number>()
     for (const item of items) {
-      const cp = await prisma.cuentaPagar.findFirst({ 
-        where: { id: item.cuentaPagarId, proveedor: { empresaId } } 
+      montoPorCp.set(item.cuentaPagarId, Math.round(((montoPorCp.get(item.cuentaPagarId) ?? 0) + item.monto) * 100) / 100)
+    }
+    for (const [cuentaPagarId, monto] of montoPorCp) {
+      const cp = await prisma.cuentaPagar.findFirst({
+        where: { id: cuentaPagarId, proveedorId, proveedor: { empresaId } },
       })
-      if (!cp) throw new Error(`CuentaPagar ${item.cuentaPagarId} no encontrada`)
-      if (Number(cp.saldo) < item.monto) {
-        throw new Error(`Monto $${item.monto} excede saldo $${cp.saldo} en CP #${item.cuentaPagarId}`)
+      if (!cp) throw new TenantViolationError(`CuentaPagar ${cuentaPagarId} no encontrada`)
+      if (Number(cp.saldo) < monto) {
+        throw new Error(`Monto $${monto} excede saldo $${cp.saldo} en CP #${cuentaPagarId}`)
       }
     }
 
     // El número de OP se toma DENTRO de la transacción (secuencia por empresa, OP-E{empresaId}-NNNNNN).
     let numero = ""
-
-    const proveedor = await prisma.proveedor.findUnique({
-      where: { id: proveedorId },
-      select: { nombre: true, cuit: true },
-    })
 
     const fechaPago = fechaOp
 
@@ -263,18 +277,26 @@ export class PagosService {
 
       // 3. Update each CuentaPagar
       for (const item of items) {
-        const cp = await tx.cuentaPagar.findUnique({ where: { id: item.cuentaPagarId } })
-        if (!cp) continue
+        const cpWhere = { id: item.cuentaPagarId, proveedorId, proveedor: { empresaId } }
+        const cp = await tx.cuentaPagar.findFirst({ where: cpWhere })
+        if (!cp) throw new TenantViolationError(`CuentaPagar ${item.cuentaPagarId} no encontrada`)
+        if (Number(cp.saldo) < item.monto) {
+          throw new Error(`Monto $${item.monto} excede saldo $${cp.saldo} en CP #${item.cuentaPagarId}`)
+        }
         const nuevoSaldo = Math.round((Number(cp.saldo) - item.monto) * 100) / 100
         const nuevoPagado = Math.round((Number(cp.montoPagado) + item.monto) * 100) / 100
-        await tx.cuentaPagar.update({
-          where: { id: item.cuentaPagarId },
+        // Escritura scoped por empresa + bloqueo optimista sobre el saldo leído.
+        const upd = await tx.cuentaPagar.updateMany({
+          where: { ...cpWhere, saldo: cp.saldo },
           data: {
             montoPagado: nuevoPagado,
             saldo: Math.max(0, nuevoSaldo),
             estado: nuevoSaldo <= 0 ? "pagada" : "parcial",
           },
         })
+        if (upd.count === 0) {
+          throw new Error(`La cuenta a pagar #${item.cuentaPagarId} cambió durante el pago; reintentá`)
+        }
       }
 
       // 4. Generate accounting entry
@@ -353,9 +375,15 @@ export class PagosService {
    * Export SICORE retention records for a given period.
    * Returns data ready for SICORE flat-file generation.
    */
-  async obtenerRetencionesSICORE(desde: Date, hasta: Date) {
+  async obtenerRetencionesSICORE(empresaId: number, desde: Date, hasta: Date) {
     return prisma.retencionSICORE.findMany({
       where: {
+        // RetencionSICORE no tiene empresaId: se acota por relación (antes devolvía las retenciones de TODAS las empresas).
+        OR: [
+          { proveedor: { empresaId } },
+          { ordenPago: { proveedor: { empresaId } } },
+          { compra: { empresaId } },
+        ],
         fechaRetencion: { gte: desde, lte: hasta },
       },
       include: {

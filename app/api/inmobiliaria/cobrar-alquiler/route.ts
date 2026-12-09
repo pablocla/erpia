@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { getAuthContext } from "@/lib/auth/empresa-guard"
 import { tieneAccesoInmobiliaria } from "@/lib/inmobiliaria/inmobiliaria-access"
 import { prisma } from "@/lib/prisma"
+import { TenantViolationError } from "@/lib/auth/tenant-validate"
 import { cobrosService } from "@/lib/cobros/cobros-service"
 import { resolverLinkPagoDeudor } from "@/lib/mercadopago/deudor-pago-link"
 import { encolarWhatsAppNiche } from "@/lib/niche/niche-whatsapp"
@@ -59,6 +60,9 @@ export async function POST(request: NextRequest) {
         reciboNumero: recibo.reciboNumero,
       })
     } catch (e) {
+      if (e instanceof TenantViolationError) {
+        return NextResponse.json({ error: e.message }, { status: 404 })
+      }
       return NextResponse.json(
         { error: e instanceof Error ? e.message : "Error al cobrar" },
         { status: 400 },

@@ -3,6 +3,7 @@ import { getAuthContext } from "@/lib/auth/empresa-guard"
 import { cobrosService } from "@/lib/cobros/cobros-service"
 import { cobroSchema, cobroLegacySchema } from "@/lib/cobros/cobro-schemas"
 import { prisma } from "@/lib/prisma"
+import { TenantViolationError } from "@/lib/auth/tenant-validate"
 
 export async function POST(request: NextRequest) {
   try {
@@ -72,6 +73,9 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json(result, { status: 201 })
   } catch (error: any) {
+    if (error instanceof TenantViolationError) {
+      return NextResponse.json({ error: error.message }, { status: 404 })
+    }
     console.error("Error al registrar cobro:", error)
     const message = error?.message ?? "Error interno"
     const status = message.includes("no encontrada") || message.includes("excede") || message.includes("requerid") ? 400 : 500

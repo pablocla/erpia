@@ -16,6 +16,7 @@
  */
 
 import { prisma } from "@/lib/prisma"
+import { assertClienteEmpresa, TenantViolationError } from "@/lib/auth/tenant-validate"
 import { siguienteNumeroAsiento } from "@/lib/numeracion/asiento-numero"
 import { siguienteNumeroRecibo } from "@/lib/numeracion/documento-numero"
 import { eventBus } from "@/lib/events/event-bus"
@@ -114,6 +115,15 @@ export class CobrosService {
     } = input
     const fechaOp = fecha ?? new Date()
 
+    // Multi-tenant: el cliente y TODAS las CxC deben ser de `empresaId` (CxC no tiene empresaId: se filtra por `cliente: { empresaId }`).
+    if (!Array.isArray(items) || items.length === 0) {
+      throw new Error("Debe indicar al menos una cuenta a cobrar")
+    }
+    for (const i of items) {
+      if (!Number.isFinite(i.monto) || i.monto <= 0) throw new Error("El monto de cada ítem debe ser mayor a 0")
+    }
+    const clienteEmpresa = await assertClienteEmpresa(clienteId, empresaId)
+
     await periodoFiscalService.validarPeriodoAbierto(fechaOp, empresaId)
 
     const montoTotal = items.reduce((acc, i) => acc + i.monto, 0)
@@ -164,12 +174,19 @@ export class CobrosService {
       throw new Error("Las retenciones superan el monto total a cobrar")
     }
 
-    // Validate all CC exist and have sufficient balance
+    // Validate all CC exist (de ESTE cliente y de ESTA empresa) and have sufficient balance.
+    // Se suma por CxC para que repetir una cuenta en `items` no permita cobrar más que el saldo.
+    const montoPorCc = new Map<number, number>()
     for (const item of items) {
-      const cc = await prisma.cuentaCobrar.findUnique({ where: { id: item.cuentaCobrarId } })
-      if (!cc) throw new Error(`CuentaCobrar ${item.cuentaCobrarId} no encontrada`)
-      if (Number(cc.saldo) < item.monto) {
-        throw new Error(`Monto $${item.monto} excede saldo $${cc.saldo} en CC #${item.cuentaCobrarId}`)
+      montoPorCc.set(item.cuentaCobrarId, Math.round(((montoPorCc.get(item.cuentaCobrarId) ?? 0) + item.monto) * 100) / 100)
+    }
+    for (const [cuentaCobrarId, monto] of montoPorCc) {
+      const cc = await prisma.cuentaCobrar.findFirst({
+        where: { id: cuentaCobrarId, clienteId, cliente: { empresaId } },
+      })
+      if (!cc) throw new TenantViolationError(`CuentaCobrar ${cuentaCobrarId} no encontrada`)
+      if (Number(cc.saldo) < monto) {
+        throw new Error(`Monto $${monto} excede saldo $${cc.saldo} en CC #${cuentaCobrarId}`)
       }
     }
 
@@ -225,18 +242,26 @@ export class CobrosService {
 
       // 2. Update each CuentaCobrar
       for (const item of items) {
-        const cc = await tx.cuentaCobrar.findUnique({ where: { id: item.cuentaCobrarId } })
-        if (!cc) continue
+        const ccWhere = { id: item.cuentaCobrarId, clienteId, cliente: { empresaId } }
+        const cc = await tx.cuentaCobrar.findFirst({ where: ccWhere })
+        if (!cc) throw new TenantViolationError(`CuentaCobrar ${item.cuentaCobrarId} no encontrada`)
+        if (Number(cc.saldo) < item.monto) {
+          throw new Error(`Monto $${item.monto} excede saldo $${cc.saldo} en CC #${item.cuentaCobrarId}`)
+        }
         const nuevoSaldo = Math.round((Number(cc.saldo) - item.monto) * 100) / 100
         const nuevoPagado = Math.round((Number(cc.montoPagado) + item.monto) * 100) / 100
-        await tx.cuentaCobrar.update({
-          where: { id: item.cuentaCobrarId },
+        // Escritura scoped por empresa + bloqueo optimista sobre el saldo leído (dos cobros simultáneos no pisan el saldo).
+        const upd = await tx.cuentaCobrar.updateMany({
+          where: { ...ccWhere, saldo: cc.saldo },
           data: {
             montoPagado: nuevoPagado,
             saldo: Math.max(0, nuevoSaldo),
             estado: nuevoSaldo <= 0 ? "pagada" : "parcial",
           },
         })
+        if (upd.count === 0) {
+          throw new Error(`La cuenta a cobrar #${item.cuentaCobrarId} cambió durante el cobro; reintentá`)
+        }
       }
 
       // 3. Generate accounting entry
@@ -263,7 +288,7 @@ export class CobrosService {
       if (retencionIIBB > 0) movimientoInputs.push({ cuentaLabel: ctaRetIIBB, debe: retencionIIBB, haber: 0 })
       movimientoInputs.push({ cuentaLabel: ctaDeudores, debe: 0, haber: montoTotal })
 
-      const cliente = await tx.cliente.findUnique({ where: { id: clienteId }, select: { nombre: true } })
+      const cliente = clienteEmpresa
 
       await tx.asientoContable.create({
         data: {
@@ -353,6 +378,8 @@ export class CobrosService {
     if (montoTotal <= 0) {
       throw new Error("El monto a cobrar debe ser mayor a 0")
     }
+
+    await assertClienteEmpresa(clienteId, empresaId)
 
     const cuentas = await prisma.cuentaCobrar.findMany({
       where: {

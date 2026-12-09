@@ -2,6 +2,7 @@ import { type NextRequest, NextResponse } from "next/server"
 import { getAuthContext } from "@/lib/auth/empresa-guard"
 import { pagosService } from "@/lib/pagos/pagos-service"
 import { z } from "zod"
+import { TenantViolationError } from "@/lib/auth/tenant-validate"
 
 /**
  * GET /api/pagos — List payment orders (delegates to /api/ordenes-pago style)
@@ -70,6 +71,9 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json(result, { status: 201 })
   } catch (error: any) {
+    if (error instanceof TenantViolationError) {
+      return NextResponse.json({ error: error.message }, { status: 404 })
+    }
     if (error.message?.includes("excede saldo") || error.message?.includes("no encontrada") || error.message?.includes("superan")) {
       return NextResponse.json({ error: error.message }, { status: 400 })
     }

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { getAuthContext } from "@/lib/auth/empresa-guard"
 import { cobrosService } from "@/lib/cobros/cobros-service"
 import { z } from "zod"
+import { TenantViolationError } from "@/lib/auth/tenant-validate"
 
 const cobrarSchema = z.object({
   clienteId: z.number().positive(),
@@ -34,6 +35,9 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ ok: true, data: result })
   } catch (error) {
+    if (error instanceof TenantViolationError) {
+      return NextResponse.json({ error: error.message }, { status: 404 })
+    }
     console.error("[POST /api/cuentas-cobrar/cobrar]", error)
     return NextResponse.json(
       { error: error instanceof Error ? error.message : "Error al registrar cobro" },

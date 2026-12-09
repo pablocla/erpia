@@ -17,6 +17,7 @@ const MODELS = [
   "agroGrano", "agroSilo", "agroContrato", "agroTicketBalanza", "agroLiquidacion", "agroLote",
   "agroPrecioPizarra", "proveedor", "cliente", "parametroFiscal", "asientoContable",
   "recibo", "ordenPago", "numerador", "cuentaCobrar", "cuentaPagar", "tipoAsiento", "plantillaAsiento",
+  "cuentaBancaria", "cheque", "retencionSICORE", "regimenRetencion", "mercadoPagoTransaccion",
 ] as const
 
 const UNIQUES: Record<string, string[][]> = {
@@ -71,6 +72,7 @@ function cmp(v: any, cond: any): boolean {
 const matches = (row: Row, where: Row = {}) =>
   Object.entries(where).every(([k, c]) => {
     if (c === undefined) return true
+    if (k === "OR" && Array.isArray(c)) return c.some((w) => matches(row, w as Row))
     // filtros relacionales { cliente: { empresaId } } / { proveedor: { empresaId } }: el fixture lleva empresaId
     if ((k === "cliente" || k === "proveedor") && c && typeof c === "object" && "empresaId" in (c as Row)) {
       return row.empresaId === (c as Row).empresaId

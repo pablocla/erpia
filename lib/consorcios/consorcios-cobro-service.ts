@@ -4,6 +4,7 @@
 
 import { prisma } from "@/lib/prisma"
 import { cobrosService } from "@/lib/cobros/cobros-service"
+import { TenantViolationError } from "@/lib/auth/tenant-validate"
 
 export type CobrarExpensaResult =
   | { ok: true; reciboId: number; reciboNumero?: string; expensaId: number }
@@ -38,6 +39,10 @@ export async function cobrarExpensa(
 
   const residenteId = expensa.unidad.residenteId
   if (!residenteId) return { ok: false, error: "La unidad no tiene residente asignado" }
+
+  // El residente es un Cliente: debe ser de la empresa antes de buscar/crear CxC a su nombre.
+  const residente = await prisma.cliente.findFirst({ where: { id: residenteId, empresaId }, select: { id: true } })
+  if (!residente) return { ok: false, error: "Residente no encontrado" }
 
   const montoExpensa = Number(expensa.montoTotal)
   const monto = opts?.monto != null ? Math.round(Number(opts.monto) * 100) / 100 : montoExpensa
@@ -93,16 +98,22 @@ export async function cobrarExpensa(
     cuentaCobrarId = cc.id
   }
 
-  const recibo = await cobrosService.registrarCobro({
-    empresaId,
-    clienteId: residenteId,
-    items: [{ cuentaCobrarId, monto }],
-    medioPago: opts?.medioPago ?? "transferencia",
-    observaciones:
-      opts?.observaciones ??
-      `Expensa ${expensa.periodo} — ${expensa.unidad.consorcio.nombre} UF ${expensa.unidad.numero}`,
-    calcularRetencionesAuto: false,
-  })
+  let recibo: Awaited<ReturnType<typeof cobrosService.registrarCobro>>
+  try {
+    recibo = await cobrosService.registrarCobro({
+      empresaId,
+      clienteId: residenteId,
+      items: [{ cuentaCobrarId, monto }],
+      medioPago: opts?.medioPago ?? "transferencia",
+      observaciones:
+        opts?.observaciones ??
+        `Expensa ${expensa.periodo} — ${expensa.unidad.consorcio.nombre} UF ${expensa.unidad.numero}`,
+      calcularRetencionesAuto: false,
+    })
+  } catch (e) {
+    if (e instanceof TenantViolationError) return { ok: false, error: e.message }
+    throw e
+  }
 
   const pagadaTotal = monto >= montoExpensa - 0.01
   await prisma.$transaction(async (tx) => {

@@ -28,8 +28,8 @@ const PatchSchema = z.object({
   configSync: z.object({
     entidades: z.record(z.object({
       activo: z.boolean(),
-      direccion: z.string(),
-      frecuencia: z.string(),
+      direccion: z.enum(["bidireccional", "entrada", "salida", "manual"]),
+      frecuencia: z.enum(["tiempo_real", "5min", "15min", "1h", "diario", "manual"]),
     })),
   }).optional(),
   accion: z.enum(["probar", "sync_config", "sincronizar"]).optional(),

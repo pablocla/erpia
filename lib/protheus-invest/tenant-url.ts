@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
 import { getOpoConfig, patchOpoConfig } from "@/lib/opo/opo-config-service"
 
@@ -39,7 +40,7 @@ export async function findEmpresaByProtheusSlug(slug: string) {
   if (byCuit && (cuitDigits(byCuit.cuit) === digits || byCuit.cuit === raw)) return byCuit
 
   const all = await prisma.empresa.findMany({
-    where: { OR: [{ modoLite: "protheus" }, { temaConfig: { not: null } }] },
+    where: { OR: [{ modoLite: "protheus" }, { temaConfig: { not: Prisma.DbNull } }] },
     select: { id: true, nombre: true, razonSocial: true, cuit: true, modoLite: true, temaConfig: true },
     take: 2000,
   })

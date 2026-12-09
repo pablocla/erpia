@@ -4,6 +4,13 @@ import { listTareasAnalista } from "@/lib/marketplace/analyst-task-service"
 import { getRunbookOrDefault } from "@/lib/marketplace/product-runbooks"
 import { resolveSku } from "@/lib/marketplace/catalog-resolver"
 
+/** Fila devuelta por listTareasAnalista (usa `(prisma as any)` porque el modelo no está en schema.prisma). */
+interface TareaAnalistaRow {
+  sku: string
+  estado: string
+  [key: string]: unknown
+}
+
 export async function GET(request: NextRequest) {
   const ctx = await getClaverAnalystContext(request)
   if (!ctx.ok) return ctx.response
@@ -19,7 +26,7 @@ export async function GET(request: NextRequest) {
     limit: 200,
   })
 
-  const enriched = tareas.map((t) => {
+  const enriched = tareas.map((t: TareaAnalistaRow) => {
     const item = resolveSku(t.sku)
     const runbook = getRunbookOrDefault(t.sku, item?.nombre ?? t.sku, item?.autoCertLevel ?? "SEMI_AUTO")
     return {
@@ -36,14 +43,14 @@ export async function GET(request: NextRequest) {
     }
   })
 
-  const pendientes = enriched.filter((t) => t.estado === "pendiente" || t.estado === "en_curso").length
+  const pendientes = enriched.filter((t: TareaAnalistaRow) => t.estado === "pendiente" || t.estado === "en_curso").length
 
   return NextResponse.json({
     data: enriched,
     metricas: {
       total: enriched.length,
       pendientes,
-      completadas: enriched.filter((t) => t.estado === "completada").length,
+      completadas: enriched.filter((t: TareaAnalistaRow) => t.estado === "completada").length,
     },
   })
 }

@@ -194,7 +194,7 @@ function ControlPanel() {
           <OsWindow title="Canales">
             <ToggleRow icon={MessageCircle} name="WhatsApp Business" on meta="Vencimiento · MTM · REST down" />
             <ToggleRow icon={Send} name="Telegram" on meta="Grupo tesorería · job 18:30" />
-            <ToggleRow icon={Bell} name="Mail CFO" off meta="Opcional" />
+            <ToggleRow icon={Bell} name="Mail CFO" on={false} meta="Opcional" />
           </OsWindow>
           <OsWindow title="Reglas">
             <p className="text-sm text-slate-300">Si MTM cae 3% vs costo → WA al tesorero.</p>

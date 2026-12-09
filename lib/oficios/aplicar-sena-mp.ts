@@ -4,6 +4,7 @@
  * Registra movimiento de caja si hay caja abierta (best-effort).
  */
 import { prisma } from "@/lib/prisma"
+import { asegurarCuentaCobrarOficio, liquidarCuentaCobrarOficio } from "@/lib/oficios/oficio-cuenta-cobrar"
 
 const REF_PREFIX = "OFICIO_SENA_"
 const SALDO_REF_PREFIX = "OFICIO_SALDO_"
@@ -70,6 +71,13 @@ export async function aplicarSenaOficioDesdeMp(input: {
       senaPagada: true,
       mpPaymentIdSena: true,
       estado: true,
+      clienteId: true,
+      montoAcordado: true,
+      porcentajeSena: true,
+      cuentaCorrienteId: true,
+      saldoPagado: true,
+      numero: true,
+      fechaPactada: true,
     },
   })
   if (!trabajo) return { ok: false, error: "Trabajo de oficio no encontrado" }
@@ -105,6 +113,21 @@ export async function aplicarSenaOficioDesdeMp(input: {
         medioPagoFinal: "mercadopago",
       },
     })
+
+    // Paso a CONFIRMADO por seña (sin aprobación pública previa): asegurar la CC del saldo (idempotente)
+    if (trabajo.estado === "PRESUPUESTADO") {
+      await asegurarCuentaCobrarOficio(tx, {
+        id: trabajo.id,
+        empresaId: input.empresaId,
+        clienteId: trabajo.clienteId,
+        montoAcordado: trabajo.montoAcordado,
+        porcentajeSena: trabajo.porcentajeSena,
+        cuentaCorrienteId: trabajo.cuentaCorrienteId,
+        saldoPagado: trabajo.saldoPagado,
+        numero: trabajo.numero,
+        fechaPactada: trabajo.fechaPactada,
+      })
+    }
 
     await tx.mercadoPagoTransaccion.update({
       where: { id: input.transaccionId },
@@ -242,6 +265,7 @@ export async function aplicarSaldoOficioDesdeMp(input: {
       saldoPagado: true,
       mpPaymentIdSaldo: true,
       estado: true,
+      cuentaCorrienteId: true,
     },
   })
   if (!trabajo) return { ok: false, error: "Trabajo de oficio no encontrado" }
@@ -273,9 +297,11 @@ export async function aplicarSaldoOficioDesdeMp(input: {
       ? "FINALIZADO"
       : trabajo.estado
 
+  let yaPagado = false
   await prisma.$transaction(async (tx) => {
-    await tx.oficioTrabajo.update({
-      where: { id: trabajo.id },
+    // Gate idempotente: webhook repetido, webhook + cobro manual o dos webhooks en paralelo → solo uno gana
+    const gate = await tx.oficioTrabajo.updateMany({
+      where: { id: trabajo.id, empresaId: input.empresaId, saldoPagado: false },
       data: {
         saldoPagado: true,
         mpPaymentIdSaldo: input.mpPaymentId,
@@ -287,6 +313,17 @@ export async function aplicarSaldoOficioDesdeMp(input: {
     await tx.mercadoPagoTransaccion.update({
       where: { id: input.transaccionId },
       data: { conciliado: true },
+    })
+
+    if (gate.count === 0) {
+      yaPagado = true
+      return
+    }
+
+    await liquidarCuentaCobrarOficio(tx, {
+      id: trabajo.id,
+      empresaId: input.empresaId,
+      cuentaCorrienteId: trabajo.cuentaCorrienteId,
     })
 
     const caja = await tx.caja.findFirst({
@@ -307,6 +344,10 @@ export async function aplicarSaldoOficioDesdeMp(input: {
       movimientoId = mov.id
     }
   })
+
+  if (yaPagado) {
+    return { ok: true, skipped: true, reason: "already_paid", trabajoId: trabajo.id, saldoPagado: true }
+  }
 
   return {
     ok: true,

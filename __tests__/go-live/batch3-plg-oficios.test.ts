@@ -3,10 +3,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 
 const mockPrisma = vi.hoisted(() => {
   const tx = {
-    oficioTrabajo: { update: vi.fn() },
+    oficioTrabajo: { update: vi.fn(), updateMany: vi.fn(async () => ({ count: 1 })) },
     mercadoPagoTransaccion: { update: vi.fn() },
     caja: { findFirst: vi.fn() },
     movimientoCaja: { create: vi.fn() },
+    cuentaCobrar: { findFirst: vi.fn(), updateMany: vi.fn() },
   }
   return {
     $transaction: vi.fn(async (fn: (t: typeof tx) => Promise<unknown>) => fn(tx)),
@@ -112,7 +113,7 @@ describe("Batch 3: G-05..G-08 (Calculadora, Preview, Oficios Saldo MP/Caja)", ()
           medioPagoFinal: "efectivo",
           estado: "FINALIZADO",
         })
-      mockPrisma.oficioTrabajo.updateMany.mockResolvedValueOnce({ count: 1 })
+      mockPrisma._tx.oficioTrabajo.updateMany.mockResolvedValueOnce({ count: 1 })
       mockPrisma.caja.findFirst.mockResolvedValueOnce({ id: 501 })
       mockPrisma.movimientoCaja.create.mockResolvedValueOnce({ id: 801 })
 
@@ -167,8 +168,8 @@ describe("Batch 3: G-05..G-08 (Calculadora, Preview, Oficios Saldo MP/Caja)", ()
         movimientoId: 902,
         saldoPagado: true,
       })
-      expect(mockPrisma._tx.oficioTrabajo.update).toHaveBeenCalledWith({
-        where: { id: "abc-123" },
+      expect(mockPrisma._tx.oficioTrabajo.updateMany).toHaveBeenCalledWith({
+        where: { id: "abc-123", empresaId: 9, saldoPagado: false },
         data: {
           saldoPagado: true,
           mpPaymentIdSaldo: "pay-999",

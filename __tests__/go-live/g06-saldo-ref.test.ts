@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 
 const mockPrisma = vi.hoisted(() => {
   const tx = {
-    oficioTrabajo: { update: vi.fn() },
+    oficioTrabajo: { update: vi.fn(), updateMany: vi.fn(async () => ({ count: 1 })) },
     mercadoPagoTransaccion: { update: vi.fn() },
     caja: { findFirst: vi.fn() },
     movimientoCaja: { create: vi.fn() },
@@ -192,7 +192,7 @@ describe("G-06: webhook MP aplicarSaldoOficioDesdeMp", () => {
 })
 
 describe("G-06: CuentaCobrar asociada al oficio", () => {
-  it("hoy no existe vínculo oficio↔CuentaCobrar: confirmar el saldo no toca cuentas_cobrar (no se inventa vínculo)", async () => {
+  it("trabajo sin cuentaCorrienteId (legacy o sin cliente): confirmar el saldo no toca cuentas_cobrar", async () => {
     mockPrisma.mercadoPagoTransaccion.findUnique.mockResolvedValueOnce({ id: 60, conciliado: false, empresaId: 9, estado: "approved" })
     mockPrisma.oficioTrabajo.findFirst.mockResolvedValueOnce({ id: "abc", titulo: "T", saldoPagado: false, mpPaymentIdSaldo: null, estado: "EN_CURSO" })
     mockPrisma._tx.caja.findFirst.mockResolvedValueOnce(null)

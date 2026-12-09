@@ -24,6 +24,8 @@ const mockPrisma = vi.hoisted(() => ({
     findFirst: vi.fn(),
     updateMany: vi.fn(),
   },
+  $transaction: vi.fn(),
+  cuentaCobrar: { findFirst: vi.fn(), updateMany: vi.fn() },
 }))
 
 const mockSeedBarDemo = vi.hoisted(() => vi.fn())
@@ -208,12 +210,13 @@ describe("Batch 2: CLV-04, CLV-05, CLV-07 y CLV-09", () => {
           medioPagoFinal: "transferencia",
         })
       mockPrisma.oficioTrabajo.updateMany.mockResolvedValueOnce({ count: 1 })
+      mockPrisma.$transaction.mockImplementationOnce(async (fn: (t: unknown) => unknown) => fn(mockPrisma))
 
       const res = await registrarCobroSaldoTrabajo(12, "tr-1", {
         medioPagoFinal: "transferencia",
       })
       expect(mockPrisma.oficioTrabajo.updateMany).toHaveBeenCalledWith({
-        where: { id: "tr-1", empresaId: 12 },
+        where: { id: "tr-1", empresaId: 12, saldoPagado: false },
         data: {
           saldoPagado: true,
           medioPagoFinal: "transferencia",

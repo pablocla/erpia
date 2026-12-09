@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma"
 import { Prisma, type EstadoTrabajoOficio, type TipoOficio } from "@prisma/client"
+import { asegurarCuentaCobrarOficio, liquidarCuentaCobrarOficio } from "@/lib/oficios/oficio-cuenta-cobrar"
 
 export interface OpcionPresupuestoItem {
   nombre: string
@@ -215,7 +216,7 @@ export async function updateTrabajo(empresaId: number, id: string, dto: UpdateTr
   })
   if (res.count === 0) return null
 
-  return prisma.oficioTrabajo.findFirst({
+  const trabajo = await prisma.oficioTrabajo.findFirst({
     where: { id, empresaId },
     include: {
       cliente: true,
@@ -223,6 +224,21 @@ export async function updateTrabajo(empresaId: number, id: string, dto: UpdateTr
       gastosMateriales: true,
     },
   })
+
+  // Aprobación manual por el dueño (dashboard: estado → CONFIRMADO) o cambio de monto/seña: CC del saldo
+  if (
+    trabajo &&
+    trabajo.clienteId != null &&
+    (trabajo.estado === "CONFIRMADO" || trabajo.estado === "EN_CURSO") &&
+    !trabajo.saldoPagado &&
+    (dto.estado !== undefined || dto.montoAcordado !== undefined || dto.porcentajeSena !== undefined)
+  ) {
+    const r = await prisma.$transaction((tx) => asegurarCuentaCobrarOficio(tx, trabajo))
+    if (r.cuentaCobrarId != null && r.cuentaCobrarId !== trabajo.cuentaCorrienteId) {
+      return { ...trabajo, cuentaCorrienteId: r.cuentaCobrarId }
+    }
+  }
+  return trabajo
 }
 
 export async function aprobarPresupuestoPublico(
@@ -248,15 +264,32 @@ export async function aprobarPresupuestoPublico(
   const hoy = new Date()
   const garantiaHasta = new Date(hoy.setMonth(hoy.getMonth() + garantiaMeses))
 
-  return prisma.oficioTrabajo.update({
-    where: { id: trabajo.id },
-    data: {
-      estado: "CONFIRMADO",
-      opcionElegida: params.opcionElegida,
+  // Un solo commit: aprobación + CuentaCobrar del saldo (idempotente; sin cliente no se crea CC)
+  return prisma.$transaction(async (tx) => {
+    const actualizado = await tx.oficioTrabajo.update({
+      where: { id: trabajo.id },
+      data: {
+        estado: "CONFIRMADO",
+        opcionElegida: params.opcionElegida,
+        montoAcordado,
+        firmaClienteUrl: params.firmaClienteUrl,
+        garantiaHasta,
+      },
+    })
+    const cc = await asegurarCuentaCobrarOficio(tx, {
+      id: trabajo.id,
+      empresaId: trabajo.empresaId,
+      clienteId: trabajo.clienteId,
       montoAcordado,
-      firmaClienteUrl: params.firmaClienteUrl,
-      garantiaHasta,
-    },
+      porcentajeSena: trabajo.porcentajeSena,
+      cuentaCorrienteId: trabajo.cuentaCorrienteId,
+      saldoPagado: trabajo.saldoPagado,
+      numero: trabajo.numero,
+      fechaPactada: trabajo.fechaPactada,
+    })
+    return cc.cuentaCobrarId != null && cc.cuentaCobrarId !== actualizado.cuentaCorrienteId
+      ? { ...actualizado, cuentaCorrienteId: cc.cuentaCobrarId }
+      : actualizado
   })
 }
 
@@ -330,16 +363,25 @@ export async function registrarCobroSaldoTrabajo(
       ? "FINALIZADO"
       : existing.estado
 
-  const updated = await prisma.oficioTrabajo.updateMany({
-    where: { id: trabajoId, empresaId },
-    data: {
-      saldoPagado: true,
-      medioPagoFinal: input.medioPagoFinal,
-      ...(input.mpPaymentIdSaldo ? { mpPaymentIdSaldo: input.mpPaymentIdSaldo } : {}),
-      estado: nuevoEstado,
-    },
+  // Gate idempotente: solo el primer cobro (manual o MP) marca saldoPagado y liquida la CC
+  const claimed = await prisma.$transaction(async (tx) => {
+    const gate = await tx.oficioTrabajo.updateMany({
+      where: { id: trabajoId, empresaId, saldoPagado: false },
+      data: {
+        saldoPagado: true,
+        medioPagoFinal: input.medioPagoFinal,
+        ...(input.mpPaymentIdSaldo ? { mpPaymentIdSaldo: input.mpPaymentIdSaldo } : {}),
+        estado: nuevoEstado,
+      },
+    })
+    if (gate.count === 0) return false
+    await liquidarCuentaCobrarOficio(tx, {
+      id: existing.id,
+      empresaId,
+      cuentaCorrienteId: existing.cuentaCorrienteId,
+    })
+    return true
   })
-  if (updated.count === 0) return null
 
   // Asentar ingreso automático en caja abierta (best-effort)
   const totalAcordado = Number(existing.montoAcordado || 0)
@@ -348,7 +390,7 @@ export async function registrarCobroSaldoTrabajo(
     : 0
   const montoSaldo = Math.max(0, totalAcordado - sena)
 
-  if (!existing.saldoPagado && montoSaldo > 0) {
+  if (claimed && montoSaldo > 0) {
     try {
       const caja = await prisma.caja?.findFirst?.({
         where: { empresaId, estado: "abierta" },

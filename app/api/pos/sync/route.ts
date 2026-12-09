@@ -90,6 +90,7 @@ export async function POST(request: NextRequest) {
       idLocal: string
       success: boolean
       serverId?: number
+      duplicado?: boolean
       error?: string
     }> = []
 
@@ -114,6 +115,17 @@ export async function POST(request: NextRequest) {
           error: "Sin cliente (creá Consumidor Final o enviá clienteId)",
         })
         continue
+      }
+
+      if (pedido.clienteId) {
+        const clienteEmpresa = await prisma.cliente.findFirst({
+          where: { id: pedido.clienteId, empresaId },
+          select: { id: true },
+        })
+        if (!clienteEmpresa) {
+          resultados.push({ idLocal: pedido.idLocal, success: false, error: "Cliente no encontrado" })
+          continue
+        }
       }
 
       try {
@@ -141,7 +153,21 @@ export async function POST(request: NextRequest) {
             ? pedido.pagos
             : [{ medio: "efectivo", monto: totalVenta }]
 
-        const factura = await prisma.$transaction(async (tx) => {
+        const marcaOffline = `[offline:${pedido.idLocal}]`
+        const { factura, duplicada } = await prisma.$transaction(async (tx) => {
+          // Idempotencia: si la respuesta anterior se perdió (timeout/corte), el cliente reintenta el mismo idLocal
+          const previa = await tx.factura.findFirst({
+            where: {
+              empresaId,
+              OR: [
+                { observaciones: { contains: marcaOffline } },
+                { observaciones: { contains: `Sincronizado offline (${pedido.idLocal})` } },
+              ],
+            },
+            select: { id: true, total: true },
+          })
+          if (previa) return { factura: previa, duplicada: true }
+
           const ultima = await tx.factura.findFirst({
             where: { empresaId, estado: "ticket", puntoVenta: 1 },
             orderBy: { numero: "desc" },
@@ -160,11 +186,10 @@ export async function POST(request: NextRequest) {
               iva: parseFloat(ivaTotal.toFixed(2)),
               total: totalVenta,
               estado: "ticket",
-              observaciones:
+              observaciones: `${
                 pedido.observaciones ??
-                `Sincronizado offline (${pedido.idLocal})${
-                  pedido.fechaLocal ? ` · local ${pedido.fechaLocal}` : ""
-                }`,
+                `Sincronizado offline${pedido.fechaLocal ? ` · local ${pedido.fechaLocal}` : ""}`
+              } ${marcaOffline}`,
               ...(propina > 0 ? { netoNoGravado: propina } : {}),
               lineas: {
                 create: [
@@ -250,17 +275,20 @@ export async function POST(request: NextRequest) {
             }
           }
 
-          return fac
+          return { factura: fac, duplicada: false }
         })
 
-        void emitFacturaEmitidaLegacy(factura.id, empresaId, {
-          total: Number(factura.total),
-        })
+        if (!duplicada) {
+          void emitFacturaEmitidaLegacy(factura.id, empresaId, {
+            total: Number(factura.total),
+          })
+        }
 
         resultados.push({
           idLocal: pedido.idLocal,
           success: true,
           serverId: factura.id,
+          ...(duplicada ? { duplicado: true } : {}),
         })
       } catch (err: unknown) {
         const message = err instanceof Error ? err.message : "Error"

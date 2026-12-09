@@ -65,6 +65,16 @@ export async function emitirConCaeaFactura(
     }
   }
 
+  if (factura.estado === "emitida" && factura.cae) {
+    // Ya autorizada con CAE: re-emitir con CAEA duplicaría la autorización del mismo número
+    return {
+      ok: true,
+      cae: factura.cae,
+      qrBase64: factura.qrBase64 ?? undefined,
+      vencimientoCAE: factura.vencimientoCAE?.toISOString(),
+    }
+  }
+
   const config = await getCaeaConfig(factura.empresaId)
   if (!debeIntentarCaea(config, motivo)) {
     return {

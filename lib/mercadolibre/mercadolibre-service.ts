@@ -5,6 +5,7 @@
 import { prisma } from "@/lib/prisma"
 import { obtenerCredencialesIntegracion } from "@/lib/integrations/credentials"
 import { VentasService } from "@/lib/ventas/ventas-service"
+import { singleFlight } from "@/lib/integrations/http-resilience"
 import {
   mlFetch,
   type MLItem,
@@ -176,7 +177,8 @@ async function pedidoMLYaImportado(empresaId: number, orderId: string) {
   return prisma.pedidoVenta.findFirst({
     where: {
       empresaId,
-      observaciones: { contains: `ML-ORDER:${orderId}` },
+      // con delimitador: "ML-ORDER:123" también matcheaba "ML-ORDER:1234"
+      observaciones: { contains: `ML-ORDER:${orderId} |` },
     },
   })
 }
@@ -247,7 +249,21 @@ export async function importarPedidosML(empresaId: number, opts?: { desde?: Date
 }
 
 /** Recibe pedido ML (webhook/manual) y crea PedidoVenta o emite evento n8n */
-export async function recibirPedidoML(
+export function recibirPedidoML(
+  empresaId: number,
+  pedido: {
+    orderId: string
+    buyerNickname?: string
+    buyerId?: number
+    total: number
+    items?: Array<{ sku: string; qty: number; title?: string; unitPrice?: number }>
+  },
+) {
+  // Webhooks duplicados/simultáneos del mismo pedido comparten una sola ejecución
+  return singleFlight(`ml-order:${empresaId}:${pedido.orderId}`, () => recibirPedidoMLImpl(empresaId, pedido))
+}
+
+async function recibirPedidoMLImpl(
   empresaId: number,
   pedido: {
     orderId: string

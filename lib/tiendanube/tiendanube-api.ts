@@ -1,4 +1,5 @@
 import { obtenerCredencialesIntegracion } from "@/lib/integrations/credentials"
+import { fetchWithRetry } from "@/lib/integrations/http-resilience"
 
 const API = "https://api.tiendanube.com/v1"
 
@@ -35,7 +36,7 @@ export async function tnFetch<T>(
   init?: RequestInit,
 ): Promise<T> {
   const { token, storeId } = await ensureCredentials(empresaId)
-  const res = await fetch(`${API}/${storeId}${path}`, {
+  const res = await fetchWithRetry(`${API}/${storeId}${path}`, {
     ...init,
     headers: {
       ...tnHeaders(token),

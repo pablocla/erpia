@@ -11,6 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/claver`, lastModified: now, changeFrequency: "weekly", priority: 0.95 },
     { url: `${base}/demo`, lastModified: now, changeFrequency: "weekly", priority: 0.95 },
     { url: `${base}/tasar`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${base}/calcular-precio`, lastModified: now, changeFrequency: "weekly", priority: 0.88 },
     { url: `${base}/login/register`, lastModified: now, changeFrequency: "monthly", priority: 0.85 },
     { url: `${base}/claver/claverp`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
     { url: `${base}/claver/claverp/modulos`, lastModified: now, changeFrequency: "monthly", priority: 0.8 },

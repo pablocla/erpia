@@ -20,6 +20,7 @@ import {
   X,
 } from "lucide-react"
 import { BrandLogo } from "@/components/marketing/brand-logo"
+import { ClaverProductPreview } from "@/components/marketing/claver-product-preview"
 import { PactarImplementacionArca } from "@/components/comercial/pactar-implementacion-arca"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
@@ -450,6 +451,9 @@ export function ClaverDirectHome({
           </div>
         </section>
 
+        {/* ── Prueba visual interactiva del sistema ── */}
+        <ClaverProductPreview />
+
         {/* ── Precios transparentes y compra directa ── */}
         <section id="precios" className="scroll-mt-20 border-b border-[var(--border)] py-14 sm:py-18">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
@@ -776,6 +780,12 @@ export function ClaverDirectHome({
           <div className="flex flex-wrap items-center justify-center gap-5">
             <Link href="/demo" className="underline-offset-2 hover:underline">
               Demos
+            </Link>
+            <Link href="/tasar" className="underline-offset-2 hover:underline">
+              Tasador autos
+            </Link>
+            <Link href="/calcular-precio" className="underline-offset-2 hover:underline">
+              Calculadora precios
             </Link>
             <Link href="/claver/claverp/precios" className="underline-offset-2 hover:underline">
               Precios completos

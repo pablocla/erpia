@@ -63,6 +63,25 @@ export default function PortalClienteTrabajoPage({ params }: { params: Promise<{
         }
       }
 
+      if (urlParams.get("pago_saldo") === "exitoso") {
+        const paymentIdSaldo = urlParams.get("payment_id") || urlParams.get("collection_id")
+        if (paymentIdSaldo && paymentIdSaldo !== "null") {
+          const confSaldo = await fetch(`/api/oficios/publico/${resolvedParams.token}/confirmar-saldo`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ paymentId: paymentIdSaldo }),
+          })
+          const confSaldoJson = await confSaldo.json().catch(() => ({}))
+          if (!confSaldo.ok) {
+            toast({
+              title: "Saldo en verificación",
+              description: confSaldoJson.error ?? "Esperá la confirmación de Mercado Pago (webhook).",
+              variant: "destructive",
+            })
+          }
+        }
+      }
+
       const res = await fetch(`/api/oficios/publico/${resolvedParams.token}`)
       if (res.ok) {
         const json = await res.json()
@@ -96,6 +115,27 @@ export default function PortalClienteTrabajoPage({ params }: { params: Promise<{
       })
     } catch (e) {
       toast({ title: "Error al iniciar pago", variant: "destructive" })
+    }
+  }
+
+  async function iniciarPagoSaldoMercadoPago() {
+    try {
+      toast({ title: "Conectando con Mercado Pago...", description: "Generando link de pago del saldo." })
+      const res = await fetch(`/api/oficios/publico/${resolvedParams.token}/pagar-saldo`, {
+        method: "POST",
+      })
+      const json = await res.json().catch(() => ({}))
+      if (res.ok && json.data?.initPoint) {
+        window.location.href = json.data.initPoint
+        return
+      }
+      toast({
+        title: "No se pudo iniciar el cobro del saldo",
+        description: json.error ?? "Mercado Pago no disponible.",
+        variant: "destructive",
+      })
+    } catch {
+      toast({ title: "Error al iniciar pago del saldo", variant: "destructive" })
     }
   }
 
@@ -342,11 +382,20 @@ export default function PortalClienteTrabajoPage({ params }: { params: Promise<{
                       </div>
                     ) : (
                       Number(trabajo.montoAcordado || 0) > montoSeña && (
-                        <div className="flex items-center justify-between text-xs bg-slate-50 dark:bg-slate-900 p-3 rounded-lg border">
-                          <span className="text-muted-foreground">Saldo pendiente al finalizar:</span>
-                          <span className="font-mono font-bold">
-                            {fmt(Math.max(0, Number(trabajo.montoAcordado || 0) - montoSeña))}
-                          </span>
+                        <div className="space-y-3 bg-slate-50 dark:bg-slate-900 p-3 rounded-lg border">
+                          <div className="flex items-center justify-between text-xs">
+                            <span className="text-muted-foreground">Saldo pendiente al finalizar:</span>
+                            <span className="font-mono font-bold">
+                              {fmt(Math.max(0, Number(trabajo.montoAcordado || 0) - montoSeña))}
+                            </span>
+                          </div>
+                          <Button
+                            onClick={iniciarPagoSaldoMercadoPago}
+                            size="sm"
+                            className="w-full bg-[#009ee3] hover:bg-[#0082ba] text-white font-semibold"
+                          >
+                            Pagar saldo con Mercado Pago
+                          </Button>
                         </div>
                       )
                     )}
@@ -402,13 +451,19 @@ export default function PortalClienteTrabajoPage({ params }: { params: Promise<{
             <footer className="mt-8 pt-4 pb-8 border-t border-border/40 text-center text-xs text-muted-foreground flex flex-col sm:flex-row items-center justify-between gap-3">
               <div className="flex items-center gap-1.5">
                 <span>Presupuesto y cobro gestionado con</span>
-                <Link href="/f/servicios" className="font-semibold text-emerald-600 dark:text-emerald-400 hover:underline inline-flex items-center gap-1">
+                <Link
+                  href={`/f/servicios?ref=${encodeURIComponent(`EMP_${trabajo.empresaId}`)}`}
+                  className="font-semibold text-emerald-600 dark:text-emerald-400 hover:underline inline-flex items-center gap-1"
+                >
                   Claver Oficios
                   <Sparkles className="h-3 w-3" />
                 </Link>
               </div>
-              <Link href="/f/servicios" className="text-[11px] text-muted-foreground hover:text-foreground underline underline-offset-2">
-                ¿Sos técnico, electricista o instalador? Cotizá gratis →
+              <Link
+                href={`/login/register?activar=oficios&ref=${encodeURIComponent(`EMP_${trabajo.empresaId}`)}`}
+                className="text-[11px] text-muted-foreground hover:text-foreground underline underline-offset-2"
+              >
+                ¿Sos técnico, electricista o instalador? Hacé el tuyo gratis →
               </Link>
             </footer>
           </div>

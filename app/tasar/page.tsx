@@ -1,7 +1,9 @@
 "use client"
 
-import { useState } from "react"
+import { Suspense, useCallback, useEffect, useState } from "react"
 import Link from "next/link"
+import { useSearchParams } from "next/navigation"
+import QRCode from "qrcode"
 import {
   ArrowRight,
   Car,
@@ -17,6 +19,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { trackMetaEvent } from "@/lib/analytics/meta-pixel"
 import type { TasacionResultado } from "@/lib/concesionaria/meli-autos-service"
 
 const MARCAS_RAPIDAS = [
@@ -28,6 +31,26 @@ const MARCAS_RAPIDAS = [
   "Peugeot",
   "Renault",
 ]
+
+function parseQuickQuery(raw: string | null): { marca?: string; modelo?: string; anio?: string } {
+  if (!raw?.trim()) return {}
+  const tokens = raw.trim().split(/\s+/)
+  let anio: string | undefined
+  if (tokens.length >= 2 && /^(19|20)\d{2}$/.test(tokens[tokens.length - 1])) {
+    anio = tokens.pop()
+  }
+  const firstLower = tokens[0]?.toLowerCase()
+  const marcaMatched = MARCAS_RAPIDAS.find((m) => m.toLowerCase() === firstLower)
+  if (marcaMatched && tokens.length >= 2) {
+    tokens.shift()
+    return { marca: marcaMatched, modelo: tokens.join(" "), anio }
+  }
+  if (tokens.length >= 2) {
+    const marca = tokens.shift()!
+    return { marca, modelo: tokens.join(" "), anio }
+  }
+  return { modelo: tokens.join(" "), marca: "Volkswagen", anio }
+}
 
 function formatMoney(n: number, moneda: "ARS" | "USD"): string {
   if (!n) return moneda === "USD" ? "US$ 0" : "$ 0"
@@ -58,13 +81,24 @@ function drawRoundedRect(
   ctx.closePath()
 }
 
-function generarPlaca916Png(params: {
+function loadImage(src: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const img = new Image()
+    img.onload = () => resolve(img)
+    img.onerror = reject
+    img.src = src
+  })
+}
+
+async function generarPlaca916Png(params: {
   marca: string
   modelo: string
   anio: string
   kilometros: string
+  margenTomaPct: number
+  precioTomaCalculado: number
   tasacion: TasacionResultado
-}): string {
+}): Promise<string> {
   const canvas = document.createElement("canvas")
   canvas.width = 1080
   canvas.height = 1920
@@ -111,14 +145,18 @@ function generarPlaca916Png(params: {
   ctx.fillStyle = "#ffffff"
   ctx.font = "bold 104px sans-serif"
   ctx.fillText(
-    formatMoney(params.tasacion.precioTomaSugerido, params.tasacion.monedaPrincipal),
+    formatMoney(params.precioTomaCalculado, params.tasacion.monedaPrincipal),
     130,
     720,
   )
 
   ctx.fillStyle = "#cbd5e1"
   ctx.font = "34px sans-serif"
-  ctx.fillText("Margen estimado 17% para salón, preparación y papeles", 130, 825)
+  ctx.fillText(
+    `Margen configurado ${params.margenTomaPct}% para salón, preparación y papeles`,
+    130,
+    825,
+  )
 
   // Tarjeta secundaria: Precio de salón + rango
   drawRoundedRect(ctx, 80, 970, 920, 460, 36)
@@ -153,73 +191,162 @@ function generarPlaca916Png(params: {
     1365,
   )
 
-  // Pie de marca viral
-  drawRoundedRect(ctx, 80, 1580, 920, 200, 30)
+  // Pie de marca viral + QR escaneable
+  drawRoundedRect(ctx, 80, 1550, 920, 260, 30)
   ctx.fillStyle = "#1d4ed8"
   ctx.fill()
 
   ctx.fillStyle = "#ffffff"
   ctx.font = "bold 46px sans-serif"
-  ctx.fillText("Tasado con Claver", 135, 1665)
+  ctx.fillText("Tasado con Claver", 135, 1650)
 
   ctx.fillStyle = "#dbeafe"
-  ctx.font = "34px sans-serif"
-  ctx.fillText("Probá gratis el tasador en claver.com.ar/tasar", 135, 1730)
+  ctx.font = "32px sans-serif"
+  ctx.fillText("Escaneá el QR o entrá a", 135, 1715)
+  ctx.font = "bold 34px sans-serif"
+  ctx.fillText("claver.com.ar/tasar", 135, 1765)
+
+  try {
+    const qrDataUrl = await QRCode.toDataURL("https://claver.com.ar/tasar", {
+      width: 210,
+      margin: 1,
+      color: { dark: "#0b1530", light: "#ffffff" },
+    })
+    const qrImg = await loadImage(qrDataUrl)
+    drawRoundedRect(ctx, 755, 1575, 210, 210, 16)
+    ctx.fillStyle = "#ffffff"
+    ctx.fill()
+    ctx.drawImage(qrImg, 765, 1585, 190, 190)
+  } catch {
+    /* fallback sin QR si falla canvas externo */
+  }
 
   return canvas.toDataURL("image/png")
 }
 
-export default function TasadorPublicoPage() {
+function TasadorPublicoContent() {
+  const searchParams = useSearchParams()
   const [marca, setMarca] = useState("")
   const [modelo, setModelo] = useState("")
   const [anio, setAnio] = useState(String(new Date().getFullYear() - 5))
   const [kilometros, setKilometros] = useState("70000")
   const [estadoEstetico, setEstadoEstetico] = useState<"excelente" | "bueno" | "regular">("bueno")
   const [valorInfoAutoManual, setValorInfoAutoManual] = useState("")
+  const [margenTomaPct, setMargenTomaPct] = useState(17)
   const [loading, setLoading] = useState(false)
+  const [generandoPlaca, setGenerandoPlaca] = useState(false)
   const [error, setError] = useState("")
   const [tasacion, setTasacion] = useState<TasacionResultado | null>(null)
+  const [autoRan, setAutoRan] = useState(false)
+
+  const ejecutarTasacion = useCallback(
+    async (payload: {
+      marca: string
+      modelo: string
+      anio: number
+      kilometros?: number
+      estadoEstetico: "excelente" | "bueno" | "regular"
+      valorInfoAutoManual?: number
+    }) => {
+      setError("")
+      setLoading(true)
+      try {
+        const res = await fetch("/api/public/tasar", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        })
+        const json = await res.json().catch(() => ({}))
+        if (!res.ok || !json.ok) {
+          setError(json.error ?? "No se pudo obtener la tasación.")
+          return
+        }
+        setTasacion(json.tasacion)
+        trackMetaEvent("Lead", { content_name: "tasador_resultado" })
+      } catch {
+        setError("Error de conexión al consultar comparables.")
+      } finally {
+        setLoading(false)
+      }
+    },
+    [],
+  )
+
+  useEffect(() => {
+    trackMetaEvent("ViewContent", { content_name: "tasador" })
+  }, [])
+
+  useEffect(() => {
+    if (autoRan) return
+    const parsedQ = parseQuickQuery(searchParams.get("q"))
+    const qMarca = searchParams.get("marca") || parsedQ.marca || ""
+    const qModelo = searchParams.get("modelo") || parsedQ.modelo || ""
+    const qAnio = searchParams.get("anio") || parsedQ.anio || ""
+    const qKm = searchParams.get("km") || ""
+    const qMargen = searchParams.get("margen")
+
+    if (qMargen && Number(qMargen) >= 5 && Number(qMargen) <= 40) {
+      setMargenTomaPct(Number(qMargen))
+    }
+
+    if (qMarca || qModelo || qAnio) {
+      if (qMarca) setMarca(qMarca)
+      if (qModelo) setModelo(qModelo)
+      if (qAnio) setAnio(qAnio)
+      if (qKm) setKilometros(qKm)
+
+      if (qMarca && qModelo) {
+        setAutoRan(true)
+        void ejecutarTasacion({
+          marca: qMarca,
+          modelo: qModelo,
+          anio: Number(qAnio || new Date().getFullYear() - 5),
+          kilometros: qKm ? Number(qKm) : 70000,
+          estadoEstetico: "bueno",
+        })
+      }
+    }
+  }, [autoRan, ejecutarTasacion, searchParams])
 
   async function handleTasar(e: React.FormEvent) {
     e.preventDefault()
-    setError("")
-    setLoading(true)
-    try {
-      const res = await fetch("/api/public/tasar", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          marca,
-          modelo,
-          anio: Number(anio),
-          kilometros: kilometros ? Number(kilometros) : undefined,
-          estadoEstetico,
-          valorInfoAutoManual: valorInfoAutoManual ? Number(valorInfoAutoManual) : undefined,
-        }),
-      })
-      const json = await res.json().catch(() => ({}))
-      if (!res.ok || !json.ok) {
-        setError(json.error ?? "No se pudo obtener la tasación.")
-        return
-      }
-      setTasacion(json.tasacion)
-    } catch {
-      setError("Error de conexión al consultar comparables.")
-    } finally {
-      setLoading(false)
-    }
+    await ejecutarTasacion({
+      marca,
+      modelo,
+      anio: Number(anio),
+      kilometros: kilometros ? Number(kilometros) : undefined,
+      estadoEstetico,
+      valorInfoAutoManual: valorInfoAutoManual ? Number(valorInfoAutoManual) : undefined,
+    })
   }
 
-  function handleDescargarPlaca() {
+  const precioTomaCalculado = tasacion
+    ? Math.round(tasacion.precioVentaSugerido * (1 - margenTomaPct / 100))
+    : 0
+
+  async function handleDescargarPlaca() {
     if (!tasacion) return
-    const url = generarPlaca916Png({ marca, modelo, anio, kilometros, tasacion })
-    if (!url) return
-    const a = document.createElement("a")
-    a.href = url
-    a.download = `tasacion-${marca}-${modelo}-${anio}-claver.png`
-      .toLowerCase()
-      .replace(/[^a-z0-9.-]+/g, "-")
-    a.click()
+    setGenerandoPlaca(true)
+    try {
+      const url = await generarPlaca916Png({
+        marca,
+        modelo,
+        anio,
+        kilometros,
+        margenTomaPct,
+        precioTomaCalculado,
+        tasacion,
+      })
+      if (!url) return
+      const a = document.createElement("a")
+      a.href = url
+      a.download = `tasacion-${marca}-${modelo}-${anio}-claver.png`
+        .toLowerCase()
+        .replace(/[^a-z0-9.-]+/g, "-")
+      a.click()
+    } finally {
+      setGenerandoPlaca(false)
+    }
   }
 
   function handleCompartirWhatsapp() {
@@ -227,7 +354,7 @@ export default function TasadorPublicoPage() {
     const texto = [
       `Tasación ${marca.trim()} ${modelo.trim()} ${anio}:`,
       `• Valor venta mercado: ${formatMoney(tasacion.precioVentaSugerido, tasacion.monedaPrincipal)}`,
-      `• Toma sugerida: ${formatMoney(tasacion.precioTomaSugerido, tasacion.monedaPrincipal)}`,
+      `• Toma sugerida (-${margenTomaPct}%): ${formatMoney(precioTomaCalculado, tasacion.monedaPrincipal)}`,
       `• Basado en ${tasacion.cantidadComparables} avisos reales de Mercado Libre.`,
       `Tasado gratis con Claver → https://claver.com.ar/tasar`,
     ].join("\n")
@@ -266,7 +393,7 @@ export default function TasadorPublicoPage() {
           </h1>
           <p className="text-sm text-muted-foreground sm:text-base">
             Consultá precios reales publicados en Mercado Libre Autos, calculá el precio de toma y
-            descargá tu placa 9:16 lista para estados de WhatsApp o TikTok.
+            descargá tu placa 9:16 con QR lista para estados de WhatsApp o TikTok.
           </p>
         </div>
 
@@ -339,7 +466,7 @@ export default function TasadorPublicoPage() {
                 </div>
               </div>
 
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid gap-4 sm:grid-cols-3">
                 <div className="space-y-1.5">
                   <Label>Estado general</Label>
                   <div className="grid grid-cols-3 gap-2">
@@ -360,14 +487,27 @@ export default function TasadorPublicoPage() {
                   </div>
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="infoauto">Referencia InfoAuto manual (opcional)</Label>
+                  <Label htmlFor="margenToma">Margen de toma (%)</Label>
+                  <Input
+                    id="margenToma"
+                    type="number"
+                    min={5}
+                    max={40}
+                    value={margenTomaPct}
+                    onChange={(e) =>
+                      setMargenTomaPct(Math.max(5, Math.min(40, Number(e.target.value) || 17)))
+                    }
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="infoauto">Referencia InfoAuto (opcional)</Label>
                   <Input
                     id="infoauto"
                     type="number"
                     min={0}
                     value={valorInfoAutoManual}
                     onChange={(e) => setValorInfoAutoManual(e.target.value)}
-                    placeholder="Si querés comparar desvío vs revista"
+                    placeholder="Comparar desvío vs revista"
                   />
                 </div>
               </div>
@@ -393,9 +533,11 @@ export default function TasadorPublicoPage() {
                 </CardHeader>
                 <CardContent>
                   <p className="font-mono text-2xl font-bold tabular-nums">
-                    {formatMoney(tasacion.precioTomaSugerido, tasacion.monedaPrincipal)}
+                    {formatMoney(precioTomaCalculado, tasacion.monedaPrincipal)}
                   </p>
-                  <p className="mt-1 text-xs text-muted-foreground">Base -17% para gastos y margen</p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Base -{margenTomaPct}% para gastos y margen
+                  </p>
                 </CardContent>
               </Card>
 
@@ -434,9 +576,9 @@ export default function TasadorPublicoPage() {
             </div>
 
             <div className="flex flex-wrap gap-3">
-              <Button onClick={handleDescargarPlaca} className="min-h-11 font-semibold">
+              <Button onClick={handleDescargarPlaca} disabled={generandoPlaca} className="min-h-11 font-semibold">
                 <Download className="mr-2 h-4 w-4" />
-                Descargar placa 9:16 ("Tasado con Claver")
+                {generandoPlaca ? "Generando PNG + QR..." : 'Descargar placa 9:16 ("Tasado con Claver")'}
               </Button>
               <Button variant="outline" onClick={handleCompartirWhatsapp} className="min-h-11">
                 <MessageCircle className="mr-2 h-4 w-4" />
@@ -445,7 +587,7 @@ export default function TasadorPublicoPage() {
               <Button variant="secondary" asChild className="min-h-11">
                 <Link href="/login/register?activar=concesionaria">
                   <Sparkles className="mr-2 h-4 w-4" />
-                  Cargar stock y publicar en ML con Claver
+                  Guardá tus tasaciones en Claver
                 </Link>
               </Button>
             </div>
@@ -484,5 +626,19 @@ export default function TasadorPublicoPage() {
         )}
       </main>
     </div>
+  )
+}
+
+export default function TasadorPublicoPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-background flex items-center justify-center p-6 text-sm text-muted-foreground">
+          Cargando tasador...
+        </div>
+      }
+    >
+      <TasadorPublicoContent />
+    </Suspense>
   )
 }

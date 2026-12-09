@@ -15,7 +15,7 @@ declare global {
 }
 
 export function trackMetaEvent(
-  eventName: Exclude<MetaEventName, "PageView" | "ViewContent">,
+  eventName: Exclude<MetaEventName, "PageView">,
   params?: Record<string, unknown>,
 ): void {
   if (typeof window === "undefined" || !window.fbq) return

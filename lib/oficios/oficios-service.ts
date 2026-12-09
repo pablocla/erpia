@@ -303,6 +303,13 @@ export async function addGastoMaterial(
   })
 }
 
+function mapMedioPagoCajaOficio(medio: string): "efectivo" | "transferencia" | "tarjeta_credito" {
+  const norm = medio.trim().toLowerCase()
+  if (norm === "efectivo") return "efectivo"
+  if (norm === "mercadopago" || norm === "tarjeta") return "tarjeta_credito"
+  return "transferencia"
+}
+
 export async function registrarCobroSaldoTrabajo(
   empresaId: number,
   trabajoId: string,
@@ -333,6 +340,36 @@ export async function registrarCobroSaldoTrabajo(
     },
   })
   if (updated.count === 0) return null
+
+  // Asentar ingreso automático en caja abierta (best-effort)
+  const totalAcordado = Number(existing.montoAcordado || 0)
+  const sena = existing.senaPagada
+    ? Math.round((totalAcordado * (existing.porcentajeSena || 30)) / 100)
+    : 0
+  const montoSaldo = Math.max(0, totalAcordado - sena)
+
+  if (!existing.saldoPagado && montoSaldo > 0) {
+    try {
+      const caja = await prisma.caja?.findFirst?.({
+        where: { empresaId, estado: "abierta" },
+        select: { id: true },
+      })
+      if (caja) {
+        await prisma.movimientoCaja?.create?.({
+          data: {
+            cajaId: caja.id,
+            tipo: "ingreso",
+            concepto: `Saldo oficio — ${(existing.titulo || `#${existing.numero}`).slice(0, 60)}`,
+            monto: montoSaldo,
+            medioPago: mapMedioPagoCajaOficio(input.medioPagoFinal),
+            referencia: `OFICIO_SALDO_${existing.id}`,
+          },
+        })
+      }
+    } catch (err) {
+      console.warn("[oficios] no se pudo asentar movimiento de caja del saldo:", err)
+    }
+  }
 
   return prisma.oficioTrabajo.findFirst({
     where: { id: trabajoId, empresaId },

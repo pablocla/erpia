@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma"
 import { whereEmpresa } from "@/lib/auth/empresa-guard"
+import { InmobiliariaNotFoundError } from "@/lib/inmobiliaria/errors"
 
 export const PROPIEDAD_ESTADOS_VALIDOS = new Set<string>([
   "disponible",
@@ -43,12 +44,12 @@ export async function crearPropiedad(
     propietarioId?: number
   },
 ) {
-  if (data.propietarioId && typeof prisma.cliente?.findFirst === "function") {
+  if (data.propietarioId) {
     const owner = await prisma.cliente.findFirst({
       where: whereEmpresa(empresaId, { id: data.propietarioId }),
       select: { id: true },
     })
-    if (!owner) throw new Error("Propietario no encontrado")
+    if (!owner) throw new InmobiliariaNotFoundError("Propietario no encontrado")
   }
 
   return prisma.propiedad.create({
@@ -78,28 +79,13 @@ export async function actualizarEstadoPropiedad(
   if (!PROPIEDAD_ESTADOS_VALIDOS.has(String(estado))) {
     throw new Error("Estado de propiedad inválido")
   }
-  const updated =
-    typeof prisma.propiedad?.updateMany === "function"
-      ? await prisma.propiedad.updateMany({
-          where: whereEmpresa(empresaId, { id: propiedadId }),
-          data: { estado },
-        })
-      : { count: 0 }
-
-  if (typeof prisma.propiedad?.updateMany === "function") {
-    if (updated.count === 0) throw new Error("Propiedad no encontrada")
-    return prisma.propiedad.findFirst({
-      where: whereEmpresa(empresaId, { id: propiedadId }),
-    })
-  }
-
-  const row = await prisma.propiedad.findFirst({
+  const updated = await prisma.propiedad.updateMany({
     where: whereEmpresa(empresaId, { id: propiedadId }),
-  })
-  if (!row) throw new Error("Propiedad no encontrada")
-  return prisma.propiedad.update({
-    where: { id: propiedadId },
     data: { estado },
+  })
+  if (updated.count === 0) throw new InmobiliariaNotFoundError("Propiedad no encontrada")
+  return prisma.propiedad.findFirst({
+    where: whereEmpresa(empresaId, { id: propiedadId }),
   })
 }
 
@@ -133,7 +119,7 @@ export async function crearContratoAlquiler(
   const propiedad = await prisma.propiedad.findFirst({
     where: whereEmpresa(empresaId, { id: data.propiedadId }),
   })
-  if (!propiedad) throw new Error("Propiedad no encontrada")
+  if (!propiedad) throw new InmobiliariaNotFoundError("Propiedad no encontrada")
   if (propiedad.estado === "alquilada") {
     throw new Error("La propiedad ya tiene un contrato activo")
   }
@@ -146,33 +132,42 @@ export async function crearContratoAlquiler(
   if (Number.isNaN(fInicio.getTime()) || Number.isNaN(fFin.getTime()) || fFin <= fInicio) {
     throw new Error("Las fechas de contrato son inválidas")
   }
+  if (
+    data.diaVencimiento !== undefined &&
+    (!Number.isInteger(data.diaVencimiento) || data.diaVencimiento < 1 || data.diaVencimiento > 28)
+  ) {
+    throw new Error("El día de vencimiento debe estar entre 1 y 28")
+  }
 
-  if (typeof prisma.cliente?.findFirst === "function") {
-    const inquilino = await prisma.cliente.findFirst({
-      where: whereEmpresa(empresaId, { id: data.inquilinoId }),
+  // Inquilino y propietario son Cliente: se validan siempre contra la empresa (sin atajos).
+  const inquilino = await prisma.cliente.findFirst({
+    where: whereEmpresa(empresaId, { id: data.inquilinoId }),
+    select: { id: true },
+  })
+  if (!inquilino) throw new InmobiliariaNotFoundError("Inquilino no encontrado")
+
+  if (data.propietarioId) {
+    const owner = await prisma.cliente.findFirst({
+      where: whereEmpresa(empresaId, { id: data.propietarioId }),
       select: { id: true },
     })
-    if (!inquilino) throw new Error("Inquilino no encontrado")
-
-    if (data.propietarioId) {
-      const owner = await prisma.cliente.findFirst({
-        where: whereEmpresa(empresaId, { id: data.propietarioId }),
-        select: { id: true },
-      })
-      if (!owner) throw new Error("Propietario no encontrado")
-    }
+    if (!owner) throw new InmobiliariaNotFoundError("Propietario no encontrado")
   }
 
   const activo = await prisma.contratoAlquiler.findFirst({
-    where: {
-      propiedadId: data.propiedadId,
-      estado: "activo",
-    },
+    where: whereEmpresa(empresaId, { propiedadId: data.propiedadId, estado: "activo" }),
   })
   if (activo) throw new Error("Ya existe un contrato activo para esta propiedad")
 
   return prisma.$transaction(async (tx) => {
-    const contrato = await tx.contratoAlquiler.create({
+    // Compuerta atómica: solo una request puede pasar la propiedad a "alquilada" (evita dos contratos activos en carrera).
+    const gate = await tx.propiedad.updateMany({
+      where: whereEmpresa(empresaId, { id: data.propiedadId, estado: { not: "alquilada" } }),
+      data: { estado: "alquilada" },
+    })
+    if (gate.count === 0) throw new Error("La propiedad ya tiene un contrato activo")
+
+    return tx.contratoAlquiler.create({
       data: {
         empresaId,
         propiedadId: data.propiedadId,
@@ -192,20 +187,6 @@ export async function crearContratoAlquiler(
         inquilino: { select: { nombre: true } },
       },
     })
-
-    if (typeof tx.propiedad?.updateMany === "function") {
-      await tx.propiedad.updateMany({
-        where: whereEmpresa(empresaId, { id: data.propiedadId }),
-        data: { estado: "alquilada" },
-      })
-    } else {
-      await tx.propiedad.update({
-        where: { id: data.propiedadId },
-        data: { estado: "alquilada" },
-      })
-    }
-
-    return contrato
   })
 }
 
@@ -213,32 +194,24 @@ export async function finalizarContrato(empresaId: number, contratoId: number) {
   const contrato = await prisma.contratoAlquiler.findFirst({
     where: whereEmpresa(empresaId, { id: contratoId }),
   })
-  if (!contrato) throw new Error("Contrato no encontrado")
+  if (!contrato) throw new InmobiliariaNotFoundError("Contrato no encontrado")
 
   return prisma.$transaction(async (tx) => {
-    if (typeof tx.contratoAlquiler?.updateMany === "function") {
-      await tx.contratoAlquiler.updateMany({
-        where: whereEmpresa(empresaId, { id: contratoId }),
-        data: { estado: "finalizado" },
-      })
+    // Solo un contrato "activo" pasa a finalizado y libera la propiedad; repetir la acción es no-op
+    // (si no, un contrato viejo finalizado liberaba una propiedad ya re-alquilada).
+    const cerrado = await tx.contratoAlquiler.updateMany({
+      where: whereEmpresa(empresaId, { id: contratoId, estado: "activo" }),
+      data: { estado: "finalizado" },
+    })
+    if (cerrado.count > 0) {
       await tx.propiedad.updateMany({
         where: whereEmpresa(empresaId, { id: contrato.propiedadId }),
         data: { estado: "disponible" },
       })
-      return tx.contratoAlquiler.findFirst({
-        where: whereEmpresa(empresaId, { id: contratoId }),
-      })
     }
-
-    const updated = await tx.contratoAlquiler.update({
-      where: { id: contratoId },
-      data: { estado: "finalizado" },
+    return tx.contratoAlquiler.findFirst({
+      where: whereEmpresa(empresaId, { id: contratoId }),
     })
-    await tx.propiedad.update({
-      where: { id: contrato.propiedadId },
-      data: { estado: "disponible" },
-    })
-    return updated
   })
 }
 

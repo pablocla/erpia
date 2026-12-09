@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma"
 import { encolarWhatsAppNiche } from "@/lib/niche/niche-whatsapp"
 import { persistSistemaLog } from "@/lib/ops/sistema-log"
+import { InmobiliariaNotFoundError } from "@/lib/inmobiliaria/errors"
 
 /** Período YYYY-MM del mes en curso */
 export function periodoAlquilerActual(ref = new Date()): string {
@@ -26,10 +27,15 @@ export type FacturacionAlquilerResult = {
   errores: string[]
 }
 
+export function periodoAlquilerValido(periodo: string): boolean {
+  return /^\d{4}-(0[1-9]|1[0-2])$/.test(periodo)
+}
+
 export async function facturarAlquileresEmpresa(
   empresaId: number,
   periodo = periodoAlquilerActual(),
 ): Promise<FacturacionAlquilerResult> {
+  if (!Number.isInteger(empresaId) || empresaId <= 0) throw new Error("empresaId inválido")
   return facturarAlquileresMensuales(periodo, empresaId)
 }
 
@@ -37,9 +43,14 @@ export async function facturarAlquileresMensuales(
   periodo = periodoAlquilerActual(),
   empresaId?: number,
 ): Promise<FacturacionAlquilerResult> {
+  if (!periodoAlquilerValido(periodo)) throw new Error("Período inválido (YYYY-MM)")
+  // `empresaId` omitido = corrida global del cron. Un valor presente pero inválido (0, NaN) NO debe degradar a global.
+  if (empresaId !== undefined && (!Number.isInteger(empresaId) || empresaId <= 0)) {
+    throw new Error("empresaId inválido")
+  }
   const contratos = await prisma.contratoAlquiler.findMany({
     where: {
-      ...(empresaId ? { empresaId } : {}),
+      ...(empresaId !== undefined ? { empresaId } : {}),
       estado: "activo",
       OR: [{ ultimoPeriodoFacturado: null }, { ultimoPeriodoFacturado: { not: periodo } }],
       fechaInicio: { lte: new Date() },
@@ -64,11 +75,30 @@ export async function facturarAlquileresMensuales(
         continue
       }
 
+      // El inquilino se toma por relación (Cliente tiene empresaId propio): nunca facturar contra un cliente de otra empresa.
+      if (c.inquilino.empresaId !== c.empresaId) {
+        omitidos++
+        errores.push(`Contrato ${c.id}: el inquilino pertenece a otra empresa`)
+        continue
+      }
+
       const fechaVencimiento = vencimientoAlquilerDesdePeriodo(periodo, c.diaVencimiento)
       const puntoVenta = c.empresa.puntoVenta ?? 1
       const etiqueta = `${c.propiedad.titulo} — Alquiler ${periodo}`
 
-      await prisma.$transaction(async (tx) => {
+      const facturado = await prisma.$transaction(async (tx) => {
+        // Compuerta idempotente: reclama el período antes de crear nada (dos corridas en paralelo no duplican CxC).
+        const claim = await tx.contratoAlquiler.updateMany({
+          where: {
+            id: c.id,
+            empresaId: c.empresaId,
+            estado: "activo",
+            OR: [{ ultimoPeriodoFacturado: null }, { ultimoPeriodoFacturado: { not: periodo } }],
+          },
+          data: { ultimoPeriodoFacturado: periodo },
+        })
+        if (claim.count === 0) return false
+
         const factura = await tx.factura.create({
           data: {
             empresaId: c.empresaId,
@@ -116,18 +146,16 @@ export async function facturarAlquileresMensuales(
         })
 
         // Convención ERP: saldo < 0 = deuda
-        await tx.cliente.update({
-          where: { id: c.inquilinoId },
+        const cli = await tx.cliente.updateMany({
+          where: { id: c.inquilinoId, empresaId: c.empresaId },
           data: { saldoCuentaCorriente: { decrement: monto } },
         })
-
-        await tx.contratoAlquiler.update({
-          where: { id: c.id },
-          data: { ultimoPeriodoFacturado: periodo },
-        })
+        if (cli.count === 0) throw new Error("Inquilino no encontrado en la empresa")
+        return true
       })
 
-      generados++
+      if (facturado) generados++
+      else omitidos++
     } catch (e) {
       omitidos++
       errores.push(
@@ -151,8 +179,8 @@ export async function alertarContratosPorVencer(dias = 30): Promise<{ alertas: n
     },
     include: {
       propiedad: { select: { titulo: true } },
-      inquilino: { select: { nombre: true, telefono: true } },
-      propietario: { select: { nombre: true, telefono: true } },
+      inquilino: { select: { nombre: true, telefono: true, empresaId: true } },
+      propietario: { select: { nombre: true, telefono: true, empresaId: true } },
     },
   })
 
@@ -172,7 +200,8 @@ export async function alertarContratosPorVencer(dias = 30): Promise<{ alertas: n
     const vence = c.fechaFin.toLocaleDateString("es-AR")
     const msg = `Contrato alquiler ${c.propiedad.titulo} vence el ${vence}.`
 
-    if (c.inquilino.telefono) {
+    // Contactos tomados por relación: solo se escribe a clientes de la misma empresa del contrato.
+    if (c.inquilino.telefono && c.inquilino.empresaId === c.empresaId) {
       await encolarWhatsAppNiche({
         empresaId: c.empresaId,
         appSku: "niche.inmo_garantia",
@@ -183,7 +212,7 @@ export async function alertarContratosPorVencer(dias = 30): Promise<{ alertas: n
       })
     }
 
-    if (c.propietario?.telefono) {
+    if (c.propietario?.telefono && c.propietario.empresaId === c.empresaId) {
       await encolarWhatsAppNiche({
         empresaId: c.empresaId,
         appSku: "niche.inmo_garantia",
@@ -221,7 +250,7 @@ export async function alertarAlquileresImpagos(): Promise<{ avisados: number }> 
     },
     include: {
       cliente: { select: { id: true, nombre: true, telefono: true, empresaId: true } },
-      factura: { select: { total: true, observaciones: true } },
+      factura: { select: { total: true, observaciones: true, empresaId: true } },
     },
     take: 50,
   })
@@ -230,6 +259,8 @@ export async function alertarAlquileresImpagos(): Promise<{ avisados: number }> 
 
   for (const cx of cuentas) {
     if (!cx.cliente?.telefono) continue
+    // CxC ligada a una factura de otra empresa: dato inconsistente, no se cobra ni se avisa.
+    if (cx.factura && cx.factura.empresaId !== cx.cliente.empresaId) continue
 
     const ya = await prisma.sistemaLog.findFirst({
       where: {
@@ -329,20 +360,24 @@ export async function aplicarAjusteContratoAlquiler(
   const contrato = await prisma.contratoAlquiler.findFirst({
     where: { id: contratoId, empresaId, estado: "activo" },
   })
-  if (!contrato) throw new Error("Contrato activo no encontrado")
+  if (!contrato) throw new InmobiliariaNotFoundError("Contrato activo no encontrado")
 
   const calc = calcularAjusteAlquiler(Number(contrato.montoMensual), input.porcentajeAjuste)
   const fechaIso = new Date().toISOString().slice(0, 10)
   const notaAjuste = `[Ajuste ${input.indice} +${calc.porcentajeAjuste}% (${fechaIso}): ${calc.montoAnterior} -> ${calc.montoNuevo}${input.motivo ? ` · ${input.motivo}` : ""}]`
   const nuevasObs = [contrato.observaciones, notaAjuste].filter(Boolean).join(" ")
 
-  await prisma.contratoAlquiler.updateMany({
-    where: { id: contratoId, empresaId },
+  // Bloqueo optimista: solo ajusta si el contrato sigue activo y con el monto leído (doble clic/doble request no ajusta dos veces).
+  const ajustado = await prisma.contratoAlquiler.updateMany({
+    where: { id: contratoId, empresaId, estado: "activo", montoMensual: contrato.montoMensual },
     data: {
       montoMensual: calc.montoNuevo,
       observaciones: nuevasObs,
     },
   })
+  if (ajustado.count === 0) {
+    throw new Error("El contrato cambió mientras se aplicaba el ajuste; reintentá")
+  }
 
   await persistSistemaLog({
     empresaId,

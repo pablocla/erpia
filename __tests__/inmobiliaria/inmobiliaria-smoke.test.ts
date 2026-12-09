@@ -17,7 +17,7 @@ vi.mock("@/lib/prisma", () => {
       findFirst: vi.fn().mockResolvedValue(null),
     },
     propiedad: {
-      update: vi.fn().mockResolvedValue({}),
+      updateMany: vi.fn().mockResolvedValue({ count: 1 }),
       findFirst: vi.fn().mockResolvedValue({
         id: 1,
         empresaId: 10,
@@ -40,6 +40,7 @@ vi.mock("@/lib/prisma", () => {
           propietarioId: 5,
         }),
       },
+      cliente: { findFirst: vi.fn().mockResolvedValue({ id: 2 }) },
       $transaction: vi.fn((fn: (t: typeof tx) => Promise<unknown>) => fn(tx)),
     },
   }

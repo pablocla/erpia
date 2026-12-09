@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getAuthContext } from "@/lib/auth/empresa-guard"
 import {
-  facturarAlquileresMensuales,
+  facturarAlquileresEmpresa,
   periodoAlquilerActual,
+  periodoAlquilerValido,
 } from "@/lib/inmobiliaria/alquileres-service"
 import { prisma } from "@/lib/prisma"
 import { tieneAccesoInmobiliaria } from "@/lib/inmobiliaria/inmobiliaria-access"
@@ -40,10 +41,10 @@ export async function POST(request: NextRequest) {
   }
 
   const body = await request.json().catch(() => ({}))
-  const periodo =
-    typeof body.periodo === "string" && /^\d{4}-\d{2}$/.test(body.periodo)
-      ? body.periodo
-      : periodoAlquilerActual()
+  if (body.periodo !== undefined && !(typeof body.periodo === "string" && periodoAlquilerValido(body.periodo))) {
+    return NextResponse.json({ error: "periodo inválido (YYYY-MM)" }, { status: 400 })
+  }
+  const periodo = typeof body.periodo === "string" ? body.periodo : periodoAlquilerActual()
 
   // Solo contratos de esta empresa (wrapper sobre el service multi-tenant)
   const contratos = await prisma.contratoAlquiler.findMany({
@@ -67,8 +68,13 @@ export async function POST(request: NextRequest) {
     })
   }
 
-  // Reutiliza motor global filtrando por IDs de esta empresa vía facturar solo empresa
-  const { facturarAlquileresEmpresa } = await import("@/lib/inmobiliaria/alquileres-service")
-  const result = await facturarAlquileresEmpresa(auth.auth.empresaId, periodo)
-  return NextResponse.json(result)
+  try {
+    const result = await facturarAlquileresEmpresa(auth.auth.empresaId, periodo)
+    return NextResponse.json(result)
+  } catch (e) {
+    return NextResponse.json(
+      { error: e instanceof Error ? e.message : "Error al facturar alquileres" },
+      { status: 400 },
+    )
+  }
 }

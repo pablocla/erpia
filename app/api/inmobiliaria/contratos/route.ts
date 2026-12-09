@@ -7,6 +7,7 @@ import {
   listarContratos,
 } from "@/lib/inmobiliaria/inmobiliaria-service"
 import { aplicarAjusteContratoAlquiler } from "@/lib/inmobiliaria/alquileres-service"
+import { respuestaErrorInmobiliaria } from "@/lib/inmobiliaria/errors"
 
 export async function GET(request: NextRequest) {
   const auth = await getAuthContext(request)
@@ -38,8 +39,7 @@ export async function POST(request: NextRequest) {
       const row = await finalizarContrato(auth.auth.empresaId, Number(body.id))
       return NextResponse.json(row)
     } catch (e) {
-      const msg = e instanceof Error ? e.message : "Error al finalizar"
-      return NextResponse.json({ error: msg }, { status: 400 })
+      return respuestaErrorInmobiliaria(e, "Error al finalizar")
     }
   }
 
@@ -54,8 +54,7 @@ export async function POST(request: NextRequest) {
       })
       return NextResponse.json({ ok: true, ...res })
     } catch (e) {
-      const msg = e instanceof Error ? e.message : "Error al ajustar contrato"
-      return NextResponse.json({ error: msg }, { status: 400 })
+      return respuestaErrorInmobiliaria(e, "Error al ajustar contrato")
     }
   }
 
@@ -81,7 +80,6 @@ export async function POST(request: NextRequest) {
     })
     return NextResponse.json(row, { status: 201 })
   } catch (e) {
-    const msg = e instanceof Error ? e.message : "Error al crear contrato"
-    return NextResponse.json({ error: msg }, { status: 400 })
+    return respuestaErrorInmobiliaria(e, "Error al crear contrato")
   }
 }

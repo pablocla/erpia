@@ -3,7 +3,6 @@
 import { Suspense, useCallback, useEffect, useState } from "react"
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
-import QRCode from "qrcode"
 import {
   ArrowRight,
   Car,
@@ -20,6 +19,12 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { trackMetaEvent } from "@/lib/analytics/meta-pixel"
+import {
+  MARGEN_TOMA_DEFAULT,
+  clampMargenToma,
+  generarQrTasarDataUrl,
+  parseTasarQuery,
+} from "@/lib/comercial/tasar-query"
 import type { TasacionResultado } from "@/lib/concesionaria/meli-autos-service"
 
 const MARCAS_RAPIDAS = [
@@ -31,26 +36,6 @@ const MARCAS_RAPIDAS = [
   "Peugeot",
   "Renault",
 ]
-
-function parseQuickQuery(raw: string | null): { marca?: string; modelo?: string; anio?: string } {
-  if (!raw?.trim()) return {}
-  const tokens = raw.trim().split(/\s+/)
-  let anio: string | undefined
-  if (tokens.length >= 2 && /^(19|20)\d{2}$/.test(tokens[tokens.length - 1])) {
-    anio = tokens.pop()
-  }
-  const firstLower = tokens[0]?.toLowerCase()
-  const marcaMatched = MARCAS_RAPIDAS.find((m) => m.toLowerCase() === firstLower)
-  if (marcaMatched && tokens.length >= 2) {
-    tokens.shift()
-    return { marca: marcaMatched, modelo: tokens.join(" "), anio }
-  }
-  if (tokens.length >= 2) {
-    const marca = tokens.shift()!
-    return { marca, modelo: tokens.join(" "), anio }
-  }
-  return { modelo: tokens.join(" "), marca: "Volkswagen", anio }
-}
 
 function formatMoney(n: number, moneda: "ARS" | "USD"): string {
   if (!n) return moneda === "USD" ? "US$ 0" : "$ 0"
@@ -207,11 +192,7 @@ async function generarPlaca916Png(params: {
   ctx.fillText("claver.com.ar/tasar", 135, 1765)
 
   try {
-    const qrDataUrl = await QRCode.toDataURL("https://claver.com.ar/tasar", {
-      width: 210,
-      margin: 1,
-      color: { dark: "#0b1530", light: "#ffffff" },
-    })
+    const qrDataUrl = await generarQrTasarDataUrl(210)
     const qrImg = await loadImage(qrDataUrl)
     drawRoundedRect(ctx, 755, 1575, 210, 210, 16)
     ctx.fillStyle = "#ffffff"
@@ -232,7 +213,7 @@ function TasadorPublicoContent() {
   const [kilometros, setKilometros] = useState("70000")
   const [estadoEstetico, setEstadoEstetico] = useState<"excelente" | "bueno" | "regular">("bueno")
   const [valorInfoAutoManual, setValorInfoAutoManual] = useState("")
-  const [margenTomaPct, setMargenTomaPct] = useState(17)
+  const [margenTomaPct, setMargenTomaPct] = useState(MARGEN_TOMA_DEFAULT)
   const [loading, setLoading] = useState(false)
   const [generandoPlaca, setGenerandoPlaca] = useState(false)
   const [error, setError] = useState("")
@@ -278,33 +259,25 @@ function TasadorPublicoContent() {
 
   useEffect(() => {
     if (autoRan) return
-    const parsedQ = parseQuickQuery(searchParams.get("q"))
-    const qMarca = searchParams.get("marca") || parsedQ.marca || ""
-    const qModelo = searchParams.get("modelo") || parsedQ.modelo || ""
-    const qAnio = searchParams.get("anio") || parsedQ.anio || ""
-    const qKm = searchParams.get("km") || ""
-    const qMargen = searchParams.get("margen")
+    // ?q=gol+2018 | ?marca=&modelo=&anio=&km=&margen= (valores inválidos se ignoran)
+    const q = parseTasarQuery((k) => searchParams.get(k))
+    if (q.margenTomaPct !== null) setMargenTomaPct(q.margenTomaPct)
+    if (!q.marca && !q.modelo && q.anio === null) return
 
-    if (qMargen && Number(qMargen) >= 5 && Number(qMargen) <= 40) {
-      setMargenTomaPct(Number(qMargen))
-    }
+    if (q.marca) setMarca(q.marca)
+    if (q.modelo) setModelo(q.modelo)
+    if (q.anio !== null) setAnio(String(q.anio))
+    if (q.kilometros !== null) setKilometros(String(q.kilometros))
 
-    if (qMarca || qModelo || qAnio) {
-      if (qMarca) setMarca(qMarca)
-      if (qModelo) setModelo(qModelo)
-      if (qAnio) setAnio(qAnio)
-      if (qKm) setKilometros(qKm)
-
-      if (qMarca && qModelo) {
-        setAutoRan(true)
-        void ejecutarTasacion({
-          marca: qMarca,
-          modelo: qModelo,
-          anio: Number(qAnio || new Date().getFullYear() - 5),
-          kilometros: qKm ? Number(qKm) : 70000,
-          estadoEstetico: "bueno",
-        })
-      }
+    if (q.listo) {
+      setAutoRan(true)
+      void ejecutarTasacion({
+        marca: q.marca,
+        modelo: q.modelo,
+        anio: q.anio ?? new Date().getFullYear() - 5,
+        kilometros: q.kilometros ?? 70000,
+        estadoEstetico: "bueno",
+      })
     }
   }, [autoRan, ejecutarTasacion, searchParams])
 
@@ -495,7 +468,7 @@ function TasadorPublicoContent() {
                     max={40}
                     value={margenTomaPct}
                     onChange={(e) =>
-                      setMargenTomaPct(Math.max(5, Math.min(40, Number(e.target.value) || 17)))
+                      setMargenTomaPct(clampMargenToma(Number(e.target.value)))
                     }
                   />
                 </div>

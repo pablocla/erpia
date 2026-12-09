@@ -6,6 +6,11 @@ import { AFIPSoapClient } from "./soap-client"
 import { CAEAService } from "./caea-service"
 import { getCaeaConfig } from "./caea-config"
 
+/** Estado transitorio: comprobante reclamado por un proceso que lo está informando a AFIP. */
+export const ESTADO_INFORMANDO = "caea_informando"
+/** Si un claim queda más de este tiempo sin cerrarse, se considera abandonado y se libera. */
+export const CLAIM_TTL_MS = 15 * 60_000
+
 export interface InformarCaeaResult {
   informados: number
   errores: string[]
@@ -31,16 +36,22 @@ export async function informarComprobantesCaeaPendientes(
     return { informados: 0, errores: ["Certificados AFIP no configurados"], ok: false }
   }
 
-  const caea = empresa.caeaVigente
-  if (!caea) {
-    return { informados: 0, errores: [], ok: true }
-  }
+  // Liberar claims vencidos (proceso que murió a mitad de informar) para que se reintenten
+  await prisma.factura.updateMany({
+    where: {
+      empresaId,
+      estado: ESTADO_INFORMANDO,
+      updatedAt: { lt: new Date(Date.now() - CLAIM_TTL_MS) },
+    },
+    data: { estado: "caea_emitida" },
+  })
 
+  // Todas las pendientes, de cualquier CAEA (también de quincenas anteriores). Cada una se informa con SU caea.
   const facturasOffline = await prisma.factura.findMany({
     where: {
       empresaId,
       modalidadAuth: "CAEA",
-      caea,
+      caea: { not: null },
       estado: "caea_emitida",
       ...(puntoVenta ? { puntoVenta } : {}),
     },
@@ -74,16 +85,19 @@ export async function informarComprobantesCaeaPendientes(
     return map[porcentaje] ?? 5
   }
 
-  const grupos = new Map<number, typeof facturasOffline>()
+  const grupos = new Map<string, typeof facturasOffline>()
   for (const f of facturasOffline) {
-    if (!grupos.has(f.puntoVenta)) grupos.set(f.puntoVenta, [])
-    grupos.get(f.puntoVenta)!.push(f)
+    const clave = `${f.puntoVenta}|${f.caea}`
+    if (!grupos.has(clave)) grupos.set(clave, [])
+    grupos.get(clave)!.push(f)
   }
 
   const erroresTotal: string[] = []
   let informados = 0
 
-  for (const [pv, facturas] of grupos) {
+  for (const [, facturas] of grupos) {
+    const pv = facturas[0].puntoVenta
+    const caea = facturas[0].caea as string
     const comprobantes = facturas.map((f) => {
       const ivaMap = new Map<number, { base: number; importe: number }>()
       for (const linea of f.lineas) {
@@ -130,6 +144,13 @@ export async function informarComprobantesCaeaPendientes(
     // Informar uno a uno para marcar solo los OK
     for (let i = 0; i < facturas.length; i++) {
       const f = facturas[i]
+      // Claim condicional: solo un proceso (cron o PUT) pasa de caea_emitida a caea_informando
+      const claim = await prisma.factura.updateMany({
+        where: { id: f.id, estado: "caea_emitida" },
+        data: { estado: ESTADO_INFORMANDO },
+      })
+      if (claim.count === 0) continue
+
       const resultado = await caeaService.informarComprobantesCAEA(
         auth,
         empresa.cuit,
@@ -141,11 +162,16 @@ export async function informarComprobantesCaeaPendientes(
         informados += 1
         // Marcar al instante: si el proceso muere o corre otra pasada, no se re-informa lo ya informado
         await prisma.factura.updateMany({
-          where: { id: f.id, estado: "caea_emitida" },
+          where: { id: f.id, estado: ESTADO_INFORMANDO },
           data: { estado: "caea_informada" },
         })
       } else {
         erroresTotal.push(...resultado.errores)
+        // Liberar el claim para que la próxima pasada lo reintente
+        await prisma.factura.updateMany({
+          where: { id: f.id, estado: ESTADO_INFORMANDO },
+          data: { estado: "caea_emitida" },
+        })
       }
     }
   }

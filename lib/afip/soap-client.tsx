@@ -140,6 +140,29 @@ export class AFIPSoapClient {
   }
 
   /**
+   * FECompUltimoAutorizado que PROPAGA el error de red (la versión anterior devuelve 0 si falla,
+   * lo que se confunde con "no hay comprobantes autorizados"). Para decidir si es seguro caer a CAEA.
+   */
+  async consultarUltimoComprobanteEstricto(
+    auth: AFIPAuthResponse,
+    cuit: string,
+    puntoVenta: number,
+    tipoComprobante: number,
+  ): Promise<number> {
+    const client = await soap.createClientAsync(this.wsfeUrl)
+    const [result] = await client.FECompUltimoAutorizadoAsync({
+      Auth: this.authBlock(auth, cuit),
+      PtoVta: puntoVenta,
+      CbteTipo: tipoComprobante,
+    })
+    const r = result?.FECompUltimoAutorizadoResult
+    if (r?.Errors) {
+      throw new Error(`FECompUltimoAutorizado devolvió errores: ${JSON.stringify(r.Errors)}`)
+    }
+    return Number(r?.CbteNro ?? 0)
+  }
+
+  /**
    * FECompConsultar — reconsulta un comprobante ya autorizado.
    */
   async consultarComprobante(

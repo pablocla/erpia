@@ -107,7 +107,7 @@ function setupInformar(rows: FacRow[], caeaVigente: string | null = "CAEA-VIG-00
   })
   mockPrismaClient.factura.findMany.mockImplementation(async ({ where }: any) =>
     rows
-      .filter((r) => r.empresaId === where.empresaId && r.estado === where.estado && r.caea === where.caea && r.modalidadAuth === where.modalidadAuth)
+      .filter((r) => r.empresaId === where.empresaId && r.estado === where.estado && (typeof where.caea === "string" ? r.caea === where.caea : where.caea?.not === null ? r.caea != null : true) && r.modalidadAuth === where.modalidadAuth)
       .sort((a, b) => a.numero - b.numero)
       .map((r) => ({
         ...r,
@@ -219,10 +219,14 @@ describe("informarComprobantesCaeaPendientes (idempotencia / reintentos)", () =>
     expect(rows[0].estado).toBe("caea_emitida")
   })
 
-  it("sin certificados o sin CAEA vigente no llama a AFIP", async () => {
-    setupInformar([facRow(101)], null)
-    soapMock.createClientAsync.mockResolvedValue({ FECAEARegInformativoAsync: vi.fn() })
-    expect(await informarComprobantesCaeaPendientes(1)).toMatchObject({ informados: 0, ok: true })
+  it("sin certificados no llama a AFIP; sin CAEA vigente igual informa las pendientes (con su propio CAEA)", async () => {
+    const rows = [facRow(101)]
+    setupInformar(rows, null)
+    const informar = vi.fn().mockResolvedValue(aprobado())
+    soapMock.createClientAsync.mockResolvedValue({ FECAEARegInformativoAsync: informar })
+    expect(await informarComprobantesCaeaPendientes(1)).toMatchObject({ informados: 1, ok: true })
+    expect(rows[0].estado).toBe("caea_informada")
+    soapMock.createClientAsync.mockClear()
     mockPrismaClient.empresa.findUnique.mockResolvedValue({ cuit: "1", certificadoCRT: null, certificadoKEY: null })
     expect((await informarComprobantesCaeaPendientes(1)).ok).toBe(false)
     expect(soapMock.createClientAsync).not.toHaveBeenCalled()
@@ -231,7 +235,7 @@ describe("informarComprobantesCaeaPendientes (idempotencia / reintentos)", () =>
   // HALLAZGO (no corregido: toca lib/afip y no es trivial). Cuando se solicita el CAEA de la quincena siguiente,
   // Empresa.caeaVigente se pisa y las facturas emitidas con el CAEA anterior quedan sin informar para siempre.
   // it.fails: pasa mientras el bug exista; cuando se corrija, vitest lo marcará para sacar el `.fails`.
-  it.fails("HALLAZGO: facturas emitidas con el CAEA de la quincena anterior también se informan", async () => {
+  it("facturas emitidas con el CAEA de la quincena anterior también se informan (fix G-11/AFIP)", async () => {
     const rows = [facRow(101, { caea: "CAEA-ANTERIOR-001" })]
     setupInformar(rows, "CAEA-NUEVO-0000002")
     soapMock.createClientAsync.mockResolvedValue({ FECAEARegInformativoAsync: vi.fn().mockResolvedValue(aprobado()) })

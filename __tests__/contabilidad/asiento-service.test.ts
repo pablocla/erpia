@@ -47,7 +47,7 @@ describe("AsientoService", () => {
       mockPrismaClient.asientoContable.findFirst.mockResolvedValue({ numero: 5 })
       mockPrismaClient.asientoContable.create.mockResolvedValue({ id: 6, numero: 6 })
 
-      await service.generarAsientoVenta(1)
+      await service.generarAsientoVenta(1, 1)
 
       expect(mockPrismaClient.factura.findUnique).toHaveBeenCalledWith({
         where: { id: 1 },
@@ -97,7 +97,7 @@ describe("AsientoService", () => {
       mockPrismaClient.asientoContable.findFirst.mockResolvedValue(null)
       mockPrismaClient.asientoContable.create.mockResolvedValue({ id: 1, numero: 1 })
 
-      await service.generarAsientoVenta(2)
+      await service.generarAsientoVenta(2, 1)
 
       const createCall = mockPrismaClient.asientoContable.create.mock.calls[0][0]
       const movs = createCall.data.movimientos.create
@@ -141,7 +141,7 @@ describe("AsientoService", () => {
       mockPrismaClient.asientoContable.findFirst.mockResolvedValue(null)
       mockPrismaClient.asientoContable.create.mockResolvedValue({ id: 1, numero: 1 })
 
-      await service.generarAsientoVenta(3)
+      await service.generarAsientoVenta(3, 1)
 
       const createCall = mockPrismaClient.asientoContable.create.mock.calls[0][0]
       const movs = createCall.data.movimientos.create
@@ -173,7 +173,7 @@ describe("AsientoService", () => {
       mockPrismaClient.asientoContable.findFirst.mockResolvedValue({ numero: 10 })
       mockPrismaClient.asientoContable.create.mockResolvedValue({ id: 11, numero: 11 })
 
-      await service.generarAsientoCompra(1)
+      await service.generarAsientoCompra(1, 1)
 
       const createCall = mockPrismaClient.asientoContable.create.mock.calls[0][0]
       const movs = createCall.data.movimientos.create
@@ -217,7 +217,7 @@ describe("AsientoService", () => {
       mockPrismaClient.asientoContable.findFirst.mockResolvedValue(null)
       mockPrismaClient.asientoContable.create.mockResolvedValue({ id: 2, numero: 2 })
 
-      await service.generarAsientoCompra(2)
+      await service.generarAsientoCompra(2, 1)
 
       const createCall = mockPrismaClient.asientoContable.create.mock.calls[0][0]
       const movs = createCall.data.movimientos.create

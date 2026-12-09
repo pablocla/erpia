@@ -23,6 +23,7 @@ describe("agroService", () => {
 
   it("crearTicket calcula peso neto y correlativo", async () => {
     mockPrismaClient.$transaction.mockImplementation(async (fn: (tx: typeof mockPrismaClient) => unknown) => fn(mockPrismaClient))
+    mockPrismaClient.agroGrano.findFirst.mockResolvedValue({ id: 1, empresaId: 1, activo: true })
     mockPrismaClient.agroTicketBalanza.findFirst.mockResolvedValue({ numero: "000005" })
     mockPrismaClient.agroTicketBalanza.create.mockResolvedValue({
       id: 10,
@@ -41,6 +42,7 @@ describe("agroService", () => {
 
     expect(mockPrismaClient.agroTicketBalanza.create).toHaveBeenCalled()
     expect(ticket.numero).toBe("000006")
+    expect(mockPrismaClient.agroTicketBalanza.create.mock.calls[0][0].data.numero).toBe("000006")
   })
 
   it("stockPorGrano agrega toneladas por grano", async () => {

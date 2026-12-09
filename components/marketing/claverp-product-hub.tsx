@@ -139,7 +139,7 @@ export function ClavERPProductHub() {
     { id: "stock", name: "Stock & Depósitos", price: 14900, category: "Logística", desc: "Trazabilidad, inventario y alertas críticas.", icon: Package },
     { id: "logistica", name: "Logística & Reparto", price: 29900, category: "Logística", desc: "Rutas preventa, app de choferes y POD.", icon: Truck },
     { id: "mrp", name: "Producción & MRP", price: 39900, category: "Industria", desc: "Lista de materiales (BOM) y control de calidad.", icon: Factory },
-    { id: "agro", name: "Balanza & Acopio Granos", price: 49900, category: "Agro", desc: "Pesadas de balanza, contratos y cartas de porte.", icon: Layers },
+    { id: "agro", name: "Balanza & Acopio Granos (piloto)", price: 49900, category: "Agro", desc: "Piloto: pesadas de balanza, stock de silos y contratos. Carta de porte (wscpe) próximamente.", icon: Layers },
     { id: "contabilidad", name: "Contabilidad Automática", price: 19900, category: "Administración", desc: "Asientos automáticos por evento y balances.", icon: BookOpen },
     { id: "automation", name: "Automation Hub", price: 29900, category: "Tecnología", desc: "Integraciones IoT, flujos n8n y webhooks.", icon: Cpu },
     { id: "ia", name: "Morning Commander IA", price: 19900, category: "Tecnología", desc: "Asistente virtual y reportes de operación con IA.", icon: Bot },

@@ -7,18 +7,17 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Badge } from "@/components/ui/badge"
-import { useToast } from "@/hooks/use-toast"
-import { Truck, FileText, CheckCircle2 } from "lucide-react"
+import { Truck, FileText } from "lucide-react"
 
-const ESTADOS = ["PENDIENTE", "ACTIVO", "CONFIRMADO", "ANULADO"] as const
-
-type EstadoCPE = (typeof ESTADOS)[number]
-
+/**
+ * Carta de Porte Electrónica — Agro Fase 0.
+ *
+ * Antes: handleEmitir simulaba la emisión con un setTimeout y mostraba
+ * "CPE emitida/confirmada" sin llamar a AFIP. Ahora la emisión está deshabilitada
+ * hasta integrar el web service wscpe: nunca se muestra como emitida una CPE
+ * que no existe en AFIP. El formulario queda como ayuda de carga (no se guarda).
+ */
 export default function CartaPortePage() {
-  const { toast } = useToast()
-  const [estado, setEstado] = useState<EstadoCPE>("PENDIENTE")
-  const [loading, setLoading] = useState(false)
-
   const [form, setForm] = useState({
     cuitOrigen: "",
     cuitDestino: "",
@@ -35,31 +34,6 @@ export default function CartaPortePage() {
     setForm((f) => ({ ...f, [field]: value }))
   }
 
-  function nextEstado(curr: EstadoCPE): EstadoCPE {
-    if (curr === "PENDIENTE") return "ACTIVO"
-    if (curr === "ACTIVO") return "CONFIRMADO"
-    return curr
-  }
-
-  async function handleEmitir(e: React.FormEvent) {
-    e.preventDefault()
-    if (!form.cuitOrigen || !form.cuitDestino || !form.toneladas || !form.patente) {
-      toast({ title: "Completá campos obligatorios", variant: "destructive" })
-      return
-    }
-
-    setLoading(true)
-    await new Promise((r) => setTimeout(r, 500))
-    const nuevo = nextEstado(estado)
-    setEstado(nuevo)
-    setLoading(false)
-
-    toast({
-      title: nuevo === "ACTIVO" ? "CPE emitida" : "CPE confirmada",
-      description: "Integración AFIP disponible en Fase 2 con certificado digital",
-    })
-  }
-
   return (
     <div className="max-w-4xl mx-auto p-6 space-y-6">
       <div className="flex items-center justify-between">
@@ -67,12 +41,10 @@ export default function CartaPortePage() {
           <h1 className="text-lg sm:text-xl font-semibold tracking-tight">Carta de Porte Electrónica (CPE)</h1>
           <p className="text-sm text-muted-foreground">Res. AFIP 5017/21 · Transporte de granos</p>
         </div>
-        <Badge variant={estado === "CONFIRMADO" ? "default" : estado === "ANULADO" ? "destructive" : "secondary"}>
-          Estado: {estado}
-        </Badge>
+        <Badge variant="outline">Sin emitir · wscpe próximamente</Badge>
       </div>
 
-      <form onSubmit={handleEmitir} className="space-y-4">
+      <form onSubmit={(e) => e.preventDefault()} className="space-y-4">
         <Card>
           <CardHeader><CardTitle className="flex items-center gap-2"><Truck className="h-4 w-4" /> Datos de transporte</CardTitle></CardHeader>
           <CardContent className="grid gap-4 sm:grid-cols-2">
@@ -126,31 +98,19 @@ export default function CartaPortePage() {
         <Card className="border-dashed">
           <CardContent className="py-4 text-sm text-muted-foreground">
             <p>
-              Este formulario ya está operativo a nivel ERP para workflow interno. La emisión real AFIP requiere
-              certificado digital y conexión al web service CPE.
+              La emisión de la CPE ante AFIP (web service wscpe) todavía no está integrada. Claver no emite ni
+              confirma cartas de porte: generala en el sitio de AFIP y cargá su número en el ticket de balanza.
             </p>
           </CardContent>
         </Card>
 
         <div className="flex justify-end gap-3">
-          <Button type="button" variant="outline" onClick={() => setEstado("ANULADO")}>
-            Anular
-          </Button>
-          <Button type="submit" disabled={loading || estado === "ANULADO"}>
+          <Button type="submit" disabled title="Integración con AFIP wscpe próximamente">
             <FileText className="mr-1 h-4 w-4" />
-            {estado === "PENDIENTE" ? "Emitir CPE" : "Confirmar CPE"}
+            Emitir CPE · wscpe próximamente
           </Button>
         </div>
       </form>
-
-      {estado === "CONFIRMADO" && (
-        <Card className="border-[var(--status-success-border)] bg-[var(--status-success-muted)]">
-          <CardContent className="py-4 flex items-center gap-3 text-[var(--status-success)]">
-            <CheckCircle2 className="h-5 w-5" />
-            CPE confirmada. El camión ya puede circular con documentación validada.
-          </CardContent>
-        </Card>
-      )}
     </div>
   )
 }

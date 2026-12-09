@@ -79,8 +79,8 @@ export function ClavergrowProductHub() {
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
             {[
               { value: "Lote → Cosecha", label: "Trazabilidad completa", icon: Sprout },
-              { value: "IoT", label: "Sensores y riego", icon: Cpu },
-              { value: "Acopio", label: "Balanza y CPE", icon: Truck },
+              { value: "IoT", label: "Sensores y riego · próximamente", icon: Cpu },
+              { value: "Acopio", label: "Balanza (piloto) · CPE próximamente", icon: Truck },
               { value: "B2B", label: "Pizarra y liquidaciones", icon: BarChart3 },
             ].map((stat) => {
               const Icon = stat.icon

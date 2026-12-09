@@ -7,6 +7,7 @@ import {
   listarPropiedades,
   resumenInmobiliaria,
 } from "@/lib/inmobiliaria/inmobiliaria-service"
+import { respuestaErrorInmobiliaria } from "@/lib/inmobiliaria/errors"
 
 export async function GET(request: NextRequest) {
   const auth = await getAuthContext(request)
@@ -37,18 +38,26 @@ export async function POST(request: NextRequest) {
   const body = await request.json()
 
   if (body.action === "estado" && body.id) {
-    const row = await actualizarEstadoPropiedad(
-      auth.auth.empresaId,
-      Number(body.id),
-      body.estado,
-    )
-    return NextResponse.json(row)
+    try {
+      const row = await actualizarEstadoPropiedad(
+        auth.auth.empresaId,
+        Number(body.id),
+        body.estado,
+      )
+      return NextResponse.json(row)
+    } catch (e) {
+      return respuestaErrorInmobiliaria(e, "Error al actualizar la propiedad")
+    }
   }
 
   if (!body.titulo?.trim() || !body.direccion?.trim()) {
     return NextResponse.json({ error: "Título y dirección son obligatorios" }, { status: 400 })
   }
 
-  const row = await crearPropiedad(auth.auth.empresaId, body)
-  return NextResponse.json(row, { status: 201 })
+  try {
+    const row = await crearPropiedad(auth.auth.empresaId, body)
+    return NextResponse.json(row, { status: 201 })
+  } catch (e) {
+    return respuestaErrorInmobiliaria(e, "Error al crear la propiedad")
+  }
 }

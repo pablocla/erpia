@@ -241,7 +241,8 @@ describe("Batch 4: CLV-10 (Estudio Contable) + G-09 (Inmobiliaria)", () => {
         diferencia: 60_000,
       })
       expect(mockPrisma.contratoAlquiler.updateMany).toHaveBeenCalledWith({
-        where: { id: 33, empresaId: 10 },
+        // bloqueo optimista: solo si sigue activo y con el monto leído
+        where: { id: 33, empresaId: 10, estado: "activo", montoMensual: 300_000 },
         data: expect.objectContaining({ montoMensual: 360_000 }),
       })
       expect(mockPersistSistemaLog).toHaveBeenCalled()

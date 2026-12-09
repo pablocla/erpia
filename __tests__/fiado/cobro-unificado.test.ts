@@ -17,6 +17,8 @@ vi.mock("@/lib/prisma", () => ({
 describe("Cobro Unificado FIFO", () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    // aplicarCobroCliente ahora valida que el cliente sea de la empresa (assertClienteEmpresa)
+    vi.mocked(prisma.cliente.findFirst).mockResolvedValue({ id: 1 } as never)
     vi.spyOn(cobrosService, "registrarCobro").mockResolvedValue({
       reciboId: 1,
       reciboNumero: "REC-000001",

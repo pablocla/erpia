@@ -25,6 +25,19 @@ export interface CAEAData {
   fechaTopeInformar: string
 }
 
+/**
+ * Detecta la respuesta de AFIP "el comprobante ya fue informado/registrado" al informar con CAEA.
+ * Se apoya en el texto de Observaciones/Errors (no hay código único documentado en el repo).
+ */
+export function esComprobanteYaInformado(...partes: unknown[]): boolean {
+  const texto = partes
+    .filter((p) => p != null)
+    .map((p) => (typeof p === "string" ? p : JSON.stringify(p)))
+    .join(" ")
+    .toLowerCase()
+  return /ya\s+(fue\s+|se\s+encuentra\s+|est[aá]\s+|ha\s+sido\s+)?(informad|registrad|rendid)/.test(texto)
+}
+
 export class CAEAService {
   private wsfeUrl: string
 
@@ -107,10 +120,11 @@ export class CAEAService {
         Importe: number
       }>
     }>,
-  ): Promise<{ ok: boolean; errores: string[] }> {
+  ): Promise<{ ok: boolean; errores: string[]; yaInformados: number[] }> {
     const client = await soap.createClientAsync(this.wsfeUrl)
 
     const errores: string[] = []
+    const yaInformados: number[] = []
 
     for (const cbte of comprobantes) {
       try {
@@ -154,14 +168,19 @@ export class CAEAService {
         const resp = result?.FECAEARegInformativoResult?.FeDetResp?.FECAEADetResponse
         const detResp = Array.isArray(resp) ? resp[0] : resp
         if (detResp?.Resultado !== "A") {
-          errores.push(`Cbte ${cbte.cbteDesde}: ${JSON.stringify(detResp?.Observaciones)}`)
+          if (esComprobanteYaInformado(detResp, result?.FECAEARegInformativoResult)) {
+            // AFIP ya tenía este comprobante informado (p. ej. se cortó antes de marcarlo en DB): es éxito
+            yaInformados.push(cbte.cbteDesde)
+          } else {
+            errores.push(`Cbte ${cbte.cbteDesde}: ${JSON.stringify(detResp?.Observaciones ?? result?.FECAEARegInformativoResult?.Errors)}`)
+          }
         }
       } catch (err) {
         errores.push(`Cbte ${cbte.cbteDesde}: ${err instanceof Error ? err.message : String(err)}`)
       }
     }
 
-    return { ok: errores.length === 0, errores }
+    return { ok: errores.length === 0, errores, yaInformados }
   }
 
   /**

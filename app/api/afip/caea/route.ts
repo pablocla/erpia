@@ -80,12 +80,49 @@ export async function POST(request: NextRequest) {
 
     const empresa = await prisma.empresa.findUnique({
       where: { id: ctx.auth.empresaId },
-      select: { cuit: true, certificadoCRT: true, certificadoKEY: true, entornoAfip: true },
+      select: {
+        cuit: true,
+        certificadoCRT: true,
+        certificadoKEY: true,
+        entornoAfip: true,
+        caeaVigente: true,
+        caeaPeriodo: true,
+        caeaQuincena: true,
+        caeaVigDesde: true,
+        caeaVigHasta: true,
+        caeaTopeInformar: true,
+      },
     })
 
     if (!empresa) return NextResponse.json({ error: "Empresa no encontrada" }, { status: 404 })
     if (!empresa.certificadoCRT || !empresa.certificadoKEY) {
       return NextResponse.json({ error: "Certificados AFIP no configurados. Configure los certificados antes de solicitar CAEA." }, { status: 400 })
+    }
+
+    // Si ya hay un CAEA otorgado para la quincena en curso, devolverlo sin pedir otro ni pisarlo
+    const ahora = new Date()
+    const periodoActual = `${ahora.getFullYear()}${String(ahora.getMonth() + 1).padStart(2, "0")}`
+    const quincenaActual = ahora.getDate() <= 15 ? 1 : 2
+    if (
+      empresa.caeaVigente &&
+      empresa.caeaPeriodo === periodoActual &&
+      empresa.caeaQuincena === quincenaActual &&
+      empresa.caeaVigHasta &&
+      ahora <= new Date(empresa.caeaVigHasta)
+    ) {
+      const ymd = (d: Date | null) =>
+        d ? `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}` : ""
+      return NextResponse.json({
+        ok: true,
+        yaOtorgado: true,
+        caea: empresa.caeaVigente,
+        periodo: empresa.caeaPeriodo,
+        quincena: empresa.caeaQuincena,
+        vigDesde: ymd(empresa.caeaVigDesde),
+        vigHasta: ymd(empresa.caeaVigHasta),
+        topeInformar: ymd(empresa.caeaTopeInformar),
+        mensaje: "Ya existe un CAEA otorgado para esta quincena; se devuelve el existente.",
+      })
     }
 
     const entorno = (empresa.entornoAfip as "homologacion" | "produccion") ?? "homologacion"

@@ -156,6 +156,10 @@ export function isAfipNetworkError(err: unknown): boolean {
   return (
     msg.includes("econnrefused") ||
     msg.includes("etimedout") ||
+    msg.includes("econnreset") ||
+    msg.includes("eai_again") ||
+    msg.includes("esockettimedout") ||
+    msg.includes("fetch failed") ||
     msg.includes("enotfound") ||
     msg.includes("socket hang up") ||
     msg.includes("timeout") ||

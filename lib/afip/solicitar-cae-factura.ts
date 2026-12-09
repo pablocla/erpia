@@ -3,7 +3,7 @@
  */
 import QRCode from "qrcode"
 import { prisma } from "@/lib/prisma"
-import { AFIPSoapClient } from "./soap-client"
+import { AFIPSoapClient, type AFIPAuthResponse } from "./soap-client"
 import {
   buildFceOpcionales,
   isFceTipoCbte,
@@ -56,6 +56,7 @@ function generarUrlQR(
   tipoCambio: number,
   tipoDocRec: number,
   nroDocRec: number,
+  tipoCodAut: "E" | "A" = "E",
 ): string {
   const payload = {
     ver: 1,
@@ -69,7 +70,7 @@ function generarUrlQR(
     ctz: tipoCambio,
     tipoDocRec,
     nroDocRec,
-    tipoCodAut: "E",
+    tipoCodAut,
     codAut: Number(cae),
   }
   const base64 = Buffer.from(JSON.stringify(payload)).toString("base64url")
@@ -81,6 +82,63 @@ function parsearFechaCAE(fechaStr: string): Date {
   const month = Number.parseInt(fechaStr.slice(4, 6), 10) - 1
   const day = Number.parseInt(fechaStr.slice(6, 8), 10)
   return new Date(year, month, day)
+}
+
+type VerificacionAutorizacion =
+  | { estado: "autorizado"; codigo: string; tipoCodAut: "E" | "A"; vencimiento: string }
+  | { estado: "no_autorizado" }
+  | { estado: "indeterminado"; motivo: string }
+
+/**
+ * Tras un timeout/corte al pedir CAE, consulta a AFIP si ese número ya quedó autorizado.
+ * - FECompUltimoAutorizado < número → AFIP no lo autorizó → seguro caer a CAEA.
+ * - FECompUltimoAutorizado >= número → puede estar autorizado: se recupera el código con FECompConsultar.
+ * - Si alguna consulta falla o es ambigua → "indeterminado": NO se emite con CAEA (evita doble autorización);
+ *   queda pendiente_cae y el reintento vuelve a consultar.
+ */
+async function verificarAutorizacionEnAfip(
+  soapClient: AFIPSoapClient,
+  auth: AFIPAuthResponse,
+  cuit: string,
+  puntoVenta: number,
+  tipoCbte: number,
+  numero: number,
+  empresaId: number,
+): Promise<VerificacionAutorizacion> {
+  let ultimo: number
+  try {
+    ultimo = await soapClient.consultarUltimoComprobanteEstricto(auth, cuit, puntoVenta, tipoCbte)
+  } catch (e) {
+    return { estado: "indeterminado", motivo: e instanceof Error ? e.message : String(e) }
+  }
+  if (ultimo < numero) return { estado: "no_autorizado" }
+
+  try {
+    const res = (await soapClient.consultarComprobante(
+      auth,
+      cuit,
+      { tipoCbte, puntoVenta, numero },
+      empresaId,
+    )) as {
+      ResultGet?: { CodAutorizacion?: string | number; FchVto?: string; EmisionTipo?: string }
+      Errors?: unknown
+    } | null
+    const rg = res?.ResultGet
+    if (rg?.CodAutorizacion) {
+      return {
+        estado: "autorizado",
+        codigo: String(rg.CodAutorizacion),
+        tipoCodAut: String(rg.EmisionTipo ?? "").toUpperCase().startsWith("CAEA") ? "A" : "E",
+        vencimiento: String(rg.FchVto ?? ""),
+      }
+    }
+    return {
+      estado: "indeterminado",
+      motivo: `AFIP tiene autorizado hasta el nro ${ultimo} pero FECompConsultar no devolvió el código del ${numero}`,
+    }
+  } catch (e) {
+    return { estado: "indeterminado", motivo: e instanceof Error ? e.message : String(e) }
+  }
 }
 
 export async function solicitarCaeFactura(facturaId: number): Promise<SolicitarCaeResult> {
@@ -409,6 +467,85 @@ export async function solicitarCaeFactura(facturaId: number): Promise<SolicitarC
     const msg = err instanceof Error ? err.message : "Error desconocido"
 
     if (isAfipNetworkError(err)) {
+      // El timeout pudo ocurrir DESPUÉS de que AFIP autorizó: confirmar antes de caer a CAEA
+      let verificacion: VerificacionAutorizacion = { estado: "indeterminado", motivo: "sin verificar" }
+      try {
+        const entornoVerif =
+          (empresa.entorno as "homologacion" | "produccion") ??
+          (process.env.AFIP_ENTORNO === "produccion" ? "produccion" : "homologacion")
+        const clienteVerif = new AFIPSoapClient(entornoVerif)
+        const authVerif = await clienteVerif.authenticate(
+          empresa.cuit,
+          empresa.certificadoCRT,
+          empresa.certificadoKEY,
+          "wsfe",
+        )
+        verificacion = await verificarAutorizacionEnAfip(
+          clienteVerif,
+          authVerif,
+          empresa.cuit,
+          factura.puntoVenta,
+          factura.tipoCbte,
+          factura.numero,
+          empresa.id,
+        )
+      } catch (e) {
+        verificacion = { estado: "indeterminado", motivo: e instanceof Error ? e.message : String(e) }
+      }
+
+      if (verificacion.estado === "autorizado") {
+        const tipoDocRecV = cliente?.cuit ? 80 : cliente?.dni ? 96 : 99
+        const nroDocRecV =
+          Number(String(cliente?.cuit || cliente?.dni || "0").replace(/\D/g, "")) || 0
+        const qrUrlV = generarUrlQR(
+          empresa.cuit,
+          factura.tipoCbte,
+          factura.puntoVenta,
+          factura.numero,
+          verificacion.codigo,
+          verificacion.vencimiento,
+          impTotal,
+          factura.monedaOrigen,
+          factura.tipoCambio,
+          tipoDocRecV,
+          nroDocRecV,
+          verificacion.tipoCodAut,
+        )
+        const qrV = await QRCode.toDataURL(qrUrlV)
+        const vtoV = /^\d{8}$/.test(verificacion.vencimiento)
+          ? parsearFechaCAE(verificacion.vencimiento)
+          : null
+        const esCaea = verificacion.tipoCodAut === "A"
+        await prisma.factura.update({
+          where: { id: factura.id },
+          data: {
+            ...(esCaea
+              ? { caea: verificacion.codigo, modalidadAuth: "CAEA", estado: "caea_emitida" }
+              : { cae: verificacion.codigo, estado: "emitida" }),
+            fechaCAE: new Date(),
+            ...(vtoV ? { vencimientoCAE: vtoV } : {}),
+            qrBase64: qrV,
+          },
+        })
+        return {
+          ok: true,
+          cae: verificacion.codigo,
+          qrBase64: qrV,
+          vencimientoCAE: vtoV?.toISOString(),
+        }
+      }
+
+      if (verificacion.estado === "indeterminado") {
+        await prisma.factura.update({
+          where: { id: factura.id },
+          data: { estado: "pendiente_cae" },
+        })
+        return {
+          ok: false,
+          error: `AFIP no disponible y no se pudo confirmar si el comprobante ya fue autorizado (${verificacion.motivo}). Quedó pendiente de CAE; no se emitió con CAEA para no duplicar la autorización.`,
+        }
+      }
+
       const caeaFallback = await emitirConCaeaFactura(facturaId, "fallback")
       if (caeaFallback.ok) return caeaFallback
 

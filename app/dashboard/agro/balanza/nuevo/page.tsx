@@ -28,7 +28,6 @@ export default function NuevoTicketPage() {
 
   const { data: granos } = useAuthFetch<Grano[]>("/api/agro/granos")
   const { data: silos } = useAuthFetch<Silo[]>("/api/agro/silos")
-  const { data: contratosData } = useAuthFetch<{ contratos: Contrato[] }>("/api/agro/contratos?estado=abierto&tipo=compra")
 
   const [saving, setSaving] = useState(false)
   const [form, setForm] = useState({
@@ -46,6 +45,11 @@ export default function NuevoTicketPage() {
     cartaPorteNumero: "",
     observaciones: "",
   })
+
+  // Entrada ↔ contrato de compra, salida ↔ contrato de venta (el server lo valida igual)
+  const { data: contratosData } = useAuthFetch<{ contratos: Contrato[] }>(
+    `/api/agro/contratos?estado=abierto,parcial&tipo=${form.tipo === "salida" ? "venta" : "compra"}&limit=200`
+  )
 
   const pesoBruto = Number(form.pesoBruto) || 0
   const tara = Number(form.tara) || 0

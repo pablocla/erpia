@@ -11,6 +11,7 @@ import {
   calcularCmvNotaCredito,
 } from "@/lib/costos/costo-service"
 import type { AsientoContableData } from "@/lib/types"
+import { siguienteNumeroEmpresa } from "@/lib/numeracion/secuencia-empresa"
 
 type TxClient = Omit<PrismaClient, "$connect" | "$disconnect" | "$on" | "$transaction" | "$use" | "$extends">
 
@@ -23,14 +24,26 @@ async function resolveTipoAsientoId(codigo: string, empresaId: number, tx: TxCli
 }
 
 /**
- * Get next asiento number inside a transaction to prevent race conditions.
+ * Próximo número de asiento de la empresa — secuencia atómica (Agro Fase 0).
+ * Antes: findFirst(max)+1 → dos transacciones concurrentes leían el mismo máximo y
+ * emitían el mismo número. Ahora el incremento toma el lock de la fila de secuencia
+ * (ParametroFiscal "seq:asiento") hasta el commit; el máximo existente actúa de piso
+ * para no repetir números emitidos por otros servicios que todavía usan findFirst+1.
  */
 async function nextNumeroAsiento(tx: TxClient, empresaId: number): Promise<number> {
-  const ultimo = await tx.asientoContable.findFirst({
-    where: { empresaId },
-    orderBy: { numero: "desc" },
+  return siguienteNumeroEmpresa(tx, {
+    empresaId,
+    clave: "seq:asiento",
+    descripcion: "Correlativo de asientos contables",
+    maxActual: async () => {
+      const ultimo = await tx.asientoContable.findFirst({
+        where: { empresaId },
+        orderBy: { numero: "desc" },
+        select: { numero: true },
+      })
+      return ultimo?.numero ?? 0
+    },
   })
-  return (ultimo?.numero ?? 0) + 1
 }
 
 export class AsientoService {

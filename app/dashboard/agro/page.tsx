@@ -11,9 +11,10 @@ import { useToast } from "@/hooks/use-toast"
 import {
   Wheat, Truck, TrendingUp, TrendingDown,
   FileText, DollarSign, BarChart3, Layers,
-  ArrowUpRight, RefreshCcw, CloudSun, Leaf, ShieldCheck,
+  ArrowUpRight, RefreshCcw, Leaf, ShieldCheck,
 } from "lucide-react"
 import Link from "next/link"
+import { ProximamenteCard } from "@/components/agro/proximamente-card"
 
 interface StockGrano {
   nombre: string
@@ -41,33 +42,6 @@ interface DashboardData {
   pizarra: PizarraItem[]
 }
 
-interface ClimaLote {
-  loteId: number
-  lote: string
-  hasCoords: boolean
-  lluvia5d: number | null
-  forecast: Array<{ date: string; lluviaMm: number; tMax: number; tMin: number }>
-  fuente: string
-}
-
-interface ClimaData {
-  generatedAt: string
-  lotes: ClimaLote[]
-}
-
-interface NdviData {
-  generatedAt: string
-  promedioNdvi: number
-  lotes: Array<{
-    loteId: number
-    lote: string
-    cultivo: string
-    ndvi: number
-    estado: "excelente" | "bueno" | "atencion" | "critico"
-    fuente: string
-  }>
-}
-
 const ARS = (v: number) => new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 }).format(v)
 const NUM = (v: number, d = 1) => new Intl.NumberFormat("es-AR", { minimumFractionDigits: d, maximumFractionDigits: d }).format(v)
 
@@ -75,8 +49,6 @@ export default function AgroDashboardPage() {
   const { toast } = useToast()
   const { data, isLoading, mutate } = useAuthFetch<DashboardData>("/api/agro/dashboard", { refreshInterval: 120000 })
   const { data: pizarraData, mutate: mutatePizarra } = useAuthFetch<PizarraItem[]>("/api/agro/pizarra", { refreshInterval: 300000 })
-  const { data: clima } = useAuthFetch<ClimaData>("/api/agro/clima", { refreshInterval: 900000 })
-  const { data: ndvi } = useAuthFetch<NdviData>("/api/agro/ndvi", { refreshInterval: 1800000 })
 
   const [refreshing, setRefreshing] = useState(false)
 
@@ -263,89 +235,10 @@ export default function AgroDashboardPage() {
         </Card>
       </div>
 
-      {/* Agricultura 4.0 */}
+      {/* Agricultura 4.0 — sin backend todavía (Agro Fase 0): no se consultan APIs inexistentes */}
       <div className="grid gap-6 lg:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <CloudSun className="h-5 w-5 text-sky-600" />
-              Clima por campo (Open-Meteo)
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            {(clima?.lotes ?? []).length === 0 ? (
-              <p className="text-sm text-muted-foreground">Sin lotes geolocalizados. Cargue lat/lon en Lotes.</p>
-            ) : (
-              <div className="space-y-3">
-                {clima?.lotes.map((l) => {
-                  const maxLluvia = Math.max(...(l.forecast.map((d) => d.lluviaMm).concat([1])))
-                  return (
-                    <div key={l.loteId} className="rounded-lg border p-3">
-                      <div className="flex items-center justify-between mb-2">
-                        <p className="font-medium text-sm">{l.lote}</p>
-                        <Badge variant="outline" className="text-xs">{l.lluvia5d == null ? "Sin datos" : `${NUM(l.lluvia5d, 1)} mm / 5d`}</Badge>
-                      </div>
-                      <div className="flex gap-1">
-                        {l.forecast.slice(0, 5).map((d) => (
-                          <div key={d.date} className="flex-1">
-                            <div className="h-14 rounded bg-sky-50 relative overflow-hidden border border-sky-100">
-                              <div
-                                className="absolute bottom-0 left-0 right-0 bg-sky-400/70 transition-all"
-                                style={{ height: `${Math.round((d.lluviaMm / maxLluvia) * 100)}%` }}
-                              />
-                            </div>
-                            <p className="text-[10px] text-center mt-1 text-muted-foreground">{new Date(d.date).toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit" })}</p>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )
-                })}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Leaf className="h-5 w-5 text-[var(--status-success)]" />
-              Salud de cultivo (NDVI)
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            {(ndvi?.lotes ?? []).length === 0 ? (
-              <p className="text-sm text-muted-foreground">Sin lotes para evaluar NDVI.</p>
-            ) : (
-              <div className="space-y-3">
-                <div className="rounded-md bg-muted px-3 py-2 text-sm">
-                  NDVI promedio: <span className="font-semibold">{NUM(ndvi?.promedioNdvi ?? 0, 3)}</span>
-                  <Badge variant="outline" className="ml-2 text-[10px]">MVP</Badge>
-                </div>
-                {ndvi?.lotes.map((l) => {
-                  const pct = Math.round(l.ndvi * 100)
-                  const tone =
-                    l.estado === "excelente" ? "bg-[var(--status-success)]" :
-                    l.estado === "bueno" ? "bg-lime-500" :
-                    l.estado === "atencion" ? "bg-amber-500" : "bg-red-500"
-                  return (
-                    <div key={l.loteId} className="rounded-lg border p-3">
-                      <div className="flex items-center justify-between mb-1">
-                        <p className="font-medium text-sm">{l.lote}</p>
-                        <Badge variant={l.estado === "critico" ? "destructive" : "secondary"} className="text-xs capitalize">{l.estado}</Badge>
-                      </div>
-                      <p className="text-xs text-muted-foreground mb-2">{l.cultivo}</p>
-                      <div className="h-2 rounded bg-muted overflow-hidden">
-                        <div className={`h-full ${tone}`} style={{ width: `${pct}%` }} />
-                      </div>
-                      <p className="text-xs text-muted-foreground mt-1">NDVI {NUM(l.ndvi, 3)} ({pct}%)</p>
-                    </div>
-                  )
-                })}
-              </div>
-            )}
-          </CardContent>
-        </Card>
+        <ProximamenteCard titulo="Clima por campo" descripcion="Pronóstico por lote geolocalizado: próximamente." />
+        <ProximamenteCard titulo="Salud de cultivo (NDVI)" descripcion="Índices satelitales por lote: próximamente." />
       </div>
 
       {/* Accesos rápidos */}
@@ -355,7 +248,7 @@ export default function AgroDashboardPage() {
           { href: "/dashboard/agro/contratos", label: "Contratos", desc: "Cereales", icon: FileText },
           { href: "/dashboard/agro/liquidaciones", label: "Liquidaciones", desc: "A productores", icon: DollarSign },
           { href: "/dashboard/agro/lotes", label: "Lotes / Campos", desc: "Agricultura 4.0", icon: Wheat },
-          { href: "/dashboard/agro/carta-porte", label: "Carta de Porte", desc: "CPE AFIP", icon: ShieldCheck },
+          { href: "/dashboard/agro/carta-porte", label: "Carta de Porte", desc: "wscpe próximamente", icon: ShieldCheck },
           { href: "/dashboard/agro/productor", label: "Portal Productor", desc: "Saldos y liquidaciones", icon: Layers },
           { href: "/dashboard/agro/cannabis", label: "Cultivo regulado", desc: "Trazabilidad REPROCANN", icon: Leaf },
         ].map((item) => (

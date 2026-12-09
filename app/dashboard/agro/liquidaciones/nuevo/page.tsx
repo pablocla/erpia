@@ -24,7 +24,7 @@ export default function NuevaLiquidacionPage() {
   const router = useRouter()
   const { toast } = useToast()
 
-  const { data: contratosData } = useAuthFetch<{ contratos: Contrato[] }>("/api/agro/contratos?estado=abierto&tipo=compra&limit=200")
+  const { data: contratosData } = useAuthFetch<{ contratos: Contrato[] }>("/api/agro/contratos?estado=abierto,parcial,cerrado&tipo=compra&limit=200")
   const { data: proveedores } = useAuthFetch<{ proveedores: Proveedor[] }>("/api/proveedores?limit=200")
 
   const [saving, setSaving] = useState(false)

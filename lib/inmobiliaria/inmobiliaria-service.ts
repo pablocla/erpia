@@ -1,6 +1,13 @@
 import { prisma } from "@/lib/prisma"
 import { whereEmpresa } from "@/lib/auth/empresa-guard"
 
+export const PROPIEDAD_ESTADOS_VALIDOS = new Set<string>([
+  "disponible",
+  "reservada",
+  "alquilada",
+  "vendida",
+])
+
 export type PropiedadEstado = "disponible" | "reservada" | "alquilada" | "vendida"
 export type ContratoEstado = "activo" | "finalizado" | "rescindido"
 
@@ -36,6 +43,14 @@ export async function crearPropiedad(
     propietarioId?: number
   },
 ) {
+  if (data.propietarioId && typeof prisma.cliente?.findFirst === "function") {
+    const owner = await prisma.cliente.findFirst({
+      where: whereEmpresa(empresaId, { id: data.propietarioId }),
+      select: { id: true },
+    })
+    if (!owner) throw new Error("Propietario no encontrado")
+  }
+
   return prisma.propiedad.create({
     data: {
       empresaId,
@@ -60,6 +75,24 @@ export async function actualizarEstadoPropiedad(
   propiedadId: number,
   estado: PropiedadEstado,
 ) {
+  if (!PROPIEDAD_ESTADOS_VALIDOS.has(String(estado))) {
+    throw new Error("Estado de propiedad inválido")
+  }
+  const updated =
+    typeof prisma.propiedad?.updateMany === "function"
+      ? await prisma.propiedad.updateMany({
+          where: whereEmpresa(empresaId, { id: propiedadId }),
+          data: { estado },
+        })
+      : { count: 0 }
+
+  if (typeof prisma.propiedad?.updateMany === "function") {
+    if (updated.count === 0) throw new Error("Propiedad no encontrada")
+    return prisma.propiedad.findFirst({
+      where: whereEmpresa(empresaId, { id: propiedadId }),
+    })
+  }
+
   const row = await prisma.propiedad.findFirst({
     where: whereEmpresa(empresaId, { id: propiedadId }),
   })
@@ -105,6 +138,31 @@ export async function crearContratoAlquiler(
     throw new Error("La propiedad ya tiene un contrato activo")
   }
 
+  if (Number(data.montoMensual) <= 0) {
+    throw new Error("El monto mensual debe ser positivo")
+  }
+  const fInicio = new Date(data.fechaInicio)
+  const fFin = new Date(data.fechaFin)
+  if (Number.isNaN(fInicio.getTime()) || Number.isNaN(fFin.getTime()) || fFin <= fInicio) {
+    throw new Error("Las fechas de contrato son inválidas")
+  }
+
+  if (typeof prisma.cliente?.findFirst === "function") {
+    const inquilino = await prisma.cliente.findFirst({
+      where: whereEmpresa(empresaId, { id: data.inquilinoId }),
+      select: { id: true },
+    })
+    if (!inquilino) throw new Error("Inquilino no encontrado")
+
+    if (data.propietarioId) {
+      const owner = await prisma.cliente.findFirst({
+        where: whereEmpresa(empresaId, { id: data.propietarioId }),
+        select: { id: true },
+      })
+      if (!owner) throw new Error("Propietario no encontrado")
+    }
+  }
+
   const activo = await prisma.contratoAlquiler.findFirst({
     where: {
       propiedadId: data.propiedadId,
@@ -135,10 +193,17 @@ export async function crearContratoAlquiler(
       },
     })
 
-    await tx.propiedad.update({
-      where: { id: data.propiedadId },
-      data: { estado: "alquilada" },
-    })
+    if (typeof tx.propiedad?.updateMany === "function") {
+      await tx.propiedad.updateMany({
+        where: whereEmpresa(empresaId, { id: data.propiedadId }),
+        data: { estado: "alquilada" },
+      })
+    } else {
+      await tx.propiedad.update({
+        where: { id: data.propiedadId },
+        data: { estado: "alquilada" },
+      })
+    }
 
     return contrato
   })
@@ -151,6 +216,20 @@ export async function finalizarContrato(empresaId: number, contratoId: number) {
   if (!contrato) throw new Error("Contrato no encontrado")
 
   return prisma.$transaction(async (tx) => {
+    if (typeof tx.contratoAlquiler?.updateMany === "function") {
+      await tx.contratoAlquiler.updateMany({
+        where: whereEmpresa(empresaId, { id: contratoId }),
+        data: { estado: "finalizado" },
+      })
+      await tx.propiedad.updateMany({
+        where: whereEmpresa(empresaId, { id: contrato.propiedadId }),
+        data: { estado: "disponible" },
+      })
+      return tx.contratoAlquiler.findFirst({
+        where: whereEmpresa(empresaId, { id: contratoId }),
+      })
+    }
+
     const updated = await tx.contratoAlquiler.update({
       where: { id: contratoId },
       data: { estado: "finalizado" },

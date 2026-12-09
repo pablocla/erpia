@@ -6,6 +6,7 @@ import {
   finalizarContrato,
   listarContratos,
 } from "@/lib/inmobiliaria/inmobiliaria-service"
+import { aplicarAjusteContratoAlquiler } from "@/lib/inmobiliaria/alquileres-service"
 
 export async function GET(request: NextRequest) {
   const auth = await getAuthContext(request)
@@ -38,6 +39,22 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(row)
     } catch (e) {
       const msg = e instanceof Error ? e.message : "Error al finalizar"
+      return NextResponse.json({ error: msg }, { status: 400 })
+    }
+  }
+
+  if (body.action === "ajustar" && body.id) {
+    try {
+      const indiceRaw = String(body.indice ?? "ICL").toUpperCase()
+      const indice = indiceRaw === "IPC" || indiceRaw === "FIJO" ? indiceRaw : "ICL"
+      const res = await aplicarAjusteContratoAlquiler(auth.auth.empresaId, Number(body.id), {
+        indice,
+        porcentajeAjuste: Number(body.porcentajeAjuste),
+        motivo: typeof body.motivo === "string" ? body.motivo : undefined,
+      })
+      return NextResponse.json({ ok: true, ...res })
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : "Error al ajustar contrato"
       return NextResponse.json({ error: msg }, { status: 400 })
     }
   }

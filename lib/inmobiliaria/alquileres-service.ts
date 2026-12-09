@@ -288,3 +288,74 @@ export async function alertarAlquileresImpagos(): Promise<{ avisados: number }> 
 
   return { avisados }
 }
+
+/**
+ * Calcula el ajuste de canon de alquiler por índice (ICL / IPC / fijo).
+ */
+export function calcularAjusteAlquiler(
+  montoActual: number,
+  porcentajeAjuste: number,
+): {
+  montoAnterior: number
+  porcentajeAjuste: number
+  montoNuevo: number
+  diferencia: number
+} {
+  const anterior = Math.round((Number(montoActual) || 0) * 100) / 100
+  const pct = Number(porcentajeAjuste)
+  if (anterior <= 0) throw new Error("Monto actual inválido")
+  if (!Number.isFinite(pct) || pct <= 0 || pct > 500) {
+    throw new Error("Porcentaje de ajuste inválido (debe ser > 0 y <= 500%)")
+  }
+
+  const montoNuevo = Math.round(anterior * (1 + pct / 100))
+  return {
+    montoAnterior: anterior,
+    porcentajeAjuste: pct,
+    montoNuevo,
+    diferencia: Math.round((montoNuevo - anterior) * 100) / 100,
+  }
+}
+
+export async function aplicarAjusteContratoAlquiler(
+  empresaId: number,
+  contratoId: number,
+  input: {
+    indice: "ICL" | "IPC" | "FIJO"
+    porcentajeAjuste: number
+    motivo?: string
+  },
+) {
+  const contrato = await prisma.contratoAlquiler.findFirst({
+    where: { id: contratoId, empresaId, estado: "activo" },
+  })
+  if (!contrato) throw new Error("Contrato activo no encontrado")
+
+  const calc = calcularAjusteAlquiler(Number(contrato.montoMensual), input.porcentajeAjuste)
+  const fechaIso = new Date().toISOString().slice(0, 10)
+  const notaAjuste = `[Ajuste ${input.indice} +${calc.porcentajeAjuste}% (${fechaIso}): ${calc.montoAnterior} -> ${calc.montoNuevo}${input.motivo ? ` · ${input.motivo}` : ""}]`
+  const nuevasObs = [contrato.observaciones, notaAjuste].filter(Boolean).join(" ")
+
+  await prisma.contratoAlquiler.updateMany({
+    where: { id: contratoId, empresaId },
+    data: {
+      montoMensual: calc.montoNuevo,
+      observaciones: nuevasObs,
+    },
+  })
+
+  await persistSistemaLog({
+    empresaId,
+    severidad: "info",
+    categoria: "inmobiliaria",
+    contexto: "inmo.ajuste_alquiler",
+    mensaje: `Ajuste ${input.indice} contrato #${contratoId}: ${calc.montoAnterior} -> ${calc.montoNuevo}`,
+    metadata: { contratoId, ...calc, indice: input.indice },
+  })
+
+  return {
+    contratoId,
+    indice: input.indice,
+    ...calc,
+  }
+}

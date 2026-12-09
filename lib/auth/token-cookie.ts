@@ -1,5 +1,18 @@
 /** Cookie legible por middleware para rutas SSR (/claver-cloud). */
 export const AUTH_TOKEN_COOKIE = "claver_token"
+export const AUTH_TOKEN_COOKIE_MAX_AGE = 60 * 60 * 24 * 7
+
+export function buildAuthCookieOptions(
+  isProd = process.env.NODE_ENV === "production",
+) {
+  return {
+    path: "/",
+    maxAge: AUTH_TOKEN_COOKIE_MAX_AGE,
+    sameSite: "lax" as const,
+    secure: isProd,
+    httpOnly: false,
+  }
+}
 
 function cookieSecureFlag(): string {
   return typeof location !== "undefined" && location.protocol === "https:" ? "; Secure" : ""
@@ -7,8 +20,7 @@ function cookieSecureFlag(): string {
 
 export function setAuthTokenCookie(token: string) {
   if (typeof document === "undefined") return
-  const maxAge = 60 * 60 * 24 * 7
-  document.cookie = `${AUTH_TOKEN_COOKIE}=${encodeURIComponent(token)}; path=/; max-age=${maxAge}; SameSite=Lax${cookieSecureFlag()}`
+  document.cookie = `${AUTH_TOKEN_COOKIE}=${encodeURIComponent(token)}; path=/; max-age=${AUTH_TOKEN_COOKIE_MAX_AGE}; SameSite=Lax${cookieSecureFlag()}`
 }
 
 export function clearAuthTokenCookie() {

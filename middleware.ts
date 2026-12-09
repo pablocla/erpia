@@ -46,7 +46,7 @@ const STATIC_EXT = /\.(ico|png|jpg|jpeg|svg|webp|avif|woff2?|ttf|css|js|map)$/i
 
 // Encode the secret once at module level
 function getSecret() {
-  const raw = process.env.JWT_SECRET
+  const raw = process.env.JWT_SECRET?.trim()
   if (!raw && process.env.NODE_ENV === "production") {
     throw new Error("JWT_SECRET no configurado en producción")
   }
@@ -91,6 +91,7 @@ export async function middleware(request: NextRequest) {
       } catch {
         const loginUrl = new URL("/login", request.url)
         loginUrl.searchParams.set("next", pathname)
+        loginUrl.searchParams.set("session_expired", "1")
         const response = NextResponse.redirect(loginUrl)
         response.cookies.set(AUTH_TOKEN_COOKIE, "", { path: "/", maxAge: 0 })
         return response

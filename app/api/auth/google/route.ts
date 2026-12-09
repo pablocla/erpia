@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { authenticateWithGoogle } from "@/lib/auth/google-auth-service"
 import { checkRateLimit } from "@/lib/auth/rate-limiter"
+import { AUTH_TOKEN_COOKIE, buildAuthCookieOptions } from "@/lib/auth/token-cookie"
 
 /**
  * POST /api/auth/google
@@ -64,7 +65,7 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    return NextResponse.json({
+    const res = NextResponse.json({
       success: true,
       token: result.token,
       usuario: result.usuario,
@@ -72,6 +73,8 @@ export async function POST(request: NextRequest) {
       activatedInvite: result.activatedInvite ?? false,
       onboarding: result.onboarding ?? null,
     })
+    res.cookies.set(AUTH_TOKEN_COOKIE, result.token, buildAuthCookieOptions())
+    return res
   } catch (error) {
     console.error("[Google Auth] Error:", error)
     return NextResponse.json(

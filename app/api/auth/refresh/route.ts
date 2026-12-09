@@ -8,6 +8,7 @@ import { decodeJwt, SignJWT, jwtVerify } from "jose"
 import { prisma } from "@/lib/prisma"
 import { checkRateLimit } from "@/lib/auth/rate-limiter"
 import { getEncodedJwtSecret } from "@/lib/auth/jwt-secret"
+import { AUTH_TOKEN_COOKIE, buildAuthCookieOptions } from "@/lib/auth/token-cookie"
 
 export async function POST(request: NextRequest) {
   // Rate limit refresh attempts
@@ -74,7 +75,7 @@ export async function POST(request: NextRequest) {
       .setExpirationTime("24h")
       .sign(jwtSecret)
 
-    return NextResponse.json({
+    const res = NextResponse.json({
       token: newToken,
       usuario: {
         id: usuario.id,
@@ -84,6 +85,8 @@ export async function POST(request: NextRequest) {
         empresaId: usuario.empresaId,
       },
     })
+    res.cookies.set(AUTH_TOKEN_COOKIE, newToken, buildAuthCookieOptions())
+    return res
   } catch (error) {
     console.error("Error en refresh:", error)
     return NextResponse.json({ error: "Error al renovar sesión" }, { status: 500 })

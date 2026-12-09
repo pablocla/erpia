@@ -2,7 +2,7 @@
 
 import type React from "react"
 
-import { Suspense, useEffect, useState } from "react"
+import { Suspense, useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import { Eye, EyeOff, PlayCircle } from "lucide-react"
@@ -14,7 +14,7 @@ import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { BrandLogo } from "@/components/marketing/brand-logo"
 import { DEMO_ADMIN_EMAIL, DEMO_ADMIN_PASSWORD, CLAVER_GROUP } from "@/lib/brand"
-import { resolvePostLoginPathAsync } from "@/lib/auth/home-redirect"
+import { getHomePathForRol, resolvePostLoginPathAsync } from "@/lib/auth/home-redirect"
 import { activarRegisterHref, mensajeActivarTrial, resolveActivarIntent } from "@/lib/comercial/activar-intent"
 import { activarProductoDesdeIntent } from "@/lib/comercial/activar-intent-client"
 import { LocaleFlagToggle } from "@/components/locale-flag-toggle"
@@ -25,10 +25,12 @@ function LoginPageContent() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const activarParam = searchParams.get("activar")
-  const activarIntent = resolveActivarIntent(activarParam)
+  const activarIntent = useMemo(() => resolveActivarIntent(activarParam), [activarParam])
+  const sessionExpiredParam = searchParams.get("session_expired") === "1"
   const nextPath = activarIntent?.landingPath ?? searchParams.get("next")
   const { login, loginConToken, loginConGoogle, logout, cargando: cargandoSesion, autenticado, token, usuario } = useAuth()
 
+  const redirectingRef = useRef(false)
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [showPassword, setShowPassword] = useState(false)
@@ -38,28 +40,50 @@ function LoginPageContent() {
   const [sesionColgada, setSesionColgada] = useState(false)
 
   async function goAfterAuth(sessionToken: string, rol: string, email?: string | null, goldenPath?: string) {
-    setAuthTokenCookie(sessionToken)
-    let dest = goldenPath ?? nextPath
-    if (activarParam && activarIntent) {
-      const r = await activarProductoDesdeIntent(sessionToken, activarParam)
-      if (r.landingPath) dest = r.landingPath
+    if (redirectingRef.current) return
+    redirectingRef.current = true
+    try {
+      setAuthTokenCookie(sessionToken)
+      let dest = goldenPath ?? nextPath
+      if (activarParam && activarIntent) {
+        const r = await activarProductoDesdeIntent(sessionToken, activarParam)
+        if (r.landingPath) dest = r.landingPath
+      }
+      const final = await resolvePostLoginPathAsync(sessionToken, rol, dest, email)
+      const safeFinal = !final || final.startsWith("/login") ? getHomePathForRol(rol) : final
+      window.location.assign(safeFinal)
+    } catch (err) {
+      redirectingRef.current = false
+      throw err
     }
-    const final = await resolvePostLoginPathAsync(sessionToken, rol, dest, email)
-    router.replace(final)
   }
 
   useEffect(() => {
-    if (cargandoSesion || !autenticado || !token || !usuario) return
+    if (!sessionExpiredParam) return
+    redirectingRef.current = false
+    logout()
+    setError("Tu sesión venció o no se pudo validar. Iniciá sesión nuevamente.")
+    if (typeof window !== "undefined") {
+      const url = new URL(window.location.href)
+      url.searchParams.delete("session_expired")
+      window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`)
+    }
+  }, [sessionExpiredParam, logout])
+
+  useEffect(() => {
+    if (cargandoSesion || !autenticado || !token || !usuario || redirectingRef.current || sessionExpiredParam) return
     void (async () => {
       try {
         await goAfterAuth(token, usuario.rol, usuario.email)
       } catch {
+        redirectingRef.current = false
         logout()
+        setError("No pudimos abrir tu sesión automáticamente. Iniciá sesión de nuevo.")
       }
     })()
     // goAfterAuth cierra sobre next/activar; el efecto solo dispara al hidratar sesión.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cargandoSesion, autenticado, token, usuario, nextPath, router, activarParam, activarIntent, logout])
+  }, [cargandoSesion, autenticado, token, usuario, nextPath, activarParam, activarIntent, sessionExpiredParam, logout])
 
   useEffect(() => {
     if (!(cargandoSesion || (autenticado && token))) {
@@ -92,6 +116,7 @@ function LoginPageContent() {
                 variant="outline"
                 className="w-full min-h-[44px]"
                 onClick={() => {
+                  redirectingRef.current = false
                   logout()
                   setSesionColgada(false)
                 }}
@@ -131,7 +156,12 @@ function LoginPageContent() {
     }
 
     if (resultado.success && resultado.usuario && resultado.token) {
-      await goAfterAuth(resultado.token, resultado.usuario.rol, resultado.usuario.email)
+      try {
+        await goAfterAuth(resultado.token, resultado.usuario.rol, resultado.usuario.email)
+      } catch {
+        setError("No pudimos abrir tu panel. Probá reintentar.")
+        setEnviandoLogin(false)
+      }
     } else {
       setError(resultado.error || "Error al iniciar sesión")
       setEnviandoLogin(false)
@@ -157,6 +187,8 @@ function LoginPageContent() {
             "Error al iniciar sesión con Google. Si te invitaron, usá el mismo email de la invitación.",
         )
       }
+    } catch {
+      setError("Error al iniciar sesión con Google. Probá de nuevo.")
     } finally {
       setEnviandoGoogle(false)
     }

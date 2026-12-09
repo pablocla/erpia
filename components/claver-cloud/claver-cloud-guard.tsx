@@ -47,6 +47,7 @@ export function ClaverCloudGuard({ children }: { children: React.ReactNode }) {
       try {
         const res = await fetch("/api/claver/analista/status", {
           headers: { Authorization: `Bearer ${token}` },
+          signal: AbortSignal.timeout(8000),
         })
 
         const data = (await res.json().catch(() => ({}))) as {
@@ -73,7 +74,7 @@ export function ClaverCloudGuard({ children }: { children: React.ReactNode }) {
 
         if (decision.action === "login") {
           clearClientSession()
-          router.replace(`/login?next=${encodeURIComponent(loginNextRef.current)}`)
+          window.location.assign(`/login?next=${encodeURIComponent(loginNextRef.current)}&session_expired=1`)
           return
         }
 

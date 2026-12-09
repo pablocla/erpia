@@ -95,9 +95,11 @@ export function useAuth() {
           window.location.href = "/login"
         }
       } catch (error) {
-        // Fallback a usuario cacheado en Zustand para soporte offline / recargas rápidas
+        // En /login no restaurar usuario cacheado para evitar loops de redirección si /api/auth/me falla
+        const onLoginPage =
+          typeof window !== "undefined" && window.location.pathname.startsWith("/login")
         const cachedUser = useAuthStore.getState().user
-        if (cachedUser && tokenActual) {
+        if (!onLoginPage && cachedUser && tokenActual) {
           setUsuario({
             id: Number(cachedUser.id) || 0,
             email: cachedUser.email,
@@ -116,6 +118,22 @@ export function useAuth() {
   )
 
   useEffect(() => {
+    const isRejectedOnLogin =
+      typeof window !== "undefined" &&
+      window.location.pathname.startsWith("/login") &&
+      new URLSearchParams(window.location.search).get("session_expired") === "1"
+
+    if (isRejectedOnLogin) {
+      sessionGenRef.current += 1
+      clearSessionLocal()
+      sessionStorage.removeItem("claver-cloud-verified")
+      sessionStorage.removeItem("claver_analyst_token")
+      sessionStorage.removeItem("claver_analyst_user")
+      sessionStorage.removeItem("claver_preview_home")
+      setCargando(false)
+      return
+    }
+
     const tokenGuardado = localStorage.getItem("token")
     if (tokenGuardado) {
       setAuthTokenCookie(tokenGuardado)
@@ -125,7 +143,7 @@ export function useAuth() {
     } else {
       setCargando(false)
     }
-  }, [cargarUsuario])
+  }, [cargarUsuario, clearSessionLocal])
 
   const intentarRefresh = async (tokenExpirado: string, gen: number): Promise<boolean> => {
     try {
@@ -177,20 +195,18 @@ export function useAuth() {
     return { success: false, error: data.error }
   }
 
-  const logout = () => {
+  const logout = useCallback(() => {
     sessionGenRef.current += 1
-    localStorage.removeItem("token")
-    sessionStorage.removeItem("claver-cloud-verified")
-    sessionStorage.removeItem("claver_analyst_token")
-    sessionStorage.removeItem("claver_analyst_user")
-    sessionStorage.removeItem("claver_preview_home")
-    clearAuthTokenCookie()
-    setToken(null)
-    setUsuario(null)
-    useAuthStore.getState().logout()
-  }
+    clearSessionLocal()
+    if (typeof window !== "undefined") {
+      sessionStorage.removeItem("claver-cloud-verified")
+      sessionStorage.removeItem("claver_analyst_token")
+      sessionStorage.removeItem("claver_analyst_user")
+      sessionStorage.removeItem("claver_preview_home")
+    }
+  }, [clearSessionLocal])
 
-  const loginConToken = (tokenNuevo: string, usuarioData: Usuario) => {
+  const loginConToken = useCallback((tokenNuevo: string, usuarioData: Usuario) => {
     // Invalida cualquier /api/auth/me en vuelo de un token viejo
     sessionGenRef.current += 1
     localStorage.setItem("token", tokenNuevo)
@@ -199,7 +215,7 @@ export function useAuth() {
     setUsuario(usuarioData)
     useAuthStore.getState().login(tokenNuevo, toAuthUser(usuarioData))
     setCargando(false)
-  }
+  }, [])
 
   const loginConGoogle = async (
     idToken: string,

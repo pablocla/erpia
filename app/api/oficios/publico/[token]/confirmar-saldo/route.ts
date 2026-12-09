@@ -32,7 +32,11 @@ export async function POST(
     })
 
     if (!result.ok) {
-      const status = result.error.includes("no está configurado") ? 503 : 400
+      const status = result.error.includes("no está configurado")
+        ? 503
+        : result.error === "Trabajo no encontrado"
+          ? 404
+          : 400
       return NextResponse.json({ ok: false, error: result.error }, { status })
     }
 

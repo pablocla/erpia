@@ -14,6 +14,19 @@ describe("tenant-classification (clientes reales vs demos y MP)", () => {
     expect(isAutoDemoTenant({ usuarioEmail: "demo-123@claver.com.ar", nombre: "X" })).toBe(true)
     expect(isAutoDemoTenant({ email: "testing@claver.com.ar", nombre: "Admin Testing" })).toBe(true)
     expect(isAutoDemoTenant({ nombre: "Bar Demo Centro" })).toBe(true)
+    expect(isAutoDemoTenant({ nombre: "[DEMO FALLIDA] 174", email: "failed-demo-174@claver.com.ar", cuit: "20-6e2c1de9-0" })).toBe(true)
+    expect(isAutoDemoTenant({ nombre: "[QA DEMO] Oficios & Obras 89654857", email: "qa-done-89654857@claver.com.ar", cuit: "20-89654857-0" })).toBe(true)
+    expect(isAutoDemoTenant({ nombre: "Demo — Veterinaria" })).toBe(true)
+  })
+
+  it("no marca como demo un CUIT numérico real de 8 dígitos", () => {
+    expect(
+      isAutoDemoTenant({
+        nombre: "Ferretería San Martín",
+        cuit: "20-30123456-0",
+        email: "contacto@ferreteria.com.ar",
+      }),
+    ).toBe(false)
   })
 
   it("nunca marca como demo a un cliente con suscripción MP autorizada o pago confirmado", () => {

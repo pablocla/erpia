@@ -32,10 +32,10 @@ export interface TenantClassificationResult {
   mpEstadoLabel: string
 }
 
-const DEMO_EMAIL_RE = /^demo(?:-[a-z0-9-]+)?@claver\.com\.ar$/i
+const DEMO_EMAIL_RE = /^(?:demo|failed-demo|qa-done)(?:-[a-z0-9-]+)?@claver\.com\.ar$/i
 const GENERIC_DEMO_EMAIL_RE = /^demo@/i
-const DEMO_CUIT_RE = /^DEMO-(AUTO|BAR|AGENCIA|VET|TIENDA)/i
-const DEMO_NOMBRE_RE = /^(bar demo|agencia demo|demo\s|asociaci[oó]n demo)/i
+const DEMO_CUIT_RE = /^(?:DEMO-(AUTO|BAR|AGENCIA|VET|TIENDA)|20-(?=.*[a-f])[0-9a-f]{8}-0)/i
+const DEMO_NOMBRE_RE = /^(?:\[(?:demo|qa\s+demo)[^\]]*\]|bar demo|agencia demo|demo\s|demo\s*[—–-]|asociaci[oó]n demo)/i
 
 function normalize(val?: string | null): string {
   return (val ?? "").trim()

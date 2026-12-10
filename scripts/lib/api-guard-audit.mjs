@@ -79,6 +79,7 @@ export const FILE_GUARD_PATTERNS = [
   "verifyPollAuth",
   "getAgentContext",
   "verifyWorkerSecret",
+  "verifyDeviceKey",
 ]
 
 /**

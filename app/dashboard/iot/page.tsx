@@ -18,6 +18,7 @@ import { useKeyboardShortcuts, erpShortcuts } from "@/hooks/use-keyboard-shortcu
 import { PageShell, PageHeader, KpiStrip, StatusBadge } from "@/components/layout"
 import { iotNivelVariant, iotNivelLabel, iotCalidadVariant, iotCalidadLabel, activoVariant, activoLabel } from "@/lib/ui/status-map"
 import { cn } from "@/lib/utils"
+import { AmbienteSalaCard } from "@/components/iot/ambiente-sala-card"
 
 interface LecturaIoT {
   id: number
@@ -331,6 +332,8 @@ export default function IoTPage() {
 
       {/* KPIs */}
       <KpiStrip items={kpiItems} columns={4} />
+
+      <AmbienteSalaCard />
 
       {/* Alertas críticas destacadas */}
       {alertasCriticas > 0 && (

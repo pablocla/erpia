@@ -13,6 +13,7 @@ import { useAuthFetch } from "@/hooks/use-auth-fetch"
 import { authFetch } from "@/lib/stores"
 import { useToast } from "@/hooks/use-toast"
 import { PageShell, PageHeader, KpiStrip } from "@/components/layout"
+import { AmbienteSalaCard } from "@/components/iot/ambiente-sala-card"
 import {
   Leaf, FlaskConical, Sprout, DollarSign, ShieldCheck,
   ArrowUpRight, Beaker, Layers, AlertTriangle,
@@ -174,6 +175,8 @@ export default function CannabisDashboardPage() {
       />
 
       <KpiStrip items={kpiItems} columns={4} />
+
+      <AmbienteSalaCard />
 
       {/* Compliance REPROCANN */}
       <Card className="border-[var(--status-success-border)] bg-[var(--status-success-muted)]">

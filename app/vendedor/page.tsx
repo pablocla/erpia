@@ -267,11 +267,12 @@ function PanelPedido({
         cobro: cobro.monto ? { monto: parseFloat(cobro.monto), medio: cobro.medio, referencia: cobro.referencia || undefined } : undefined,
       }
 
+      let avisoCredito = ""
       if (navigator.onLine) {
         if (cart.length > 0) {
           const total = cart.reduce((s, i) => s + i.precio * i.cantidad, 0)
           const count = Math.floor(Math.random() * 99999)
-          await fetch("/api/ventas/pedidos", {
+          const pedRes = await fetch("/api/ventas/pedidos", {
             method: "POST",
             headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
             body: JSON.stringify({
@@ -288,6 +289,11 @@ function PanelPedido({
               })),
             }),
           })
+          const pedJson = await pedRes.json().catch(() => ({} as { motivo?: string; error?: string; alertaCredito?: { motivo?: string } }))
+          if (!pedRes.ok) {
+            throw new Error(pedJson.motivo || pedJson.error || "No se pudo registrar el pedido")
+          }
+          if (pedJson.alertaCredito?.motivo) avisoCredito = pedJson.alertaCredito.motivo
         }
 
         if (cobro.monto) {
@@ -332,11 +338,11 @@ function PanelPedido({
           }
         }
 
-        setExito(
+        const base =
           cart.length > 0 && cobro.monto ? "Pedido y cobro registrados" :
           cart.length > 0 ? "Pedido enviado correctamente" :
           cobro.monto ? "Cobro registrado" : "Visita registrada"
-        )
+        setExito(avisoCredito ? `${base}. ${avisoCredito}` : base)
       } else {
         // Guardar offline
         onGuardarPendiente(visita)
@@ -345,8 +351,8 @@ function PanelPedido({
       setCart([])
       setMotivoNoVenta("")
       setCobro({ monto: "", medio: "efectivo", referencia: "" })
-    } catch {
-      setError("Error al registrar visita")
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Error al registrar visita")
     } finally { setEnviando(false) }
   }
 
@@ -523,7 +529,7 @@ function PanelPendientes({
       for (const v of pendientes) {
         if (v.pedido && v.pedido.length > 0) {
           const total = v.pedido.reduce((s, i) => s + i.precio * i.cantidad, 0)
-          await fetch("/api/ventas/pedidos", {
+          const res = await fetch("/api/ventas/pedidos", {
             method: "POST",
             headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
             body: JSON.stringify({
@@ -540,9 +546,15 @@ function PanelPendientes({
               })),
             }),
           })
+          if (!res.ok) {
+            const err = await res.json().catch(() => ({} as { motivo?: string; error?: string }))
+            throw new Error(err.motivo || err.error || "No se pudo sincronizar el pedido")
+          }
         }
       }
       onSincronizado()
+    } catch {
+      // Un 409 de crédito deja la visita en la cola: no se marca sincronizada.
     } finally { setSincronizando(false) }
   }
 

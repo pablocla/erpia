@@ -6,6 +6,8 @@ export const lineaVentaSchema = z.object({
   descripcion: z.string().min(1),
   cantidad: z.number().positive(),
   precioUnitario: z.number().positive().optional(),
+  /** true solo si un supervisor fijó el precio. El catálogo del preventista no cuenta. */
+  precioExplicitoSupervisor: z.boolean().optional(),
 })
 
 /** Alta de pedido de venta (borrador) */
@@ -14,6 +16,8 @@ export const crearPedidoVentaSchema = z.object({
   vendedorId: z.number().int().positive().optional(),
   condicionPagoId: z.number().int().positive().optional(),
   canalVentaId: z.number().int().positive().optional(),
+  /** "VENDEDOR_RUTA" aplica lista del cliente salvo precioExplicitoSupervisor. */
+  canal: z.string().optional(),
   fechaEntregaEst: z.string().date().optional(),
   observaciones: z.string().optional(),
   lineas: z.array(lineaVentaSchema).min(1, "La venta debe tener al menos un producto"),

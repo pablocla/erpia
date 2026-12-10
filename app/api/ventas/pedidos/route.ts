@@ -7,6 +7,7 @@ import {
   crearPedidoVentaSchema,
   pedidoVentaActionSchema,
 } from "@/lib/schemas/ventas"
+import { evaluarCreditoAlConfirmar, prepararAltaPedido } from "@/lib/distribucion/preventa-pedido"
 
 export const GET = withAuthAndTenant(async (request, auth) => {
   const { searchParams } = new URL(request.url)
@@ -35,9 +36,15 @@ export const POST = withAuthAndTenant(async (request, auth) => {
     let result: unknown
 
     switch (action) {
-      case "confirmar":
+      case "confirmar": {
+        const gate = await evaluarCreditoAlConfirmar(auth.empresaId, pedidoId)
+        if (!gate.ok) return NextResponse.json(gate.body, { status: gate.status })
         result = await ventasService.confirmarPedido(pedidoId, auth.empresaId)
+        if (gate.alerta) {
+          result = { ...(result as Record<string, unknown>), alertaCredito: gate.alerta }
+        }
         break
+      }
       case "picking":
         result = await ventasService.generarListaPicking(pedidoId, auth.empresaId)
         break
@@ -85,14 +92,26 @@ export const POST = withAuthAndTenant(async (request, auth) => {
   }
 
   try {
-    const pedido = await ventasService.crearPedidoVenta({
-      ...validacion.data,
+    const { canal, ...datos } = validacion.data
+    const prep = await prepararAltaPedido({
       empresaId: auth.empresaId,
-      fechaEntregaEst: validacion.data.fechaEntregaEst
-        ? new Date(validacion.data.fechaEntregaEst)
-        : undefined,
+      clienteId: datos.clienteId,
+      canal,
+      lineas: datos.lineas,
+    })
+    if (!prep.ok) return NextResponse.json(prep.body, { status: prep.status })
+
+    const pedido = await ventasService.crearPedidoVenta({
+      ...datos,
+      lineas: prep.lineas,
+      usarListaPrecios: prep.usarListaPrecios,
+      empresaId: auth.empresaId,
+      fechaEntregaEst: datos.fechaEntregaEst ? new Date(datos.fechaEntregaEst) : undefined,
     })
 
+    if (prep.alerta) {
+      return NextResponse.json({ ...pedido, alertaCredito: prep.alerta }, { status: 201 })
+    }
     return NextResponse.json(pedido, { status: 201 })
   } catch (error: unknown) {
     logError("api/ventas/pedidos:POST", error, request as NextRequest)

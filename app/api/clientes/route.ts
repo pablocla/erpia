@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { getAuthContext, whereEmpresa } from "@/lib/auth/empresa-guard"
 import { prisma } from "@/lib/prisma"
+import { resolveTake } from "@/lib/api/resolve-take"
 import { z } from "zod"
 import { evaluateClienteCompleteness } from "@/lib/maestros/data-quality-profiles"
 
@@ -93,9 +94,9 @@ export async function GET(request: NextRequest) {
     const search = searchParams.get("q") || ""
     const soloActivos = searchParams.get("activos") !== "false"
     const skip = Number(searchParams.get("skip") || 0)
-    const take = Math.min(Number(searchParams.get("take") || 100), 500)
+    const take = resolveTake(searchParams.get("take"), 100)
 
-    const where: Record<string, unknown> = { empresaId: ctx.auth.empresaId }
+    const where: Record<string, unknown> = whereEmpresa(ctx.auth.empresaId)
     if (soloActivos) where.activo = true
     if (search) {
       where.OR = [
@@ -119,7 +120,10 @@ export async function GET(request: NextRequest) {
       db.cliente.count({ where }),
     ])
 
-    return NextResponse.json({ data: clientes, total, skip, take })
+    return NextResponse.json(
+      { data: clientes, total, skip, take },
+      { headers: { "Cache-Control": "private, no-store" } },
+    )
   } catch (error) {
     console.error("Error al obtener clientes:", error)
     return NextResponse.json({ error: "Error al obtener clientes" }, { status: 500 })

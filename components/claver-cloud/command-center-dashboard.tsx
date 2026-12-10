@@ -81,6 +81,10 @@ type CommandCenterData = {
     pipelineActivos: number
     valorPipelineArs: number
     clientesPagos: number
+    realesTotal?: number
+    demosAuto?: number
+    realesPagosMp?: number
+    leadsCerradosCrm?: number
     leadsEnTrial: number
     visitasSemana: number
     altasEnTrial: number
@@ -157,6 +161,23 @@ type CommandCenterData = {
       listoGoLive: boolean
       readinessScore: number
     }[]
+    clientesPagosDetalle?: {
+      empresaId: number
+      nombre: string
+      email: string | null
+      plan: string
+      mrrRealArs: number
+      mpSubscriptionStatus: string | null
+      mpSubscriptionId: string | null
+      mpEstadoLabel: string
+      ultimoPagoMp: {
+        fecha: string
+        montoArs: number
+        periodo: string | null
+        estado: string
+      } | null
+    }[]
+    mpPendientesCount?: number
     implementacion: {
       activos: number
       atrasados: number
@@ -533,16 +554,25 @@ export function CommandCenterDashboard() {
             </p>
           </CardContent>
         </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Clientes pagos</CardTitle>
-            <Users className="h-4 w-4 text-emerald-500" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-emerald-500">{kpis.clientesPagos}</div>
-            <p className="text-xs text-muted-foreground">{kpis.leadsEnTrial} trials · {kpis.visitasSemana} visitas/sem</p>
-          </CardContent>
-        </Card>
+        <Link href="/claver-cloud/billing?tab=pagos" className="block">
+          <Card className="h-full hover:border-emerald-500/40 transition-colors">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Clientes pagos</CardTitle>
+              <Users className="h-4 w-4 text-emerald-500" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-emerald-500">{kpis.clientesPagos}</div>
+              <p className="text-xs text-muted-foreground">
+                {kpis.realesPagosMp ?? 0} por Mercado Pago · {kpis.realesTotal ?? kpis.tenants} reales ({kpis.demosAuto ?? 0} demos)
+              </p>
+              {(kpis.leadsCerradosCrm ?? 0) > 0 && kpis.clientesPagos === 0 && (
+                <p className="text-[11px] text-amber-500 mt-1">
+                  {kpis.leadsCerradosCrm} lead(s) en CRM cerrados sin cobro MP
+                </p>
+              )}
+            </CardContent>
+          </Card>
+        </Link>
         <Card className={cn(kpis.trialsPorVencer > 0 && "border-amber-500/40")}>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Altas web 7d</CardTitle>
@@ -574,6 +604,103 @@ export function CommandCenterDashboard() {
 
       {/* Ciclo de vida del cliente interactivo */}
       <CustomerLifecyclePipeline onRefresh={cargar} />
+
+      <div>
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-lg font-semibold flex items-center gap-2">
+            <CreditCard className="h-5 w-5 text-emerald-500" />
+            Clientes reales pagando y estado Mercado Pago
+          </h2>
+          <Link
+            href="/claver-cloud/billing?tab=pagos"
+            className="text-xs text-emerald-400 hover:underline inline-flex items-center gap-1"
+          >
+            Ver billing, MP y demos separadas <ArrowRight className="h-3 w-3" />
+          </Link>
+        </div>
+        <Card>
+          <CardContent className="p-0">
+            {(operaciones.clientesPagosDetalle ?? []).length === 0 ? (
+              <div className="px-4 py-6 flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
+                <span>
+                  Todavía no hay clientes con suscripción autorizada en Mercado Pago ni pago confirmado
+                  {(operaciones.mpPendientesCount ?? 0) > 0
+                    ? ` (${operaciones.mpPendientesCount} con suscripción MP pendiente/pausada)`
+                    : "."}
+                </span>
+                <Button size="sm" variant="outline" asChild>
+                  <Link href="/claver-cloud/billing">Abrir Billing y pagos MP</Link>
+                </Button>
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
+                      <th className="px-4 py-2">Cliente real</th>
+                      <th className="px-4 py-2">Plan</th>
+                      <th className="px-4 py-2">Mercado Pago</th>
+                      <th className="px-4 py-2">Último pago</th>
+                      <th className="px-4 py-2 text-right">MRR real</th>
+                      <th className="px-4 py-2 text-right">Acción</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(operaciones.clientesPagosDetalle ?? []).map((c) => (
+                      <tr key={c.empresaId} className="border-b last:border-0 hover:bg-muted/20">
+                        <td className="px-4 py-2.5">
+                          <Link
+                            href={`/claver-cloud/tenants/${c.empresaId}`}
+                            className="font-medium hover:text-emerald-400 transition-colors"
+                          >
+                            {c.nombre}
+                          </Link>
+                          <p className="text-xs text-muted-foreground">
+                            #{c.empresaId} · {c.email ?? "Sin email"}
+                          </p>
+                        </td>
+                        <td className="px-4 py-2.5">
+                          <Badge variant="outline">{c.plan}</Badge>
+                        </td>
+                        <td className="px-4 py-2.5">
+                          <Badge className="bg-emerald-600/20 text-emerald-400 border-emerald-500/30">
+                            {c.mpEstadoLabel}
+                          </Badge>
+                          {c.mpSubscriptionId && (
+                            <p className="text-[11px] text-muted-foreground mt-0.5 font-mono">
+                              {c.mpSubscriptionId.slice(0, 14)}…
+                            </p>
+                          )}
+                        </td>
+                        <td className="px-4 py-2.5 text-xs">
+                          {c.ultimoPagoMp ? (
+                            <>
+                              <p className="font-medium">{fmt(c.ultimoPagoMp.montoArs)}</p>
+                              <p className="text-muted-foreground">
+                                {new Date(c.ultimoPagoMp.fecha).toLocaleDateString("es-AR")}
+                              </p>
+                            </>
+                          ) : (
+                            <span className="text-muted-foreground">Sin comprobante</span>
+                          )}
+                        </td>
+                        <td className="px-4 py-2.5 text-right font-medium tabular-nums">
+                          {fmt(c.mrrRealArs)}
+                        </td>
+                        <td className="px-4 py-2.5 text-right">
+                          <Button size="sm" variant="outline" asChild className="h-7 text-xs">
+                            <Link href={`/claver-cloud/tenants/${c.empresaId}`}>Panel</Link>
+                          </Button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
 
       <div>
         <div className="flex items-center justify-between mb-4">

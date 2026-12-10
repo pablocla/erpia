@@ -7,6 +7,7 @@ import {
   ORIGEN_LABELS,
   type SignupOrigen,
 } from "@/lib/ops/signup-tracking"
+import { isAutoDemoTenant } from "@/lib/ops/tenant-classification"
 
 export interface WebRegistrationRow {
   empresaId: number
@@ -31,6 +32,8 @@ export interface WebRegistrationRow {
   skusActivos: number
   mrrArs: number
   esDemoCompartida: boolean
+  esDemo: boolean
+  mpSubscriptionStatus: string | null
 }
 
 export interface WebRegistrationsResumen {
@@ -47,7 +50,7 @@ function db() {
 
 export async function listWebRegistrations(
   analystEmail: string,
-  opts?: { take?: number; origen?: SignupOrigen },
+  opts?: { take?: number; origen?: SignupOrigen | "reales" },
 ): Promise<{ rows: WebRegistrationRow[]; resumen: WebRegistrationsResumen }> {
   const scope = await getAnalystEmpresaScope(analystEmail)
   const scopeWhere = scope.mode === "assigned" ? { id: { in: scope.empresaIds } } : {}
@@ -64,6 +67,7 @@ export async function listWebRegistrations(
       cuit: true,
       rubro: true,
       modoLite: true,
+      mpSubscriptionStatus: true,
       createdAt: true,
       usuarios: {
         where: { activo: true, rol: "administrador" },
@@ -84,18 +88,28 @@ export async function listWebRegistrations(
       cuit: string
       rubro: string
       modoLite: string
+      mpSubscriptionStatus: string | null
       createdAt: Date
       usuarios: { nombre: string; email: string; createdAt: Date }[]
     }) => {
       const [meta, skusActivos, billing] = await Promise.all([
         getSignupMeta(e.id),
         db().suscripcionModulo.count({ where: { empresaId: e.id, activo: true } }),
-        getTenantBilling(e.id).catch(() => ({ mrrTotalArs: 0 })),
+        getTenantBilling(e.id).catch(() => ({ mrrTotalArs: 0, mrrRealArs: 0 })),
       ])
 
       const admin = e.usuarios[0] ?? null
       const origen = meta.origen
       const origenLabel = origen ? ORIGEN_LABELS[origen] : "Sin etiqueta"
+      const esDemo = isAutoDemoTenant({
+        nombre: e.nombre,
+        cuit: e.cuit,
+        email: e.email,
+        usuarioEmail: admin?.email ?? null,
+        signupOrigen: origen,
+        demoIndustryId: meta.demoIndustryId,
+        mpSubscriptionStatus: e.mpSubscriptionStatus,
+      })
 
       return {
         empresaId: e.id,
@@ -126,13 +140,20 @@ export async function listWebRegistrations(
             }
           : null,
         skusActivos,
-        mrrArs: billing.mrrTotalArs ?? 0,
+        mrrArs: billing.mrrRealArs ?? 0,
         esDemoCompartida: e.cuit === "20-00000000-0",
+        esDemo,
+        mpSubscriptionStatus: e.mpSubscriptionStatus ?? null,
       }
     }),
   )
 
-  const filtered = opts?.origen ? rows.filter((r) => r.origen === opts.origen) : rows
+  const filtered =
+    opts?.origen === "reales"
+      ? rows.filter((r) => !r.esDemo)
+      : opts?.origen
+        ? rows.filter((r) => r.origen === opts.origen)
+        : rows
 
   const resumen: WebRegistrationsResumen = {
     total: filtered.length,

@@ -60,7 +60,22 @@ export async function getCommandCenter(analystEmail: string) {
     })),
     getFleetBilling(analystEmail).catch(() => ({
       rows: [],
-      totales: { mrrTotalArs: 0, totalPisos: 0, faltanReglasPiso: 0, cobrosPendientes: 0 },
+      pagosRecientesMp: [],
+      totales: {
+        tenants: 0,
+        mrrTotalArs: 0,
+        mrrRealArs: 0,
+        mrrTeoricoFlotaArs: 0,
+        conSuperAdmin: 0,
+        realesTotal: 0,
+        realesPagosMp: 0,
+        realesPagosManual: 0,
+        realesPagosTotal: 0,
+        realesMpPendiente: 0,
+        realesEnTrial: 0,
+        realesSinPago: 0,
+        demosAuto: 0,
+      },
     })),
   ])
 
@@ -113,7 +128,24 @@ export async function getCommandCenter(analystEmail: string) {
     countPendientesUpgradeArca().catch(() => 0),
   ])
 
-  const clientesPagos = contarClientesPagos(leads)
+  const leadsCerradosCrm = contarClientesPagos(leads)
+  const clientesPagos = billing.totales.realesPagosTotal ?? 0
+  const realesTotal = billing.totales.realesTotal ?? fleet.totales.tenants
+  const demosAuto = billing.totales.demosAuto ?? 0
+  const realesPagosMp = billing.totales.realesPagosMp ?? 0
+  const clientesPagosDetalle = (billing.rows ?? [])
+    .filter((r: any) => r.esPagoReal)
+    .map((r: any) => ({
+      empresaId: r.empresaId as number,
+      nombre: r.nombre as string,
+      email: (r.email ?? null) as string | null,
+      plan: r.plan as string,
+      mrrRealArs: (r.mrrRealArs ?? r.mrrTotalArs ?? 0) as number,
+      mpSubscriptionStatus: (r.mpSubscriptionStatus ?? null) as string | null,
+      mpSubscriptionId: (r.mpSubscriptionId ?? null) as string | null,
+      mpEstadoLabel: (r.mpEstadoLabel ?? "Pago confirmado") as string,
+      ultimoPagoMp: r.ultimoPagoMp ?? null,
+    }))
   const relevamientosSemana = await countRelevamientosSemana().catch(() => 0)
   const leadsEnTrial = leads.filter((l) => l.etapa === "trial").length
   const semana = WEEK_AGO()
@@ -202,6 +234,10 @@ export async function getCommandCenter(analystEmail: string) {
       mrrTotalArs: billing.totales.mrrTotalArs,
       tenants: fleet.totales.tenants,
       clientesPagos,
+      realesTotal,
+      demosAuto,
+      realesPagosMp,
+      leadsCerradosCrm,
       entornosEnError: metricas.entornosEnError,
       slaVencidos: metricas.slaVencidos,
       mttrHoras: metricas.mttrHoras,
@@ -271,6 +307,8 @@ export async function getCommandCenter(analystEmail: string) {
       ordenesRecientes,
       tenantsEnRiesgo,
       implementacion,
+      clientesPagosDetalle,
+      mpPendientesCount: billing.totales.realesMpPendiente ?? 0,
       altasRecientes: altasWeb.rows.map((r) => ({
         empresaId: r.empresaId,
         nombre: r.nombre,

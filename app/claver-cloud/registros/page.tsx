@@ -33,6 +33,8 @@ type Row = {
   skusActivos: number
   mrrArs: number
   esDemoCompartida: boolean
+  esDemo?: boolean
+  mpSubscriptionStatus?: string | null
   cuit: string
   usuarioPrincipal: { email: string } | null
 }
@@ -46,6 +48,7 @@ type Resumen = {
 }
 
 const FILTROS = [
+  { id: "reales", label: "Solo reales (sin demos)" },
   { id: "", label: "Todos" },
   { id: "web_register", label: "Registro web" },
   { id: "industry_demo", label: "Demo rubro" },
@@ -64,7 +67,7 @@ function fmtFecha(iso: string) {
 export default function RegistrosWebPage() {
   const [rows, setRows] = useState<Row[]>([])
   const [resumen, setResumen] = useState<Resumen | null>(null)
-  const [filtro, setFiltro] = useState("")
+  const [filtro, setFiltro] = useState("reales")
   const [loading, setLoading] = useState(false)
   const [actionId, setActionId] = useState<number | null>(null)
 
@@ -254,6 +257,19 @@ export default function RegistrosWebPage() {
                       <div className="text-xs text-muted-foreground">
                         #{r.empresaId} · {r.usuarioPrincipal?.email ?? r.email ?? "—"}
                       </div>
+                      {r.mpSubscriptionStatus === "authorized" ? (
+                        <Badge className="mt-1 mr-1 bg-emerald-600/20 text-emerald-400 border-emerald-500/30 text-[10px]">
+                          MP: Pagando
+                        </Badge>
+                      ) : r.mpSubscriptionStatus ? (
+                        <Badge variant="outline" className="mt-1 mr-1 text-[10px] border-amber-500/40 text-amber-400">
+                          MP: {r.mpSubscriptionStatus}
+                        </Badge>
+                      ) : (
+                        <Badge variant="outline" className="mt-1 mr-1 text-[10px] text-muted-foreground">
+                          Sin MP
+                        </Badge>
+                      )}
                       {r.esDemoCompartida && (
                         <Badge variant="outline" className="mt-1 text-[10px]">
                           Demo compartida

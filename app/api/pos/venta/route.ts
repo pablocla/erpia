@@ -39,6 +39,7 @@ import {
   ipDe,
   registrarOverrideDescuento,
 } from "@/lib/pos/descuento-supervisor"
+import { calcularLinea, tipoCbteDesde } from "@/lib/pos/venta-helpers"
 
 // ──────────────────────────────────────────────────────────────
 // Schemas
@@ -96,27 +97,6 @@ const ventaPosSchema = z.object({
     .object({ pin: z.string().regex(/^\d{4,6}$/), motivo: z.string().max(200).optional() })
     .optional(),
 })
-
-// ──────────────────────────────────────────────────────────────
-// Helpers
-// ──────────────────────────────────────────────────────────────
-
-export function calcularLinea(
-  precioUnitario: number,
-  cantidad: number,
-  porcentajeIva: number,
-  descuento: number,
-): { neto: number; iva: number; total: number } {
-  const baseConDescuento = precioUnitario * cantidad * (1 - descuento / 100)
-  const neto = parseFloat((baseConDescuento / (1 + porcentajeIva / 100)).toFixed(2))
-  const iva = parseFloat((baseConDescuento - neto).toFixed(2))
-  const total = parseFloat(baseConDescuento.toFixed(2))
-  return { neto, iva, total }
-}
-
-export function tipoCbteDesde(tipo: string): number {
-  return { A: 1, B: 6, C: 11, ticket: 6 }[tipo] ?? 6
-}
 
 // ──────────────────────────────────────────────────────────────
 // POST handler

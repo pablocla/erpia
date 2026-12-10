@@ -78,7 +78,7 @@ export async function GET(request: NextRequest) {
       take,
       summary,
       resumen: summary,
-    })
+    }, { headers: { "Cache-Control": "private, no-store" } })
   } catch (error) {
     console.error("Error en GET facturas:", error)
     return NextResponse.json({ error: "Error interno" }, { status: 500 })

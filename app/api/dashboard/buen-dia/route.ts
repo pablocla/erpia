@@ -19,75 +19,79 @@ export async function GET(request: NextRequest) {
   try {
     const db = prisma as any
 
-    const ventasHoyCount = await db.factura.count({
-      where: {
-        ...whereEmpresa(empresaId),
-        createdAt: { gte: today },
-        deletedAt: null,
-        estado: { not: "anulada" },
-      },
-    }).catch(() => 0)
-
-    const ventasHoySuma = await db.factura.aggregate({
-      where: {
-        ...whereEmpresa(empresaId),
-        createdAt: { gte: today },
-        deletedAt: null,
-        estado: { not: "anulada" },
-      },
-      _sum: { total: true },
-    }).catch(() => ({ _sum: { total: 0 } }))
-
-    const stockBajo = await db.producto.count({
-      where: {
-        ...whereEmpresa(empresaId),
-        activo: true,
-        deletedAt: null,
-        stock: { lte: 5 },
-      },
-    }).catch(() => 0)
-
-    const cajaAbierta = await db.caja.findFirst({
-      where: { ...whereEmpresa(empresaId), estado: "abierta" },
-      select: { id: true },
-    }).catch(() => null)
-
-    const deudaCc = await db.cuentaCobrar.aggregate({
-      where: {
-        saldo: { gt: 0 },
-        estado: { notIn: ["pagada", "anulada"] },
-        fechaVencimiento: { lt: today },
-        cliente: { empresaId },
-      },
-      _sum: { saldo: true },
-      _count: { id: true },
-    }).catch(() => ({ _sum: { saldo: 0 }, _count: { id: 0 } }))
-
-    const fiadoClientes = await db.cliente.aggregate({
-      where: {
-        ...whereEmpresa(empresaId),
-        deletedAt: null,
-        activo: true,
-        saldoCuentaCorriente: { gt: 0 },
-      },
-      _sum: { saldoCuentaCorriente: true },
-      _count: { id: true },
-    }).catch(() => ({ _sum: { saldoCuentaCorriente: 0 }, _count: { id: 0 } }))
-
-    const turnosHoy = await db.turno.count({
-      where: {
-        ...whereEmpresa(empresaId),
-        fecha: { gte: today, lt: tomorrow },
-        estado: { notIn: ["cancelado", "no_asistio"] },
-      },
-    }).catch(() => 0)
-
-    const mesasAbiertas = await db.mesa.count({
-      where: {
-        estado: { in: ["ocupada", "cuenta_pedida"] },
-        salon: { empresaId },
-      },
-    }).catch(() => 0)
+    const [
+      ventasHoyCount,
+      ventasHoySuma,
+      stockBajo,
+      cajaAbierta,
+      deudaCc,
+      fiadoClientes,
+      turnosHoy,
+      mesasAbiertas,
+    ] = await Promise.all([
+      db.factura.count({
+        where: {
+          ...whereEmpresa(empresaId),
+          createdAt: { gte: today },
+          deletedAt: null,
+          estado: { not: "anulada" },
+        },
+      }).catch(() => 0),
+      db.factura.aggregate({
+        where: {
+          ...whereEmpresa(empresaId),
+          createdAt: { gte: today },
+          deletedAt: null,
+          estado: { not: "anulada" },
+        },
+        _sum: { total: true },
+      }).catch(() => ({ _sum: { total: 0 } })),
+      db.producto.count({
+        where: {
+          ...whereEmpresa(empresaId),
+          activo: true,
+          deletedAt: null,
+          stock: { lte: 5 },
+        },
+      }).catch(() => 0),
+      db.caja.findFirst({
+        where: { ...whereEmpresa(empresaId), estado: "abierta" },
+        select: { id: true },
+      }).catch(() => null),
+      db.cuentaCobrar.aggregate({
+        where: {
+          saldo: { gt: 0 },
+          estado: { notIn: ["pagada", "anulada"] },
+          fechaVencimiento: { lt: today },
+          cliente: { empresaId },
+        },
+        _sum: { saldo: true },
+        _count: { id: true },
+      }).catch(() => ({ _sum: { saldo: 0 }, _count: { id: 0 } })),
+      db.cliente.aggregate({
+        where: {
+          ...whereEmpresa(empresaId),
+          deletedAt: null,
+          activo: true,
+          saldoCuentaCorriente: { gt: 0 },
+        },
+        _sum: { saldoCuentaCorriente: true },
+        _count: { id: true },
+      }).catch(() => ({ _sum: { saldoCuentaCorriente: 0 }, _count: { id: 0 } })),
+      db.turno.count({
+        where: {
+          ...whereEmpresa(empresaId),
+          fecha: { gte: today, lt: tomorrow },
+          estado: { notIn: ["cancelado", "no_asistio"] },
+        },
+      }).catch(() => 0),
+      db.mesa.count({
+        where: {
+          estado: { in: ["ocupada", "cuenta_pedida"] },
+          salon: { empresaId },
+        },
+      }).catch(() => 0),
+    ])
 
     const cxcVencido = Number(deudaCc._sum.saldo ?? 0)
     const morosos = deudaCc._count.id
@@ -110,7 +114,7 @@ export async function GET(request: NextRequest) {
       morosos,
       turnos_hoy: turnosHoy,
       mesas_abiertas: mesasAbiertas,
-    })
+    }, { headers: { "Cache-Control": "private, no-store" } })
   } catch (err) {
     console.error("BuenDia API Error:", err)
     return NextResponse.json({ error: "Error calculando métricas" }, { status: 500 })

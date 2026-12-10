@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { getAuthContext, whereEmpresa } from "@/lib/auth/empresa-guard"
+import { resolveTake } from "@/lib/api/resolve-take"
 import { invalidateContextCache } from "@/lib/ai"
 import { eventBus } from "@/lib/events/event-bus"
 import type { ProductoCreadoPayload, StockActualizadoPayload } from "@/lib/events/types"
@@ -20,6 +21,8 @@ export async function GET(request: NextRequest) {
     const esInsumo = searchParams.get("esInsumo")
 
     const codigoBarras = searchParams.get("codigoBarras")
+    const take = resolveTake(searchParams.get("take") ?? searchParams.get("limit"))
+    const noStore = { headers: { "Cache-Control": "private, no-store" } }
     if (codigoBarras) {
       const exact = await prisma.producto.findMany({
         where: {
@@ -30,9 +33,10 @@ export async function GET(request: NextRequest) {
             { codigo: codigoBarras }
           ]
         },
-        include: { categoria: true }
+        include: { categoria: true },
+        take,
       })
-      if (exact.length > 0) return NextResponse.json(exact)
+      if (exact.length > 0) return NextResponse.json(exact, noStore)
       
       const contains = await prisma.producto.findMany({
         where: {
@@ -43,9 +47,10 @@ export async function GET(request: NextRequest) {
             { codigo: { contains: codigoBarras, mode: "insensitive" } }
           ]
         },
-        include: { categoria: true }
+        include: { categoria: true },
+        take,
       })
-      return NextResponse.json(contains)
+      return NextResponse.json(contains, noStore)
     }
 
     const where: Record<string, unknown> = { empresaId: ctx.auth.empresaId }
@@ -68,10 +73,12 @@ export async function GET(request: NextRequest) {
       where,
       include: { categoria: true },
       orderBy: { nombre: "asc" },
+      take,
     })
 
+    // bajoStock compara dos columnas: se filtra el page ya topado, no el catálogo entero.
     const result = bajoStock ? productos.filter((p) => p.stock <= p.stockMinimo) : productos
-    return NextResponse.json(result)
+    return NextResponse.json(result, noStore)
   } catch (error) {
     console.error("Error al obtener productos:", error)
     return NextResponse.json({ error: "Error al obtener productos" }, { status: 500 })

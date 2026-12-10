@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { calcularLinea, tipoCbteDesde } from "@/app/api/pos/venta/route"
+import { calcularLinea, tipoCbteDesde } from "@/lib/pos/venta-helpers"
 
 describe("POS venta route helpers", () => {
   it("calcula correctamente neto, IVA y total sin descuento", () => {

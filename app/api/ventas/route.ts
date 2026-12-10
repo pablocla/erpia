@@ -47,7 +47,7 @@ export const POST = withAuthAndTenant(async (req, auth) => {
         facturaId: factura.id,
         numero: factura.numero,
       },
-      { status: 201 },
+      { status: 201, headers: { "Cache-Control": "private, no-store" } },
     )
   } catch (error) {
     if (error instanceof TenantViolationError) {

@@ -1,5 +1,13 @@
 import { NextRequest, NextResponse } from "next/server"
+import { prisma } from "@/lib/prisma"
 import { trackPageView, trackFunnelStep, type FunnelId } from "@/lib/analytics/tracking-service"
+import {
+  getOwnerAlertChannelsStatus,
+  isBotUserAgent,
+  isPublicMarketingPath,
+  notifyOwnerEvent,
+  rememberAlertedSession,
+} from "@/lib/ops/owner-live-alerts"
 
 /**
  * POST /api/analytics/track
@@ -16,16 +24,45 @@ export async function POST(request: NextRequest) {
     }
 
     if (type === "pageview") {
+      const path = typeof body.path === "string" && body.path ? body.path : "/"
+      const userAgent = request.headers.get("user-agent") ?? null
       await trackPageView({
         sessionId,
         empresaId: body.empresaId ?? null,
         usuarioId: body.usuarioId ?? null,
-        path: body.path ?? "/",
+        path,
         referrer: body.referrer ?? null,
-        userAgent: request.headers.get("user-agent") ?? null,
+        userAgent,
         evento: "pageview",
         metadata: body.metadata ?? null,
       })
+
+      const alertStatus = getOwnerAlertChannelsStatus()
+      if (
+        alertStatus.anyConfigured &&
+        alertStatus.visitAlertsEnabled &&
+        isPublicMarketingPath(path) &&
+        !isBotUserAgent(userAgent) &&
+        rememberAlertedSession(sessionId)
+      ) {
+        const count = await prisma.pageView
+          .count({ where: { sessionId, evento: "pageview" } })
+          .catch(() => 0)
+        if (count <= 1) {
+          const meta = (body.metadata ?? {}) as Record<string, unknown>
+          const source =
+            typeof meta.utm_source === "string" && meta.utm_source
+              ? meta.utm_source
+              : null
+          void notifyOwnerEvent({
+            kind: "new_visit",
+            sessionId,
+            path,
+            referrer: body.referrer ?? null,
+            source,
+          }).catch(() => {})
+        }
+      }
       return NextResponse.json({ ok: true })
     }
 

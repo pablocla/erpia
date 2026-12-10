@@ -6,13 +6,19 @@ import {
   Activity,
   AlertTriangle,
   ArrowRight,
+  Bell,
   BookOpen,
   Building2,
   Calendar,
+  ChevronDown,
+  ChevronUp,
   CreditCard,
   DollarSign,
+  Eye,
   ClipboardList,
+  LogOut,
   Map,
+  MousePointerClick,
   Plus,
   PlusSquare,
   Server,
@@ -195,6 +201,43 @@ type CommandCenterData = {
       esDemoCompartida: boolean
     }[]
   }
+  trafico?: {
+    resumen: {
+      days: number
+      visitorsToday: number
+      visitorsPeriod: number
+      visitorsPrev: number
+      visitorsChangePct: number | null
+      pageviewsPeriod: number
+      clicksPeriod: number
+      bounceRate: number
+      avgDurationSec: number
+    }
+    topPages: { path: string; views: number; uniqueVisitors: number }[]
+    topClicks: { label: string; path: string; href: string | null; clicks: number }[]
+    topExitPages: { path: string; exits: number; exitPct: number; bounceExits: number }[]
+    topSources: { source: string; sessions: number; pct: number }[]
+    recentSessions: {
+      sessionId: string
+      startedAt: string
+      lastSeenAt: string
+      source: string
+      entryPath: string
+      exitPath: string
+      steps: string[]
+      clicks: string[]
+      durationSec: number
+      bounced: boolean
+      isLoggedIn: boolean
+    }[]
+  } | null
+  alertChannels?: {
+    telegramConfigured: boolean
+    emailConfigured: boolean
+    targetEmail: string
+    visitAlertsEnabled: boolean
+    anyConfigured: boolean
+  }
   recursos: { titulo: string; href: string; descripcion: string }[]
 }
 
@@ -237,6 +280,9 @@ const KANBAN_ETAPAS: PipelineEtapa[] = ["prospecto", "visita", "trial", "cerrado
 export function CommandCenterDashboard() {
   const [data, setData] = useState<CommandCenterData | null>(null)
   const [loading, setLoading] = useState(false)
+  const [showAdvanced, setShowAdvanced] = useState(false)
+  const [testingAlert, setTestingAlert] = useState(false)
+  const [testAlertFeedback, setTestAlertFeedback] = useState<string | null>(null)
   const [dialogOpen, setDialogOpen] = useState(false)
   const [provisioningLead, setProvisioningLead] = useState<{ id: number; targetEtapa: PipelineEtapa } | null>(null)
   const [saving, setSaving] = useState(false)
@@ -341,6 +387,35 @@ export function CommandCenterDashboard() {
     }
   }
 
+  async function enviarAlertaPrueba() {
+    setTestingAlert(true)
+    setTestAlertFeedback(null)
+    try {
+      const res = await fetch("/api/claver/alerts/test", {
+        method: "POST",
+        headers: cloudAuthHeaders(),
+      })
+      const json = await res.json().catch(() => ({}))
+      if (json.ok) {
+        const canales = [
+          json.result?.telegram ? "Telegram" : null,
+          json.result?.email ? "Email" : null,
+        ]
+          .filter(Boolean)
+          .join(" y ")
+        setTestAlertFeedback(`Alerta de prueba enviada por ${canales || "canal configurado"}.`)
+      } else {
+        setTestAlertFeedback(
+          "Sin canales configurados aún en Vercel: agregá TELEGRAM_BOT_TOKEN + TELEGRAM_OWNER_CHAT_ID (gratis) o RESEND_API_KEY.",
+        )
+      }
+    } catch {
+      setTestAlertFeedback("No se pudo enviar la alerta de prueba.")
+    } finally {
+      setTestingAlert(false)
+    }
+  }
+
   async function impersonarTenant(empresaId: number, targetPath = "/dashboard") {
     try {
       const analystToken = localStorage.getItem("token")
@@ -387,12 +462,23 @@ export function CommandCenterDashboard() {
     )
   }
 
-  const { kpis, mando, comercial, operaciones } = data
+  const { kpis, mando, comercial, operaciones, trafico, alertChannels } = data
   const upgradesArca = comercial.upgradesArca ?? []
   const upgradesCount = kpis.upgradesArcaPendientes ?? upgradesArca.length
+  const traficoResumen = trafico?.resumen ?? {
+    days: 7,
+    visitorsToday: 0,
+    visitorsPeriod: 0,
+    visitorsPrev: 0,
+    visitorsChangePct: null,
+    pageviewsPeriod: 0,
+    clicksPeriod: 0,
+    bounceRate: 0,
+    avgDurationSec: 0,
+  }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {upgradesCount > 0 && (
         <Link
           href="/claver-cloud/comercial/upgrades-arca"
@@ -415,19 +501,32 @@ export function CommandCenterDashboard() {
       <CloudPageHeader
         icon={TrendingUp}
         eyebrow="Claver Cloud"
-        title="Centro de mando"
-        description="Roadmap, tareas, alertas y pipeline — todo para vender el primer cliente sin equipo ni marketing prematuro."
-        badge="CEO"
+        title="Pulso real de visitas y cobros"
+        description="Cuánta gente entra al sitio, qué botones clickea, dónde se va y qué clientes reales pagan por Mercado Pago."
+        badge="En vivo"
         onRefresh={cargar}
         loading={loading}
         actions={
-          <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-            <DialogTrigger asChild>
-              <Button size="sm" className="bg-violet-600 hover:bg-violet-500">
-                <Plus className="h-4 w-4 mr-2" />
-                Nuevo prospecto
-              </Button>
-            </DialogTrigger>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button size="sm" variant="outline" asChild>
+              <Link href="/claver-cloud/billing">
+                <CreditCard className="h-4 w-4 mr-1.5" />
+                Billing y MP
+              </Link>
+            </Button>
+            <Button size="sm" variant="outline" asChild>
+              <Link href="/claver-cloud/registros">
+                <UserPlus className="h-4 w-4 mr-1.5" />
+                Registros reales
+              </Link>
+            </Button>
+            <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+              <DialogTrigger asChild>
+                <Button size="sm" className="bg-violet-600 hover:bg-violet-500">
+                  <Plus className="h-4 w-4 mr-1.5" />
+                  Nuevo prospecto
+                </Button>
+              </DialogTrigger>
             <DialogContent className="sm:max-w-md">
               <DialogHeader>
                 <DialogTitle>Agregar prospecto</DialogTitle>
@@ -471,144 +570,311 @@ export function CommandCenterDashboard() {
               </DialogFooter>
             </DialogContent>
           </Dialog>
+          </div>
         }
       />
 
-      {/* Estado de Despliegue & Producción en vivo */}
-      <LiveDeploymentStatusBar onRefresh={cargar} />
-      <PreAdsChecklistCard />
-
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6">
-        <Card className="xl:col-span-2 border-violet-500/30 bg-violet-500/5">
+      {/* 1. 4 KPIs esenciales de la portada */}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Card className="border-violet-500/30 bg-violet-500/5">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">MRR plataforma</CardTitle>
-            <DollarSign className="h-4 w-4 text-violet-400" />
+            <CardTitle className="text-sm font-medium">Visitantes reales (7d)</CardTitle>
+            <Eye className="h-4 w-4 text-violet-400" />
           </CardHeader>
           <CardContent>
-            <div className="flex items-end justify-between">
-              <div>
-                <div className="text-2xl font-bold">{fmt(kpis.mrrTotalArs)}</div>
-                <p className="text-xs text-muted-foreground">{kpis.tenants} tenants activos</p>
-              </div>
-              <div className="h-[40px] w-[100px]">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={[
-                    { m: "Ene", val: kpis.mrrTotalArs * 0.7 },
-                    { m: "Feb", val: kpis.mrrTotalArs * 0.75 },
-                    { m: "Mar", val: kpis.mrrTotalArs * 0.8 },
-                    { m: "Abr", val: kpis.mrrTotalArs * 0.85 },
-                    { m: "May", val: kpis.mrrTotalArs * 0.9 },
-                    { m: "Jun", val: kpis.mrrTotalArs },
-                  ]}>
-                    <Tooltip cursor={{fill: 'transparent'}} contentStyle={{backgroundColor: '#1e1e1e', border: 'none', borderRadius: '4px', fontSize: '10px'}} />
-                    <Bar dataKey="val" fill="#8b5cf6" radius={[2,2,0,0]} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Pipeline</CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{kpis.pipelineActivos}</div>
-            <p className="text-xs text-muted-foreground">{fmt(kpis.valorPipelineArs)} potencial</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Entornos error</CardTitle>
-            <Server className="h-4 w-4 text-red-500" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-red-500">{kpis.entornosEnError}</div>
-            <p className="text-xs text-muted-foreground">SLA vencidos: {kpis.slaVencidos}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Go-live</CardTitle>
-            <Activity className="h-4 w-4 text-emerald-500" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{kpis.listosGoLive}/{kpis.tenants}</div>
-            <p className="text-xs text-muted-foreground">Readiness {kpis.readinessPromedio}%</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Implementación</CardTitle>
-            <Target className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{kpis.implementacionActivos}</div>
-            <p className="text-xs text-muted-foreground">
-              {kpis.implementacionAtrasados > 0 ? (
-                <span className="text-amber-500">{kpis.implementacionAtrasados} atrasados</span>
-              ) : (
-                "En curso"
-              )}
+            <div className="text-2xl font-bold tabular-nums">{traficoResumen.visitorsPeriod}</div>
+            <p className="text-xs text-muted-foreground mt-1">
+              Hoy: <span className="text-foreground font-medium">{traficoResumen.visitorsToday}</span> · {traficoResumen.pageviewsPeriod} vistas · Rebote {traficoResumen.bounceRate}%
             </p>
           </CardContent>
         </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Clicks en botones (7d)</CardTitle>
+            <MousePointerClick className="h-4 w-4 text-blue-400" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold tabular-nums">{traficoResumen.clicksPeriod}</div>
+            <p className="text-xs text-muted-foreground mt-1 truncate">
+              {trafico?.topClicks?.[0]
+                ? `Top: "${trafico.topClicks[0].label}" (${trafico.topClicks[0].clicks})`
+                : `Estadía prom: ${traficoResumen.avgDurationSec}s`}
+            </p>
+          </CardContent>
+        </Card>
+
         <Link href="/claver-cloud/billing?tab=pagos" className="block">
-          <Card className="h-full hover:border-emerald-500/40 transition-colors">
+          <Card className="h-full border-emerald-500/30 bg-emerald-500/5 hover:border-emerald-500/50 transition-colors">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Clientes pagos</CardTitle>
-              <Users className="h-4 w-4 text-emerald-500" />
+              <CardTitle className="text-sm font-medium">Clientes pagos (MP)</CardTitle>
+              <CreditCard className="h-4 w-4 text-emerald-400" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-emerald-500">{kpis.clientesPagos}</div>
-              <p className="text-xs text-muted-foreground">
-                {kpis.realesPagosMp ?? 0} por Mercado Pago · {kpis.realesTotal ?? kpis.tenants} reales ({kpis.demosAuto ?? 0} demos)
+              <div className="text-2xl font-bold text-emerald-400 tabular-nums">
+                {kpis.clientesPagos}{" "}
+                <span className="text-sm font-normal text-muted-foreground">({fmt(kpis.mrrTotalArs)})</span>
+              </div>
+              <p className="text-xs text-muted-foreground mt-1">
+                {kpis.realesPagosMp ?? 0} por Mercado Pago
+                {(kpis.leadsCerradosCrm ?? 0) > 0 && kpis.clientesPagos === 0
+                  ? ` · ${kpis.leadsCerradosCrm} lead CRM sin cobro`
+                  : ""}
               </p>
-              {(kpis.leadsCerradosCrm ?? 0) > 0 && kpis.clientesPagos === 0 && (
-                <p className="text-[11px] text-amber-500 mt-1">
-                  {kpis.leadsCerradosCrm} lead(s) en CRM cerrados sin cobro MP
-                </p>
-              )}
             </CardContent>
           </Card>
         </Link>
-        <Card className={cn(kpis.trialsPorVencer > 0 && "border-amber-500/40")}>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Altas web 7d</CardTitle>
-            <UserPlus className="h-4 w-4 text-violet-400" />
+
+        <Link href="/claver-cloud/registros" className="block">
+          <Card className="h-full hover:border-primary/40 transition-colors">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Negocios reales vs demos</CardTitle>
+              <Users className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold tabular-nums">{kpis.realesTotal ?? kpis.tenants}</div>
+              <p className="text-xs text-muted-foreground mt-1">
+                {kpis.demosAuto ?? 0} demos auto separadas · {kpis.registrosWeb7d} altas 7d
+              </p>
+            </CardContent>
+          </Card>
+        </Link>
+      </div>
+
+      {/* 2. Qué miran · Qué clickean · Dónde se van */}
+      <div className="grid gap-4 lg:grid-cols-3">
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-base flex items-center justify-between">
+              <span>Dónde entran (Top páginas)</span>
+              <span className="text-xs font-normal text-muted-foreground">Últimos 7 días</span>
+            </CardTitle>
           </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{kpis.registrosWeb7d}</div>
-            <p className="text-xs text-muted-foreground">
-              {kpis.altasEnTrial} en trial · {kpis.demosRubro7d} demos rubro
-              {kpis.trialsPorVencer > 0 && (
-                <span className="text-amber-500"> · {kpis.trialsPorVencer} vencen ≤3d</span>
-              )}
-            </p>
+          <CardContent className="space-y-3">
+            {(trafico?.topSources ?? []).length > 0 && (
+              <div className="flex flex-wrap gap-1.5 pb-1 border-b border-border/50">
+                {(trafico?.topSources ?? []).map((s) => (
+                  <Badge key={s.source} variant="secondary" className="text-[11px]">
+                    {s.source}: {s.sessions} ({s.pct}%)
+                  </Badge>
+                ))}
+              </div>
+            )}
+            {(trafico?.topPages ?? []).length === 0 ? (
+              <p className="text-sm text-muted-foreground">Sin visitas registradas aún.</p>
+            ) : (
+              <div className="space-y-1.5">
+                {(trafico?.topPages ?? []).map((p) => (
+                  <div key={p.path} className="flex items-center justify-between text-xs py-1 border-b border-border/40 last:border-0 gap-2">
+                    <span className="font-mono truncate">{p.path}</span>
+                    <span className="shrink-0 text-muted-foreground tabular-nums">
+                      <strong className="text-foreground">{p.uniqueVisitors}</strong> pers · {p.views}v
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
           </CardContent>
         </Card>
-        <Card className={cn(kpis.consultasWeb7d > 0 && "border-blue-500/40")}>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Funnel digital 7d</CardTitle>
-            <Calendar className="h-4 w-4 text-blue-400" />
+
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-base flex items-center gap-2">
+              <MousePointerClick className="h-4 w-4 text-blue-400" />
+              Qué botones / links clickean
+            </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-blue-400">{kpis.consultasWeb7d}</div>
-            <p className="text-xs text-muted-foreground">Consultas + trials + demos rubro</p>
+            {(trafico?.topClicks ?? []).length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                Todavía no hay clicks acumulados (el tracker de clicks empezó a registrar con este deploy).
+              </p>
+            ) : (
+              <div className="space-y-1.5">
+                {(trafico?.topClicks ?? []).map((c, idx) => (
+                  <div key={`${c.path}-${c.label}-${idx}`} className="flex items-center justify-between text-xs py-1 border-b border-border/40 last:border-0 gap-2">
+                    <div className="min-w-0">
+                      <p className="font-medium truncate">{c.label}</p>
+                      <p className="text-[11px] text-muted-foreground font-mono truncate">{c.path}</p>
+                    </div>
+                    <Badge variant="outline" className="shrink-0 tabular-nums">
+                      {c.clicks}
+                    </Badge>
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-base flex items-center gap-2">
+              <LogOut className="h-4 w-4 text-amber-400" />
+              Dónde se van (páginas de salida)
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            {(trafico?.topExitPages ?? []).length === 0 ? (
+              <p className="text-sm text-muted-foreground">Sin salidas registradas en los últimos 7 días.</p>
+            ) : (
+              <div className="space-y-1.5">
+                {(trafico?.topExitPages ?? []).map((ex) => (
+                  <div key={ex.path} className="flex items-center justify-between text-xs py-1 border-b border-border/40 last:border-0 gap-2">
+                    <div className="min-w-0">
+                      <p className="font-mono truncate">{ex.path}</p>
+                      <p className="text-[11px] text-muted-foreground">
+                        {ex.bounceExits} rebotes directos (1 sola página)
+                      </p>
+                    </div>
+                    <span className="shrink-0 tabular-nums text-amber-400 font-medium">
+                      {ex.exits} ({ex.exitPct}%)
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
           </CardContent>
         </Card>
       </div>
 
-      <CeoMissionPanel mando={mando} onRefresh={cargar} />
+      {/* 3. Recorrido de los últimos visitantes */}
+      <Card>
+        <CardHeader className="pb-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <CardTitle className="text-base">Últimos visitantes reales (recorrido paso a paso)</CardTitle>
+            <span className="text-xs text-muted-foreground">Excluye bots y navegación en /claver-cloud</span>
+          </div>
+        </CardHeader>
+        <CardContent className="p-0">
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
+                  <th className="px-4 py-2">Hora</th>
+                  <th className="px-4 py-2">Origen</th>
+                  <th className="px-4 py-2">Recorrido</th>
+                  <th className="px-4 py-2">Clicks</th>
+                  <th className="px-4 py-2">Salió en</th>
+                  <th className="px-4 py-2 text-right">Estadía</th>
+                </tr>
+              </thead>
+              <tbody>
+                {(trafico?.recentSessions ?? []).length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="px-4 py-6 text-center text-muted-foreground">
+                      Sin sesiones de visitantes registradas en los últimos 7 días.
+                    </td>
+                  </tr>
+                ) : (
+                  (trafico?.recentSessions ?? []).map((s) => (
+                    <tr key={s.sessionId} className="border-b last:border-0 hover:bg-muted/20 text-xs">
+                      <td className="px-4 py-2 whitespace-nowrap text-muted-foreground tabular-nums">
+                        {new Date(s.lastSeenAt).toLocaleString("es-AR", {
+                          day: "2-digit",
+                          month: "2-digit",
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
+                      </td>
+                      <td className="px-4 py-2 whitespace-nowrap">
+                        <Badge variant="outline" className="text-[10px]">
+                          {s.source}
+                        </Badge>
+                      </td>
+                      <td className="px-4 py-2 font-mono max-w-[280px] truncate" title={s.steps.join(" → ")}>
+                        {s.steps.join(" → ")}
+                      </td>
+                      <td className="px-4 py-2 max-w-[200px] truncate text-muted-foreground" title={s.clicks.join(", ")}>
+                        {s.clicks.length > 0 ? s.clicks.join(" · ") : "—"}
+                      </td>
+                      <td className="px-4 py-2 font-mono text-amber-400 whitespace-nowrap">
+                        {s.exitPath}
+                      </td>
+                      <td className="px-4 py-2 text-right tabular-nums whitespace-nowrap">
+                        {s.bounced ? (
+                          <Badge variant="secondary" className="text-[10px]">
+                            Rebote
+                          </Badge>
+                        ) : s.durationSec > 0 ? (
+                          `${s.durationSec}s`
+                        ) : (
+                          "—"
+                        )}
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </CardContent>
+      </Card>
 
-      {/* Ciclo de vida del cliente interactivo */}
-      <CustomerLifecyclePipeline onRefresh={cargar} />
+      {/* 4. Alertas en tiempo real (Telegram + Email) */}
+      <Card className="border-blue-500/30 bg-blue-500/5">
+        <CardHeader className="pb-2">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <CardTitle className="text-base flex items-center gap-2">
+              <Bell className="h-4 w-4 text-blue-400" />
+              Alertas instantáneas al celular (Telegram / Email)
+            </CardTitle>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={testingAlert}
+              onClick={() => void enviarAlertaPrueba()}
+            >
+              {testingAlert ? "Enviando…" : "Enviar alerta de prueba"}
+            </Button>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-2 text-xs">
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge
+              variant="outline"
+              className={
+                alertChannels?.telegramConfigured
+                  ? "border-emerald-500/40 text-emerald-400 bg-emerald-500/10"
+                  : "text-muted-foreground"
+              }
+            >
+              Telegram: {alertChannels?.telegramConfigured ? "Activo" : "Falta configurar"}
+            </Badge>
+            <Badge
+              variant="outline"
+              className={
+                alertChannels?.emailConfigured
+                  ? "border-emerald-500/40 text-emerald-400 bg-emerald-500/10"
+                  : "text-muted-foreground"
+              }
+            >
+              Email ({alertChannels?.targetEmail ?? "pabloclavero03@gmail.com"}):{" "}
+              {alertChannels?.emailConfigured ? "Activo" : "Falta configurar"}
+            </Badge>
+            <span className="text-muted-foreground">
+              Dispara al instante en: <b>nueva visita real</b>, <b>nuevo registro web</b> e <b>inicio de pago Mercado Pago</b>.
+            </span>
+          </div>
+          {!alertChannels?.anyConfigured && (
+            <p className="text-muted-foreground">
+              Para recibir aviso gratis en el celular en 2 minutos: en Vercel → Settings → Environment Variables cargá{" "}
+              <code className="text-foreground">TELEGRAM_BOT_TOKEN</code> y{" "}
+              <code className="text-foreground">TELEGRAM_OWNER_CHAT_ID</code> (o{" "}
+              <code className="text-foreground">RESEND_API_KEY</code> para email).
+            </p>
+          )}
+          {testAlertFeedback && (
+            <p className="text-sm font-medium text-blue-300 pt-1">{testAlertFeedback}</p>
+          )}
+        </CardContent>
+      </Card>
 
+      {/* 5. Clientes reales pagando MP (siempre visible en portada) */}
       <div>
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-semibold flex items-center gap-2">
-            <CreditCard className="h-5 w-5 text-emerald-500" />
+        <div className="flex items-center justify-between mb-3">
+          <h2 className="text-base font-semibold flex items-center gap-2">
+            <CreditCard className="h-4 w-4 text-emerald-500" />
             Clientes reales pagando y estado Mercado Pago
           </h2>
           <Link
@@ -621,7 +887,7 @@ export function CommandCenterDashboard() {
         <Card>
           <CardContent className="p-0">
             {(operaciones.clientesPagosDetalle ?? []).length === 0 ? (
-              <div className="px-4 py-6 flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
+              <div className="px-4 py-5 flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
                 <span>
                   Todavía no hay clientes con suscripción autorizada en Mercado Pago ni pago confirmado
                   {(operaciones.mpPendientesCount ?? 0) > 0
@@ -701,6 +967,138 @@ export function CommandCenterDashboard() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Toggle para panel operativo completo (CRM, roadmap, deploy, entorno) */}
+      <div className="pt-2 border-t border-border/60">
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => setShowAdvanced((v) => !v)}
+          className="w-full justify-between"
+        >
+          <span>
+            {showAdvanced
+              ? "Ocultar panel operativo completo (CRM, roadmap, despliegues y entorno)"
+              : "Ver panel operativo completo (CRM, roadmap, despliegues, entornos y altas)"}
+          </span>
+          {showAdvanced ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+        </Button>
+      </div>
+
+      {showAdvanced && (
+        <div className="space-y-8">
+      {/* Estado de Despliegue & Producción en vivo */}
+      <LiveDeploymentStatusBar onRefresh={cargar} />
+      <PreAdsChecklistCard />
+
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6">
+        <Card className="xl:col-span-2 border-violet-500/30 bg-violet-500/5">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">MRR plataforma</CardTitle>
+            <DollarSign className="h-4 w-4 text-violet-400" />
+          </CardHeader>
+          <CardContent>
+            <div className="flex items-end justify-between">
+              <div>
+                <div className="text-2xl font-bold">{fmt(kpis.mrrTotalArs)}</div>
+                <p className="text-xs text-muted-foreground">{kpis.realesTotal ?? kpis.tenants} tenants reales</p>
+              </div>
+              <div className="h-[40px] w-[100px]">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={[
+                    { m: "Ene", val: kpis.mrrTotalArs * 0.7 },
+                    { m: "Feb", val: kpis.mrrTotalArs * 0.75 },
+                    { m: "Mar", val: kpis.mrrTotalArs * 0.8 },
+                    { m: "Abr", val: kpis.mrrTotalArs * 0.85 },
+                    { m: "May", val: kpis.mrrTotalArs * 0.9 },
+                    { m: "Jun", val: kpis.mrrTotalArs },
+                  ]}>
+                    <Tooltip cursor={{fill: 'transparent'}} contentStyle={{backgroundColor: '#1e1e1e', border: 'none', borderRadius: '4px', fontSize: '10px'}} />
+                    <Bar dataKey="val" fill="#8b5cf6" radius={[2,2,0,0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Pipeline</CardTitle>
+            <Users className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{kpis.pipelineActivos}</div>
+            <p className="text-xs text-muted-foreground">{fmt(kpis.valorPipelineArs)} potencial</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Entornos error</CardTitle>
+            <Server className="h-4 w-4 text-red-500" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-red-500">{kpis.entornosEnError}</div>
+            <p className="text-xs text-muted-foreground">SLA vencidos: {kpis.slaVencidos}</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Go-live</CardTitle>
+            <Activity className="h-4 w-4 text-emerald-500" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{kpis.listosGoLive}/{kpis.tenants}</div>
+            <p className="text-xs text-muted-foreground">Readiness {kpis.readinessPromedio}%</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Implementación</CardTitle>
+            <Target className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{kpis.implementacionActivos}</div>
+            <p className="text-xs text-muted-foreground">
+              {kpis.implementacionAtrasados > 0 ? (
+                <span className="text-amber-500">{kpis.implementacionAtrasados} atrasados</span>
+              ) : (
+                "En curso"
+              )}
+            </p>
+          </CardContent>
+        </Card>
+        <Card className={cn(kpis.trialsPorVencer > 0 && "border-amber-500/40")}>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Altas web 7d</CardTitle>
+            <UserPlus className="h-4 w-4 text-violet-400" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{kpis.registrosWeb7d}</div>
+            <p className="text-xs text-muted-foreground">
+              {kpis.altasEnTrial} en trial · {kpis.demosRubro7d} demos rubro
+              {kpis.trialsPorVencer > 0 && (
+                <span className="text-amber-500"> · {kpis.trialsPorVencer} vencen ≤3d</span>
+              )}
+            </p>
+          </CardContent>
+        </Card>
+        <Card className={cn(kpis.consultasWeb7d > 0 && "border-blue-500/40")}>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Funnel digital 7d</CardTitle>
+            <Calendar className="h-4 w-4 text-blue-400" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-blue-400">{kpis.consultasWeb7d}</div>
+            <p className="text-xs text-muted-foreground">Consultas + trials + demos rubro</p>
+          </CardContent>
+        </Card>
+      </div>
+
+      <CeoMissionPanel mando={mando} onRefresh={cargar} />
+
+      {/* Ciclo de vida del cliente interactivo */}
+      <CustomerLifecyclePipeline onRefresh={cargar} />
 
       <div>
         <div className="flex items-center justify-between mb-4">
@@ -1081,6 +1479,8 @@ export function CommandCenterDashboard() {
         Operando como <span className="text-foreground">{data.operador}</span> · alcance {data.scope} · actualizado{" "}
         {new Intl.DateTimeFormat("es-AR", { dateStyle: "short", timeStyle: "short" }).format(new Date(data.generadoAt))}
       </p>
+        </div>
+      )}
 
       {/* Modal de Provisioning Automático */}
       <Dialog open={!!provisioningLead} onOpenChange={(open) => !open && setProvisioningLead(null)}>

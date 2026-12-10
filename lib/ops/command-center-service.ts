@@ -14,6 +14,8 @@ import { listWebRegistrations } from "@/lib/ops/web-registrations-service"
 import { countConsultasWeb7d, listConsultasWebRecientes } from "@/lib/comercial/ventas-consulta-service"
 import { countPendientesUpgradeArca, listPendientesUpgradeArca } from "@/lib/comercial/implementacion-arca"
 import { getPropiedadFleetKpis } from "@/lib/ops/tenant-propiedad-service"
+import { getVisitorInsights } from "@/lib/analytics/visitor-insights"
+import { getOwnerAlertChannelsStatus } from "@/lib/ops/owner-live-alerts"
 
 function db() {
   return prisma as any
@@ -104,8 +106,8 @@ export async function getCommandCenter(analystEmail: string) {
     listComercialLeads().catch(() => []),
   ])
 
-  // Batch 3: Registros web y consultas comerciales
-  const [altasWeb, consultasWeb7d, consultasWeb, propiedadKpis, upgradesArca, upgradesArcaTotal] = await Promise.all([
+  // Batch 3: Registros web, consultas comerciales y tráfico en vivo
+  const [altasWeb, consultasWeb7d, consultasWeb, propiedadKpis, upgradesArca, upgradesArcaTotal, visitorInsights] = await Promise.all([
     listWebRegistrations(analystEmail, { take: 12 }).catch(() => ({
       rows: [],
       resumen: {
@@ -126,6 +128,7 @@ export async function getCommandCenter(analystEmail: string) {
     })),
     listPendientesUpgradeArca().catch(() => []),
     countPendientesUpgradeArca().catch(() => 0),
+    getVisitorInsights(7).catch(() => null),
   ])
 
   const leadsCerradosCrm = contarClientesPagos(leads)
@@ -321,6 +324,8 @@ export async function getCommandCenter(analystEmail: string) {
         esDemoCompartida: r.esDemoCompartida,
       })),
     },
+    trafico: visitorInsights,
+    alertChannels: getOwnerAlertChannelsStatus(),
     recursos: [
       {
         titulo: "Relevamiento de visita",

@@ -109,6 +109,17 @@ export async function createMercadoPagoSubscription(params: CreateSubscriptionPa
     },
   })
 
+  import("@/lib/ops/owner-live-alerts").then(({ notifyOwnerEvent }) => {
+    void notifyOwnerEvent({
+      kind: "mp_checkout",
+      empresaId: params.empresaId,
+      payerEmail: params.payerEmail,
+      planName: params.planName,
+      amountConIvaArs: transactionAmountConIva,
+      mpSubscriptionId: data.id,
+    }).catch(() => {})
+  })
+
   return {
     id: data.id,
     init_point: data.init_point,

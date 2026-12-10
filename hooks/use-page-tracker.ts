@@ -50,12 +50,41 @@ async function sendTrackEvent(data: Record<string, unknown>) {
   }
 }
 
+function isAdminIgnoredPath(path: string): boolean {
+  return path.startsWith("/claver-cloud")
+}
+
+function sanitizeClickHref(el: Element): string | null {
+  const raw = el.getAttribute("href")
+  if (!raw) return null
+  if (raw.startsWith("/")) return raw.slice(0, 120)
+  try {
+    const u = new URL(raw, window.location.origin)
+    return u.origin === window.location.origin ? `${u.pathname}${u.search}`.slice(0, 120) : u.hostname
+  } catch {
+    return null
+  }
+}
+
+function extractClickLabel(el: Element): string | null {
+  const tracked = el.getAttribute("data-track")?.trim()
+  if (tracked) return tracked.slice(0, 60)
+  const aria = el.getAttribute("aria-label")?.trim()
+  if (aria) return aria.slice(0, 60)
+  const text = (el.textContent ?? "").replace(/\s+/g, " ").trim()
+  if (text) return text.slice(0, 60)
+  const href = sanitizeClickHref(el)
+  return href ? href.slice(0, 60) : null
+}
+
 export function usePageTracker() {
   const pathname = usePathname()
   const enterTime = useRef<number>(Date.now())
   const lastPath = useRef<string>("")
+  const lastClickAt = useRef<number>(0)
 
   const trackPageview = useCallback((path: string) => {
+    if (isAdminIgnoredPath(path)) return
     const sessionId = getSessionId()
     if (!sessionId) return
     const { empresaId, usuarioId } = getAuthContext()
@@ -79,7 +108,7 @@ export function usePageTracker() {
   }, [])
 
   const sendDuration = useCallback(() => {
-    if (!lastPath.current) return
+    if (!lastPath.current || isAdminIgnoredPath(lastPath.current)) return
     const dur = Date.now() - enterTime.current
     if (dur < 500) return // Skip too-fast navigations
     const sessionId = getSessionId()
@@ -110,6 +139,44 @@ export function usePageTracker() {
     window.addEventListener("beforeunload", handleBeforeUnload)
     return () => window.removeEventListener("beforeunload", handleBeforeUnload)
   }, [sendDuration])
+
+  // Track interactive link/button clicks on non-admin routes
+  useEffect(() => {
+    if (isAdminIgnoredPath(pathname)) return
+    const handleClick = (e: MouseEvent) => {
+      const target = e.target as Element | null
+      if (!target) return
+      const clickable = target.closest("a, button, [role='button'], [data-track]")
+      if (!clickable) return
+      const now = Date.now()
+      if (now - lastClickAt.current < 400) return
+      lastClickAt.current = now
+
+      const label = extractClickLabel(clickable)
+      if (!label) return
+      const sessionId = getSessionId()
+      if (!sessionId) return
+      const { empresaId, usuarioId } = getAuthContext()
+      const href = sanitizeClickHref(clickable)
+
+      sendTrackEvent({
+        type: "event",
+        sessionId,
+        empresaId,
+        usuarioId,
+        path: pathname,
+        evento: "click",
+        metadata: {
+          label,
+          href,
+          tag: clickable.tagName.toLowerCase(),
+        },
+      })
+    }
+
+    document.addEventListener("click", handleClick, { capture: true })
+    return () => document.removeEventListener("click", handleClick, { capture: true })
+  }, [pathname])
 }
 
 /**

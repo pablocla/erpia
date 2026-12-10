@@ -214,6 +214,18 @@ export async function POST(request: NextRequest) {
         funnelId: "adquisicion",
         stepName: "complete_signup",
       })
+    })
+
+    import("@/lib/ops/owner-live-alerts").then(({ notifyOwnerEvent }) => {
+      void notifyOwnerEvent({
+        kind: "new_signup",
+        empresaId,
+        negocio: nombreEmpresa,
+        nombre,
+        email,
+        telefono,
+        rubro: rubroAlta,
+      }).catch(() => {})
     }).catch(() => {})
 
     setSignupOrigen(empresaId, "web" as any)

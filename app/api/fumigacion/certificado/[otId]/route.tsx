@@ -3,9 +3,12 @@ import { getAuthContext } from "@/lib/auth/empresa-guard"
 import { prisma } from "@/lib/prisma"
 import { renderToStream } from "@react-pdf/renderer"
 import React from "react"
-import { Document, Page, Text, View, StyleSheet, Font } from "@react-pdf/renderer"
+import { Document, Image, Page, StyleSheet, Text, View } from "@react-pdf/renderer"
+import QRCode from "qrcode"
 import { parseMeta } from "@/lib/ot-utils"
 import { labelPlaga, labelTipoServicio } from "@/lib/fumigacion/constants"
+import { resolveAppOrigin } from "@/lib/config/public-app-url"
+import { firmarCertificadoToken, urlPublicaCertificado } from "@/lib/fumigacion/certificado-token"
 
 // We use default fonts for simplicity, you can register custom fonts if needed
 const styles = StyleSheet.create({
@@ -38,12 +41,23 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       },
       include: {
         cliente: true,
+        empresa: { select: { nombre: true, razonSocial: true, cuit: true } },
       }
     })
 
     if (!ot) return NextResponse.json({ error: "No encontrada" }, { status: 404 })
 
     const meta = parseMeta(ot.metadata)
+    const verifyToken = firmarCertificadoToken({
+      empresaId: auth.auth.empresaId,
+      otId,
+    })
+    const verifyUrl = urlPublicaCertificado(verifyToken, resolveAppOrigin(request.nextUrl.origin))
+    const qrDataUrl = await QRCode.toDataURL(verifyUrl, {
+      margin: 1,
+      width: 140,
+      errorCorrectionLevel: "M",
+    })
     
     // Fallbacks
     const fechaFormat = ot.fechaCreacion.toLocaleDateString("es-AR")
@@ -58,6 +72,18 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
           <View style={styles.header}>
             <Text style={styles.title}>Certificado de Fumigación</Text>
             <Text style={styles.subtitle}>Comprobante de Tratamiento de Plagas</Text>
+          </View>
+
+          <View style={styles.section}>
+            <Text style={{ fontSize: 14, fontWeight: "bold", marginBottom: 10 }}>Empresa emisora</Text>
+            <View style={styles.row}>
+              <Text style={styles.label}>Razón social:</Text>
+              <Text style={styles.value}>{ot.empresa.razonSocial || ot.empresa.nombre}</Text>
+            </View>
+            <View style={styles.row}>
+              <Text style={styles.label}>CUIT:</Text>
+              <Text style={styles.value}>{ot.empresa.cuit}</Text>
+            </View>
           </View>
           
           <View style={styles.section}>
@@ -109,6 +135,13 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 
           <View style={styles.signature}>
             <Text>Firma y Aclaración Empresa</Text>
+          </View>
+
+          <View style={{ marginTop: 24, alignItems: "center" }}>
+            <Image src={qrDataUrl} style={{ width: 90, height: 90 }} />
+            <Text style={{ fontSize: 8, marginTop: 4, color: "#666" }}>
+              Verificá este certificado escaneando el QR
+            </Text>
           </View>
 
           <View style={styles.footer}>

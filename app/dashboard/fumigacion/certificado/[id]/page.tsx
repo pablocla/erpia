@@ -2,135 +2,123 @@
 
 import { useEffect, useState } from "react"
 import { useParams, useRouter } from "next/navigation"
+import QRCode from "qrcode"
 import { useAuthFetch } from "@/hooks/use-auth-fetch"
+import { authFetch } from "@/lib/stores/auth-store"
 import { Button } from "@/components/ui/button"
-import { Printer, Download, ArrowLeft, Send } from "lucide-react"
+import { ArrowLeft, Download, Printer } from "lucide-react"
+import type { CertificadoVista } from "@/lib/fumigacion/certificado-publico"
 
 export default function CertificadoFumigacionPage() {
-  const { id } = useParams()
+  const rawId = useParams().id
+  const id = Array.isArray(rawId) ? rawId[0] : rawId
   const router = useRouter()
-  const { data: ot, isLoading } = useAuthFetch<any>(`/api/ot/${id}`)
-  
-  if (isLoading) return <div className="p-8 text-center text-muted-foreground">Cargando certificado...</div>
-  if (!ot) return <div className="p-8 text-center text-red-500">No se encontró la visita.</div>
+  const { data, error, isLoading } = useAuthFetch<CertificadoVista>(
+    id ? `/api/fumigacion/certificado/${id}/vista` : null,
+  )
+  const [qr, setQr] = useState<string | null>(null)
+  const fallo = error as { status?: number } | undefined
 
-  const meta = (ot.metadata as Record<string, any>) || {}
-  const insumos = Array.isArray(meta.insumosConsumidos) ? meta.insumosConsumidos : []
-  
-  const handlePrint = () => {
-    window.print()
+  useEffect(() => {
+    if (!data?.verifyUrl) {
+      setQr(null)
+      return
+    }
+    let cancel = false
+    QRCode.toDataURL(data.verifyUrl, { margin: 1, width: 180, errorCorrectionLevel: "M" })
+      .then((url) => {
+        if (!cancel) setQr(url)
+      })
+      .catch(() => {
+        if (!cancel) setQr(null)
+      })
+    return () => {
+      cancel = true
+    }
+  }, [data?.verifyUrl])
+
+  async function descargarPdf() {
+    if (!id || !data) return
+    const res = await authFetch(`/api/fumigacion/certificado/${id}`)
+    if (!res.ok) return
+    const blob = await res.blob()
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement("a")
+    link.href = url
+    link.download = `Certificado_${data.numero}.pdf`
+    link.click()
+    URL.revokeObjectURL(url)
   }
 
-  const handleAFIP = () => {
-    // Redirigir a Ventas para emitir AFIP
-    router.push(`/dashboard/ventas?clienteId=${ot.clienteId}&monto=${meta.montoCobrado || 0}&descripcion=Fumigacion OT ${ot.numero}`)
+  if (isLoading) {
+    return <div className="p-8 text-center text-muted-foreground">Cargando certificado...</div>
+  }
+  if (fallo?.status === 404 || !data) {
+    return (
+      <div className="p-8 text-center text-red-600">
+        No se encontró la orden de esta empresa.
+      </div>
+    )
   }
 
   return (
     <div className="min-h-screen bg-neutral-100 p-4 md:p-8 font-sans">
-      <div className="max-w-3xl mx-auto bg-white print:shadow-none print:bg-white print:p-0">
-        
-        {/* Barra de acciones (no se imprime) */}
-        <div className="flex flex-wrap gap-2 p-4 border-b bg-neutral-50 print:hidden sticky top-0 z-10">
+      <div className="mx-auto max-w-3xl bg-white print:bg-white print:shadow-none">
+        <div className="sticky top-0 z-10 flex flex-wrap gap-2 border-b bg-neutral-50 p-4 print:hidden">
           <Button variant="outline" onClick={() => router.back()}>
-            <ArrowLeft className="h-4 w-4 mr-2" /> Volver
+            <ArrowLeft className="mr-2 h-4 w-4" /> Volver
           </Button>
           <div className="flex-1" />
-          <Button variant="outline" onClick={handleAFIP} className="text-blue-600 border-blue-200 hover:bg-blue-50">
-            <Send className="h-4 w-4 mr-2" /> Emitir a ARCA (AFIP)
+          <Button variant="outline" onClick={() => void descargarPdf()}>
+            <Download className="mr-2 h-4 w-4" /> PDF
           </Button>
-          <Button onClick={handlePrint} className="bg-black text-white hover:bg-gray-800">
-            <Printer className="h-4 w-4 mr-2" /> Imprimir / PDF
+          <Button onClick={() => window.print()} className="bg-black text-white hover:bg-gray-800">
+            <Printer className="mr-2 h-4 w-4" /> Imprimir
           </Button>
         </div>
 
-        {/* Documento */}
-        <div className="p-8 md:p-12 space-y-8 text-black" id="certificado-print">
-          
-          {/* Header */}
-          <div className="flex justify-between items-start border-b-2 border-black pb-6">
+        <div className="space-y-8 p-8 text-black md:p-12" id="certificado-print">
+          <div className="flex items-start justify-between border-b-2 border-black pb-6">
             <div>
-              <h1 className="text-lg sm:text-xl font-semibold tracking-tight">Certificado</h1>
-              <h2 className="text-xl font-medium text-neutral-600 mt-1">Control de Plagas & Desinfección</h2>
+              <h1 className="text-lg font-semibold tracking-tight sm:text-xl">Certificado de fumigación</h1>
+              <h2 className="mt-1 text-xl font-medium text-neutral-600">Control de plagas</h2>
+              <p className="mt-3 text-sm font-semibold">{data.empresaRazonSocial}</p>
+              <p className="text-sm">CUIT {data.empresaCuit}</p>
             </div>
             <div className="text-right">
-              <p className="text-sm font-bold text-neutral-500">Documento N°</p>
-              <p className="text-2xl font-mono">{String(ot.numero).padStart(6, '0')}</p>
-              <p className="text-sm text-neutral-500 mt-2">
-                Fecha: {new Date(ot.fechaCreacion || ot.fechaPrometida).toLocaleDateString("es-AR")}
-              </p>
+              <p className="text-sm font-bold text-neutral-500">Orden de trabajo</p>
+              <p className="font-mono text-2xl">{String(data.numero).padStart(6, "0")}</p>
+              <p className="mt-2 text-sm text-neutral-500">Fecha: {data.fecha}</p>
+              <p className="text-sm font-semibold">Estado: {data.estado}</p>
             </div>
           </div>
 
-          {/* Datos del Cliente */}
-          <div className="grid grid-cols-2 gap-8">
-            <div className="bg-neutral-50 p-4 rounded-lg border border-neutral-200">
-              <h3 className="text-xs font-bold text-neutral-500 mb-2">Cliente / Establecimiento</h3>
-              <p className="font-bold text-lg">{ot.cliente?.nombre || "Consumidor Final"}</p>
-              <p className="text-sm mt-1">{ot.cliente?.direccion || "Sin dirección registrada"}</p>
-              {ot.cliente?.cuit && <p className="text-sm mt-1">CUIT: {ot.cliente.cuit}</p>}
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+            <div className="rounded-lg border border-neutral-200 bg-neutral-50 p-4">
+              <h3 className="mb-2 text-xs font-bold text-neutral-500">Servicio</h3>
+              <p className="text-sm"><span className="font-semibold">Tipo:</span> {data.tipoServicio}</p>
+              <p className="mt-1 text-sm"><span className="font-semibold">Plaga:</span> {data.plaga}</p>
+              <p className="mt-1 text-sm"><span className="font-semibold">Sitio:</span> {data.sitio}</p>
             </div>
-            
-            <div className="bg-neutral-50 p-4 rounded-lg border border-neutral-200">
-              <h3 className="text-xs font-bold text-neutral-500 mb-2">Detalles del Servicio</h3>
-              <p className="text-sm"><span className="font-semibold">Técnico Asignado:</span> {ot.tecnicoAsignado || "No especificado"}</p>
-              <p className="text-sm mt-1"><span className="font-semibold">Estado de Pago:</span> {meta.estadoPago === "COBRADO" ? "Cancelado" : "Pendiente"}</p>
-              <p className="text-sm mt-1 font-semibold text-red-600">
-                Próximo Vencimiento: {meta.fechaVencimientoCertificado ? new Date(meta.fechaVencimientoCertificado).toLocaleDateString("es-AR") : "No especificado"}
+            <div className="rounded-lg border border-neutral-200 bg-neutral-50 p-4">
+              <h3 className="mb-2 text-xs font-bold text-neutral-500">Vigencia y domicilio</h3>
+              <p className="text-sm font-semibold text-red-700">
+                Vigencia: {data.vigencia ?? "Sin vigencia informada"}
               </p>
+              <p className="mt-2 text-sm">{data.domicilioServicio}</p>
             </div>
           </div>
 
-          {/* Observaciones y Tratamiento */}
-          <div>
-            <h3 className="text-sm font-bold text-black border-b border-neutral-200 pb-2 mb-4">Tratamiento Realizado</h3>
-            <p className="text-sm whitespace-pre-wrap leading-relaxed text-neutral-800 bg-neutral-50 p-4 rounded">
-              {meta.observacionesVisita || ot.descripcion || "Sin observaciones específicas registradas en la visita."}
+          <div className="flex flex-col items-center gap-2 pt-4">
+            {qr ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={qr} alt="QR de verificación del certificado" className="h-36 w-36" />
+            ) : null}
+            <p className="max-w-md break-all text-center text-xs text-neutral-500">{data.verifyUrl}</p>
+            <p className="text-center text-xs text-neutral-400">
+              El inspector verifica este certificado en el enlace del QR. No es una factura.
             </p>
           </div>
-
-          {/* Productos Aplicados */}
-          {insumos.length > 0 && (
-            <div>
-              <h3 className="text-sm font-bold text-black border-b border-neutral-200 pb-2 mb-4">Productos Aplicados (Principio Activo)</h3>
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b text-left">
-                    <th className="py-2 font-semibold">Producto</th>
-                    <th className="py-2 font-semibold text-right">Cantidad Autorizada</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {insumos.map((i: any, idx: number) => (
-                    <tr key={idx} className="border-b border-neutral-100">
-                      <td className="py-2">{i.nombre}</td>
-                      <td className="py-2 text-right font-mono">{i.cantidad}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-
-          {/* Firmas */}
-          <div className="grid grid-cols-2 gap-12 pt-16">
-            <div className="text-center">
-              <div className="border-b border-black w-3/4 mx-auto mb-2"></div>
-              <p className="text-sm font-semibold">Firma del Director Técnico</p>
-              <p className="text-xs text-neutral-500 mt-1">Empresa Fumigadora</p>
-            </div>
-            <div className="text-center">
-              <div className="border-b border-black w-3/4 mx-auto mb-2"></div>
-              <p className="text-sm font-semibold">Firma del Establecimiento</p>
-              <p className="text-xs text-neutral-500 mt-1">Conformidad del Servicio</p>
-            </div>
-          </div>
-
-          <div className="pt-8 text-center text-xs text-neutral-400 border-t mt-8">
-            Este documento certifica la realización de tareas de saneamiento ambiental y control de plagas.<br/>
-            No válido como factura comercial.
-          </div>
-
         </div>
       </div>
     </div>

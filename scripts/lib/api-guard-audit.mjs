@@ -80,6 +80,7 @@ export const FILE_GUARD_PATTERNS = [
   "getAgentContext",
   "verifyWorkerSecret",
   "verifyDeviceKey",
+  "guardAcademy",
 ]
 
 /**

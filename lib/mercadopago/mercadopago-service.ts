@@ -225,9 +225,17 @@ export async function procesarWebhookMP(
     },
   })
 
-  // Auto-conciliar si el pago tiene referencia a factura
-  if (payment.status === "approved" && payment.external_reference) {
-    await conciliarPagoMP(empresaId, transaccion.id, payment.external_reference)
+  const referencia = typeof payment.external_reference === "string" ? payment.external_reference : ""
+  if (payment.status === "approved" && referencia.startsWith("ACAD_")) {
+    const { activarMatriculaPorPago } = await import("@/lib/academy/activar-matricula-pago")
+    await activarMatriculaPorPago({
+      externalReference: referencia,
+      paymentId,
+      provider: "mercadopago",
+      monto: Number(payment.transaction_amount),
+    })
+  } else if (payment.status === "approved" && referencia) {
+    await conciliarPagoMP(empresaId, transaccion.id, referencia)
   }
 
   if (payment.status === "approved") {

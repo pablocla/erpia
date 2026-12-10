@@ -120,6 +120,11 @@ const prismaModels = [
   "contratoAlquiler",
   "ordenProvision",
   "oficioTrabajo",
+  "academyCurso",
+  "academyModulo",
+  "academyLeccion",
+  "academyMatricula",
+  "academyProgreso",
 ]
 
 for (const model of prismaModels) {

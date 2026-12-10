@@ -82,6 +82,21 @@ async function handleCheckoutCompleted(session: Record<string, unknown>): Promis
     (typeof session.client_reference_id === "string" ? session.client_reference_id : "") ||
     ""
 
+  if (externalRef.startsWith("ACAD_")) {
+    const { activarMatriculaPorPago } = await import("@/lib/academy/activar-matricula-pago")
+    const amountTotalAcademy = Number(session.amount_total ?? 0)
+    const currencyAcademy = String(session.currency ?? "usd")
+    const montoAcademy =
+      currencyAcademy === "jpy" || currencyAcademy === "krw" ? amountTotalAcademy : Math.round(amountTotalAcademy) / 100
+    const academy = await activarMatriculaPorPago({
+      externalReference: externalRef,
+      paymentId: sessionId,
+      provider: "stripe",
+      monto: montoAcademy,
+    })
+    return { handled: academy.ok }
+  }
+
   const amountTotal = Number(session.amount_total ?? 0) // cents
   const currency = String(session.currency ?? "usd")
   const monto =

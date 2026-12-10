@@ -248,6 +248,11 @@ model Empresa {
   afiliadosReferidos          AfiliadoReferido[]
   oficioMaquinarias           OficioMaquinaria[]
   oficioAlquilerContratoes    OficioAlquilerContrato[]
+  academyCursos               AcademyCurso[]
+  academyModulos              AcademyModulo[]
+  academyLecciones            AcademyLeccion[]
+  academyMatriculas           AcademyMatricula[]
+  academyProgresos            AcademyProgreso[]
 
   @@map("empresas")
 }
@@ -771,6 +776,7 @@ model Usuario {
   reporteAuditoriaAccesos ReporteAuditoriaAcceso[]
   analyticsSmartViews     AnalyticsSmartView[]
   analyticsDashboards     AnalyticsDashboard[]
+  academyMatriculas       AcademyMatricula[]
 
   @@map("usuarios")
 }
@@ -8770,4 +8776,146 @@ model WorksMilestone {
 
   @@index([projectId, estado])
   @@map("works_milestones")
+}
+
+// ==========================================
+// CLAVER ACADEMY — cursos white-label
+// ==========================================
+
+model AcademyCurso {
+  id                  Int      @id @default(autoincrement())
+  empresaId           Int
+  empresa             Empresa  @relation(fields: [empresaId], references: [id])
+  /// Único global: la landing pública es /academia/[slug]
+  slug                String
+  titulo              String
+  subtitulo           String?
+  descripcion         String?  @db.Text
+  portadaUrl          String?
+  trailerProvider     String?
+  trailerRef          String?
+  precioArs           Decimal  @default(0) @db.Decimal(15, 2)
+  precioUsd           Decimal  @default(0) @db.Decimal(15, 2)
+  cuotasMax           Int      @default(1)
+  /// "ARS" | "USD"
+  monedaDefault       String   @default("ARS")
+  /// "borrador" | "publicado" | "archivado"
+  estado              String   @default("borrador")
+  /// { logoUrl, colorPrimario, nombreAcademia, customDomain }
+  brandingJson        Json?
+  /// "tasar" | "calcular-precio" | "ninguna"
+  herramientaEmbebida String   @default("ninguna")
+  comisionAfiliadoPct Decimal  @default(20) @db.Decimal(5, 2)
+  pixelId             String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  modulos    AcademyModulo[]
+  matriculas AcademyMatricula[]
+
+  @@unique([empresaId, slug])
+  @@unique([slug])
+  @@index([empresaId, estado])
+  @@map("academy_cursos")
+}
+
+model AcademyModulo {
+  id        Int      @id @default(autoincrement())
+  empresaId Int
+  empresa   Empresa  @relation(fields: [empresaId], references: [id])
+  cursoId   Int
+  curso     AcademyCurso @relation(fields: [cursoId], references: [id], onDelete: Cascade)
+  titulo    String
+  orden     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  lecciones AcademyLeccion[]
+
+  @@index([empresaId])
+  @@index([cursoId, orden])
+  @@map("academy_modulos")
+}
+
+model AcademyLeccion {
+  id           Int       @id @default(autoincrement())
+  empresaId    Int
+  empresa      Empresa   @relation(fields: [empresaId], references: [id])
+  moduloId     Int
+  modulo       AcademyModulo @relation(fields: [moduloId], references: [id], onDelete: Cascade)
+  titulo       String
+  descripcion  String?   @db.Text
+  orden        Int       @default(0)
+  /// "video" | "vivo" | "recurso"
+  tipo         String    @default("video")
+  /// "youtube" | "vimeo" | "loom" | "mp4" | "bunny" | "cloudflare" | "external_live"
+  videoProvider String?
+  /// ID o URL del proveedor. Nunca sale en endpoints públicos si esPreview = false.
+  videoRef     String?
+  duracionSeg  Int?
+  esPreview    Boolean   @default(false)
+  fechaVivo    DateTime?
+  adjuntosJson Json?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  progresos AcademyProgreso[]
+
+  @@index([empresaId])
+  @@index([moduloId, orden])
+  @@map("academy_lecciones")
+}
+
+model AcademyMatricula {
+  id                Int      @id @default(autoincrement())
+  empresaId         Int
+  empresa           Empresa  @relation(fields: [empresaId], references: [id])
+  cursoId           Int
+  curso             AcademyCurso @relation(fields: [cursoId], references: [id])
+  usuarioId         Int?
+  usuario           Usuario? @relation(fields: [usuarioId], references: [id])
+  emailAlumno       String
+  nombreAlumno      String
+  telefono          String?
+  /// "activa" | "pendiente_pago" | "pausada_mora" | "cancelada"
+  estado            String   @default("pendiente_pago")
+  cuotasTotales     Int      @default(1)
+  cuotasPagas       Int      @default(0)
+  montoTotal        Decimal  @default(0) @db.Decimal(15, 2)
+  /// "ARS" | "USD"
+  moneda            String   @default("ARS")
+  referidoCodigo    String?
+  /// "mercadopago" | "stripe" | "manual"
+  paymentProvider   String   @default("manual")
+  /// Último id de pago acreditado. Reintento del mismo id no suma otra cuota.
+  externalPaymentId String?
+  /// Magic link para quien compró sin usuario previo
+  accesoToken       String?  @unique @db.Uuid
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  progresos AcademyProgreso[]
+
+  @@index([empresaId, estado])
+  @@index([cursoId])
+  @@index([emailAlumno])
+  @@index([referidoCodigo])
+  @@map("academy_matriculas")
+}
+
+model AcademyProgreso {
+  id             Int      @id @default(autoincrement())
+  empresaId      Int
+  empresa        Empresa  @relation(fields: [empresaId], references: [id])
+  matriculaId    Int
+  matricula      AcademyMatricula @relation(fields: [matriculaId], references: [id], onDelete: Cascade)
+  leccionId      Int
+  leccion        AcademyLeccion @relation(fields: [leccionId], references: [id], onDelete: Cascade)
+  completada     Boolean  @default(false)
+  segundosVistos Int      @default(0)
+  updatedAt      DateTime @updatedAt
+
+  @@unique([matriculaId, leccionId])
+  @@index([empresaId])
+  @@map("academy_progresos")
 }

@@ -55,6 +55,7 @@ import {
   Bug,
   Wrench,
   Plus,
+  GraduationCap,
 } from "lucide-react"
 import { NICHE_APPS } from "@/lib/niche/niche-apps-catalog"
 import { useTheme } from "next-themes"
@@ -124,6 +125,7 @@ const ROUTES: RouteItem[] = [
   { href: "/dashboard/hospitalidad", label: "Mesas y Comandas", icon: UtensilsCrossed, section: "Servicios", keywords: ["mesa", "comanda"] },
   { href: "/dashboard/fumigacion", label: "Ruta Fumigación", icon: Bug, section: "Servicios", keywords: ["fumigación", "plagas", "ruta", "hoja de ruta", "visitas", "fumigador"] },
   { href: "/dashboard/agenda", label: "Agenda de Turnos", icon: CalendarDays, section: "Servicios", keywords: ["turno", "agenda", "cita"] },
+  { href: "/dashboard/academy", label: "Claver Academy", icon: GraduationCap, section: "Servicios", keywords: ["academia", "curso", "alumno", "afiliado", "setter"] },
   { href: "/dashboard/nicho", label: "Claver Nicho LATAM", icon: Sparkles, section: "Claver Nicho", keywords: ["nicho", "mini saas", "consorcio", "club", "feria"] },
   ...NICHE_APPS.map((app) => ({
     href: app.goldenPath,

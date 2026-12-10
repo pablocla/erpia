@@ -17,12 +17,10 @@ import {
 } from "@/lib/comercial/ventas-consulta-catalog"
 import type { VentasConsultaTipo } from "@/lib/comercial/ventas-consulta-catalog"
 import { cn } from "@/lib/utils"
-
-const WHATSAPP = process.env.NEXT_PUBLIC_CLAVER_WHATSAPP?.replace(/\D/g, "")
+import { buildClaverWhatsappUrl } from "@/lib/brand"
 
 function whatsappUrl(mensaje: string) {
-  if (!WHATSAPP) return null
-  return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(mensaje)}`
+  return buildClaverWhatsappUrl(mensaje)
 }
 
 interface ClaverVentasContactoProps {

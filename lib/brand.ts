@@ -118,3 +118,13 @@ export const DEMO_ADMIN_PASSWORD =
 
 /** Admin real de plataforma Claver (Cloud, torre, CEO) */
 export const CLAVER_OWNER_EMAIL = "pabloclavero03@gmail.com"
+
+/** WhatsApp comercial directo de Claver (atención personalizada). */
+export const CLAVER_WHATSAPP_NUMBER =
+  process.env.NEXT_PUBLIC_CLAVER_WHATSAPP?.replace(/\D/g, "") || "5493413084731"
+
+export function buildClaverWhatsappUrl(
+  message = "Hola! Vi Claver en Instagram y quiero atención personalizada para mi negocio.",
+): string {
+  return `https://wa.me/${CLAVER_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`
+}

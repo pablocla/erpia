@@ -28,6 +28,7 @@ import {
   VENTAS_CONSULTA_TIPO_LABELS,
   type VentasConsultaTipo,
 } from "@/lib/comercial/ventas-consulta-catalog"
+import { buildClaverWhatsappUrl } from "@/lib/brand"
 
 interface BotMessage {
   id: string
@@ -36,11 +37,8 @@ interface BotMessage {
   links?: IntakeBotLink[]
 }
 
-const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_CLAVER_WHATSAPP?.replace(/\D/g, "") ?? ""
-
-function buildWhatsappUrl(message: string): string | null {
-  if (!WHATSAPP_NUMBER) return null
-  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`
+function buildWhatsappUrl(message: string): string {
+  return buildClaverWhatsappUrl(message)
 }
 
 export function PublicIntakeBot() {
@@ -193,16 +191,29 @@ export function PublicIntakeBot() {
   return (
     <>
       {!open && (
-        <div className="fixed bottom-5 right-5 z-50">
+        <div className="fixed bottom-4 right-4 z-50 flex flex-col items-end gap-2 sm:bottom-5 sm:right-5">
+          <a
+            href={buildWhatsappUrl(
+              `Hola! Estoy viendo Claver (${pathname || "/"}) y quiero atención personalizada.`,
+            )}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-track="WhatsApp flotante"
+            aria-label="Hablar por WhatsApp con Claver"
+            className="inline-flex h-11 items-center gap-2 rounded-full bg-emerald-600 px-4 text-xs sm:text-sm font-semibold text-white shadow-lg hover:bg-emerald-500 transition"
+          >
+            <MessageCircle className="h-4 w-4 shrink-0" aria-hidden />
+            <span>WhatsApp directo</span>
+          </a>
           <Button
             type="button"
             onClick={() => setOpen(true)}
-            className="h-12 gap-2.5 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-lg hover:bg-primary/90"
+            className="h-11 gap-2 rounded-full bg-primary px-4 text-xs sm:text-sm font-semibold text-primary-foreground shadow-lg hover:bg-primary/90"
             aria-label="Abrir asistente de consultas"
           >
-            <span className="relative flex h-2.5 w-2.5">
+            <span className="relative flex h-2 w-2">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-300 opacity-75" />
-              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
             </span>
             <MessageSquare className="h-4 w-4" aria-hidden />
             <span>¿Consultas? Chateá acá</span>

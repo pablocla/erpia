@@ -36,6 +36,7 @@ import {
   calcularAnualNeto,
 } from "@/lib/comercial/precios"
 import { INTAKE_BOT_OPEN_EVENT } from "@/lib/marketing/intake-bot-engine"
+import { buildClaverWhatsappUrl } from "@/lib/brand"
 
 type BillingCycle = "monthly" | "annual"
 
@@ -46,11 +47,8 @@ interface ClaverDirectHomeProps {
   setupFeeArs?: number
 }
 
-const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_CLAVER_WHATSAPP?.replace(/\D/g, "") ?? ""
-
-function buildWhatsappUrl(message: string): string | null {
-  if (!WHATSAPP_NUMBER) return null
-  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`
+function buildWhatsappUrl(message: string): string {
+  return buildClaverWhatsappUrl(message)
 }
 
 const RUBROS_DESTACADOS = [
@@ -277,8 +275,18 @@ export function ClaverDirectHome({
                   className="inline-flex items-center gap-1.5 text-sm font-medium text-primary underline-offset-4 hover:underline"
                 >
                   <MessageCircle className="h-3.5 w-3.5" aria-hidden />
-                  ¿Tenés una duda? Hablá con el asistente ahora
+                  ¿Tenés una duda? Hablá con el asistente
                 </button>
+                <a
+                  href={buildWhatsappUrl("Hola! Vi Claver y quiero atención personalizada para mi negocio.")}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-track="WhatsApp Hero"
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-600 dark:text-emerald-400 underline-offset-4 hover:underline"
+                >
+                  <MessageCircle className="h-3.5 w-3.5" aria-hidden />
+                  WhatsApp directo
+                </a>
               </div>
             </div>
 
@@ -766,6 +774,22 @@ export function ClaverDirectHome({
                 </Button>
                 <Button size="lg" variant="outline" className="h-12 w-full px-6 sm:w-auto" asChild>
                   <Link href="/demo">Probar una demo primero</Link>
+                </Button>
+                <Button
+                  size="lg"
+                  variant="outline"
+                  className="h-12 w-full px-6 sm:w-auto border-emerald-500/40 text-emerald-600 hover:bg-emerald-500/10 dark:text-emerald-400"
+                  asChild
+                >
+                  <a
+                    href={buildWhatsappUrl("Hola! Quiero asesoramiento personalizado sobre Claver para mi negocio.")}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-track="WhatsApp Cierre"
+                  >
+                    <MessageCircle className="mr-2 h-4 w-4" aria-hidden />
+                    Hablar por WhatsApp
+                  </a>
                 </Button>
               </div>
             </div>

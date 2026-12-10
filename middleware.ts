@@ -28,6 +28,8 @@ const RUTAS_PUBLICAS = [
   "/api/ai/onboarding",
   "/api/ai/valor-rubro",
   "/api/health",
+  // Sensores: solo esta ruta (X-Device-Key). No usar el prefijo /api/iot.
+  "/api/iot/ingest",
   "/api/onboarding",
   "/api/comercial/consultas",
   "/api/comercial/implementacion-arca",

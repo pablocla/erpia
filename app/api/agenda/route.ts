@@ -1,5 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { verificarToken } from "@/lib/auth/middleware"
+import { getAuthContext } from "@/lib/auth/empresa-guard"
 import { prisma } from "@/lib/prisma"
 import { z } from "zod"
 
@@ -38,14 +38,23 @@ const crearTurnoSchema = z.object({
 
 export async function GET(request: NextRequest) {
   try {
-    const usuario = await verificarToken(request)
-    if (!usuario) return NextResponse.json({ error: "No autorizado" }, { status: 401 })
+    const auth = await getAuthContext(request)
+    if (!auth.ok) return auth.response
+    const empresaId = auth.auth.empresaId
 
     const params = request.nextUrl.searchParams
     const fecha = params.get("fecha")
     const profesionalId = params.get("profesionalId")
 
-    const where: Record<string, unknown> = { profesional: { empresaId: usuario.empresaId } }
+    if (profesionalId) {
+      const propio = await prisma.profesional.findFirst({
+        where: { id: Number(profesionalId), empresaId },
+        select: { id: true },
+      })
+      if (!propio) return NextResponse.json({ error: "No encontrado" }, { status: 404 })
+    }
+
+    const where: Record<string, unknown> = { profesional: { empresaId } }
     if (fecha) where.fecha = new Date(fecha)
     if (profesionalId) where.profesionalId = Number(profesionalId)
 
@@ -59,12 +68,12 @@ export async function GET(request: NextRequest) {
         orderBy: [{ fecha: "asc" }, { horaInicio: "asc" }],
       }),
       prisma.profesional.findMany({
-        where: { empresaId: usuario.empresaId, activo: true },
+        where: { empresaId, activo: true },
         select: { id: true, nombre: true, especialidad: true, color: true },
         orderBy: { nombre: "asc" },
       }),
       prisma.servicio.findMany({
-        where: { empresaId: usuario.empresaId, activo: true },
+        where: { empresaId, activo: true },
         select: { id: true, nombre: true, duracionMinutos: true },
         orderBy: { nombre: "asc" },
       }),
@@ -90,22 +99,41 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const usuario = await verificarToken(request)
-    if (!usuario) return NextResponse.json({ error: "No autorizado" }, { status: 401 })
+    const auth = await getAuthContext(request)
+    if (!auth.ok) return auth.response
+    const empresaId = auth.auth.empresaId
 
     const body = await request.json()
     const data = crearTurnoSchema.parse(body)
 
+    const profesional = await prisma.profesional.findFirst({
+      where: { id: data.profesionalId, empresaId },
+      select: { id: true },
+    })
+    if (!profesional) return NextResponse.json({ error: "No encontrado" }, { status: 404 })
+
+    if (data.clienteId) {
+      const cliente = await prisma.cliente.findFirst({
+        where: { id: data.clienteId, empresaId },
+        select: { id: true },
+      })
+      if (!cliente) return NextResponse.json({ error: "No encontrado" }, { status: 404 })
+    }
+
     const servicio = data.servicioId
-      ? await prisma.servicio.findUnique({ where: { id: data.servicioId }, select: { nombre: true, duracionMinutos: true } })
+      ? await prisma.servicio.findFirst({
+          where: { id: data.servicioId, empresaId },
+          select: { nombre: true, duracionMinutos: true },
+        })
       : null
+    if (data.servicioId && !servicio) return NextResponse.json({ error: "No encontrado" }, { status: 404 })
 
     const durationMinutos = servicio?.duracionMinutos ?? data.duracionMinutos ?? 30
     const horaFin = data.horaFin ?? calculateEndTime(data.horaInicio, durationMinutos)
 
     const turnosExistentes = await prisma.turno.findMany({
       where: {
-        empresaId: usuario.empresaId,
+        empresaId,
         profesionalId: data.profesionalId,
         fecha: new Date(data.fecha),
         estado: { not: "cancelado" },
@@ -128,7 +156,7 @@ export async function POST(request: NextRequest) {
         motivo: data.motivo ?? servicio?.nombre ?? "Turno",
         notas: data.notas,
         servicioId: data.servicioId,
-        empresaId: usuario.empresaId,
+        empresaId,
       },
       include: {
         profesional: { select: { id: true, nombre: true, especialidad: true } },

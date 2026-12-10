@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma"
 import { membresiasService } from "@/lib/membresias/membresias-service"
 import { z } from "zod"
 
+import { getAuthContext } from "@/lib/auth/empresa-guard"
 const crearPlanSchema = z.object({
   nombre: z.string().min(1),
   descripcion: z.string().optional(),
@@ -19,6 +20,9 @@ const crearMembresiaSchema = z.object({
 })
 
 export async function GET(request: NextRequest) {
+  const auth = await getAuthContext(request)
+  if (!auth.ok) return auth.response
+
   try {
     const usuario = await verificarToken(request)
     if (!usuario) return NextResponse.json({ error: "No autorizado" }, { status: 401 })
@@ -57,6 +61,9 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const auth = await getAuthContext(request)
+  if (!auth.ok) return auth.response
+
   try {
     const usuario = await verificarToken(request)
     if (!usuario) return NextResponse.json({ error: "No autorizado" }, { status: 401 })

@@ -91,6 +91,7 @@ export async function GET(request: NextRequest, { params }: { params: { empresaI
   if (fecha && profesionales.length > 0) {
     const turnos = await prisma.turno.findMany({
       where: {
+        empresaId,
         fecha: new Date(fecha),
         estado: { not: "cancelado" },
         ...(profesionalId ? { profesionalId } : {}),
@@ -137,9 +138,16 @@ export async function POST(request: NextRequest, { params }: { params: { empresa
     return NextResponse.json({ error: "Empresa no encontrada" }, { status: 404 })
   }
 
-  const profesionalId = data.data.profesionalId
-    ? data.data.profesionalId
-    : await prisma.profesional.findFirst({ where: { empresaId, activo: true }, select: { id: true } }).then((prof) => prof?.id)
+  let profesionalId = data.data.profesionalId
+  if (profesionalId) {
+    const propio = await prisma.profesional.findFirst({
+      where: { id: profesionalId, empresaId, activo: true },
+      select: { id: true },
+    })
+    if (!propio) return NextResponse.json({ error: "No encontrado" }, { status: 404 })
+  } else {
+    profesionalId = await prisma.profesional.findFirst({ where: { empresaId, activo: true }, select: { id: true } }).then((prof) => prof?.id)
+  }
 
   if (!profesionalId) {
     return NextResponse.json({ error: "No hay profesionales activos para esta empresa" }, { status: 400 })
@@ -166,8 +174,14 @@ export async function POST(request: NextRequest, { params }: { params: { empresa
   }
 
   const servicio = data.data.servicioId
-    ? await prisma.servicio.findUnique({ where: { id: data.data.servicioId }, select: { nombre: true, duracionMinutos: true } })
+    ? await prisma.servicio.findFirst({
+        where: { id: data.data.servicioId, empresaId },
+        select: { nombre: true, duracionMinutos: true },
+      })
     : null
+  if (data.data.servicioId && !servicio) {
+    return NextResponse.json({ error: "No encontrado" }, { status: 404 })
+  }
 
   const durationMinutos = servicio?.duracionMinutos ?? 30
   const horaFin = data.data.horaFin ?? calculateEndTime(data.data.horaInicio, durationMinutos)

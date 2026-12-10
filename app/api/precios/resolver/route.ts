@@ -2,7 +2,11 @@ import { type NextRequest, NextResponse } from "next/server"
 import { verificarToken } from "@/lib/auth/middleware"
 import { prisma } from "@/lib/prisma"
 
+import { getAuthContext } from "@/lib/auth/empresa-guard"
 export async function GET(request: NextRequest) {
+  const auth = await getAuthContext(request)
+  if (!auth.ok) return auth.response
+
   try {
     const db = prisma as any
     const usuario = await verificarToken(request)
@@ -16,12 +20,12 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: "productoId es obligatorio" }, { status: 400 })
     }
 
-    const producto = await db.producto.findUnique({
-      where: { id: productoId },
+    const producto = await db.producto.findFirst({
+      where: { id: productoId, empresaId: auth.auth.empresaId },
       select: { id: true, precioVenta: true, nombre: true },
     })
 
-    if (!producto) return NextResponse.json({ error: "Producto no encontrado" }, { status: 404 })
+    if (!producto) return NextResponse.json({ error: "No encontrado" }, { status: 404 })
 
     if (!clienteId || Number.isNaN(clienteId)) {
       return NextResponse.json({
@@ -31,10 +35,11 @@ export async function GET(request: NextRequest) {
       })
     }
 
-    const cliente = await db.cliente.findUnique({
-      where: { id: clienteId },
+    const cliente = await db.cliente.findFirst({
+      where: { id: clienteId, empresaId: auth.auth.empresaId },
       select: { id: true, listaPrecioId: true },
     })
+    if (!cliente) return NextResponse.json({ error: "No encontrado" }, { status: 404 })
 
     if (!cliente?.listaPrecioId) {
       return NextResponse.json({

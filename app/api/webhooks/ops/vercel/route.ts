@@ -1,10 +1,15 @@
 import { NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { persistSistemaLog } from "@/lib/ops/sistema-log"
+import { validarFirmaVercel } from "@/lib/auth/webhook-guard"
 
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json()
+    const rawBody = await request.text()
+    if (!validarFirmaVercel(request, rawBody)) {
+      return NextResponse.json({ ok: false, error: "Unauthorized" }, { status: 401 })
+    }
+    const body = JSON.parse(rawBody)
     const { type, payload } = body as {
       type?: string
       payload?: { deployment?: { id?: string; url?: string; meta?: { githubCommitSha?: string } } }

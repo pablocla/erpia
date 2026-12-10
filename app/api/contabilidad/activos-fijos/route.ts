@@ -3,6 +3,7 @@ import { verificarToken } from "@/lib/auth/middleware"
 import { activoFijoService } from "@/lib/contabilidad/activo-fijo-service"
 import { z } from "zod"
 
+import { getAuthContext } from "@/lib/auth/empresa-guard"
 const crearSchema = z.object({
   descripcion: z.string().min(1),
   categoria: z.enum(["vehiculo", "mueble_utensilio", "maquinaria", "inmueble", "hardware", "intangible"]).optional(),
@@ -36,6 +37,9 @@ const cuadroSchema = z.object({
 // ─── GET — List activos fijos ────────────────────────────────────────────────
 
 export async function GET(request: NextRequest) {
+  const auth = await getAuthContext(request)
+  if (!auth.ok) return auth.response
+
   try {
     const usuario = await verificarToken(request)
     if (!usuario) return NextResponse.json({ error: "No autorizado" }, { status: 401 })
@@ -83,6 +87,9 @@ export async function GET(request: NextRequest) {
 // ─── POST — Create activo OR execute action ─────────────────────────────────
 
 export async function POST(request: NextRequest) {
+  const auth = await getAuthContext(request)
+  if (!auth.ok) return auth.response
+
   try {
     const usuario = await verificarToken(request)
     if (!usuario) return NextResponse.json({ error: "No autorizado" }, { status: 401 })

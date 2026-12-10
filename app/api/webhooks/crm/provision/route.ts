@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { procesarOrdenProvision } from "@/lib/provisioning/provisioning-service"
+import { validarSecretoCompartido } from "@/lib/auth/webhook-guard"
 
 /**
  * Endpoint para recibir webhooks desde un CRM (ej. HubSpot, Salesforce).
@@ -17,11 +18,7 @@ import { procesarOrdenProvision } from "@/lib/provisioning/provisioning-service"
  */
 export async function POST(request: NextRequest) {
   try {
-    // 1. Validar un token de autorización en headers (API_KEY)
-    const authHeader = request.headers.get("authorization")
-    const expectedToken = process.env.CLAVER_WEBHOOK_SECRET || "dev-secret-token"
-    
-    if (!authHeader || authHeader !== `Bearer ${expectedToken}`) {
+    if (!validarSecretoCompartido(request, process.env.CLAVER_WEBHOOK_SECRET, ["x-webhook-secret"])) {
       return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 })
     }
 

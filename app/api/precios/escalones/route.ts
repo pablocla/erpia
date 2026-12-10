@@ -3,6 +3,7 @@ import { z } from "zod"
 import { verificarToken } from "@/lib/auth/middleware"
 import { prisma } from "@/lib/prisma"
 
+import { getAuthContext } from "@/lib/auth/empresa-guard"
 // ─── ESCALONES DE PRECIO (PRECIO POR VOLUMEN) ────────────────────────────────
 // GET  ?itemListaPrecioId=N  → devuelve todos los escalones del item
 // POST                       → crea un nuevo escalón
@@ -28,6 +29,9 @@ const updateSchema = z.object({
 })
 
 export async function GET(request: NextRequest) {
+  const auth = await getAuthContext(request)
+  if (!auth.ok) return auth.response
+
   try {
     const db = prisma as any
     const usuario = await verificarToken(request)
@@ -39,8 +43,14 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: "itemListaPrecioId es obligatorio" }, { status: 400 })
     }
 
+    const itemPropio = await db.itemListaPrecio.findFirst({
+      where: { id: itemListaPrecioId, listaPrecio: { empresaId: auth.auth.empresaId } },
+      select: { id: true },
+    })
+    if (!itemPropio) return NextResponse.json({ error: "No encontrado" }, { status: 404 })
+
     const escalones = await db.escalonPrecio.findMany({
-      where: { itemListaPrecioId },
+      where: { itemListaPrecioId, itemListaPrecio: { listaPrecio: { empresaId: auth.auth.empresaId } } },
       orderBy: { cantidadDesde: "asc" },
     })
 
@@ -52,6 +62,9 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const auth = await getAuthContext(request)
+  if (!auth.ok) return auth.response
+
   try {
     const db = prisma as any
     const usuario = await verificarToken(request)
@@ -66,8 +79,10 @@ export async function POST(request: NextRequest) {
     const { cantidadHasta, ...rest } = parsed.data
 
     // Validar que el itemListaPrecio existe
-    const item = await db.itemListaPrecio.findUnique({ where: { id: rest.itemListaPrecioId } })
-    if (!item) return NextResponse.json({ error: "Item de lista de precio no encontrado" }, { status: 404 })
+    const item = await db.itemListaPrecio.findFirst({
+      where: { id: rest.itemListaPrecioId, listaPrecio: { empresaId: auth.auth.empresaId } },
+    })
+    if (!item) return NextResponse.json({ error: "No encontrado" }, { status: 404 })
 
     // Validar que cantidadHasta > cantidadDesde si está presente
     if (cantidadHasta !== null && cantidadHasta !== undefined && cantidadHasta <= rest.cantidadDesde) {
@@ -92,6 +107,9 @@ export async function POST(request: NextRequest) {
 }
 
 export async function PATCH(request: NextRequest) {
+  const auth = await getAuthContext(request)
+  if (!auth.ok) return auth.response
+
   try {
     const db = prisma as any
     const usuario = await verificarToken(request)
@@ -104,6 +122,11 @@ export async function PATCH(request: NextRequest) {
     }
 
     const { id, ...data } = parsed.data
+    const existing = await db.escalonPrecio.findFirst({
+      where: { id, itemListaPrecio: { listaPrecio: { empresaId: auth.auth.empresaId } } },
+      select: { id: true },
+    })
+    if (!existing) return NextResponse.json({ error: "No encontrado" }, { status: 404 })
     const updated = await db.escalonPrecio.update({ where: { id }, data })
     return NextResponse.json(updated)
   } catch (error: any) {
@@ -114,6 +137,9 @@ export async function PATCH(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
+  const auth = await getAuthContext(request)
+  if (!auth.ok) return auth.response
+
   try {
     const db = prisma as any
     const usuario = await verificarToken(request)
@@ -122,6 +148,12 @@ export async function DELETE(request: NextRequest) {
     const { searchParams } = new URL(request.url)
     const id = Number(searchParams.get("id"))
     if (!id || Number.isNaN(id)) return NextResponse.json({ error: "id es obligatorio" }, { status: 400 })
+
+    const existing = await db.escalonPrecio.findFirst({
+      where: { id, itemListaPrecio: { listaPrecio: { empresaId: auth.auth.empresaId } } },
+      select: { id: true },
+    })
+    if (!existing) return NextResponse.json({ error: "No encontrado" }, { status: 404 })
 
     await db.escalonPrecio.delete({ where: { id } })
     return NextResponse.json({ ok: true })

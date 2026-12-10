@@ -21,8 +21,9 @@ function desk(
   return { departmentId, status, statusMessage: message, tasksToday, flag }
 }
 
-export async function buildOfficePresence(): Promise<OfficePresence> {
+export async function buildOfficePresence(empresaId: number): Promise<OfficePresence> {
   const today = startOfToday()
+  const scope = { empresaId }
 
   const [
     facturasHoy,
@@ -36,33 +37,35 @@ export async function buildOfficePresence(): Promise<OfficePresence> {
     cxVencidas,
     empresa,
   ] = await Promise.all([
-    prisma.factura.count({ where: { createdAt: { gte: today }, deletedAt: null } }),
-    prisma.factura.count({ where: { estado: "pendiente", deletedAt: null } }),
+    prisma.factura.count({ where: { ...scope, createdAt: { gte: today }, deletedAt: null } }),
+    prisma.factura.count({ where: { ...scope, estado: "pendiente", deletedAt: null } }),
     prisma.factura.findMany({
-      where: { deletedAt: null },
+      where: { ...scope, deletedAt: null },
       orderBy: { createdAt: "desc" },
       take: 6,
       select: { tipo: true, numero: true, puntoVenta: true, estado: true, cae: true, createdAt: true },
     }),
-    prisma.ticket.count({ where: { estado: { in: ["abierto", "en_progreso"] } } }),
+    prisma.ticket.count({ where: { ...scope, estado: { in: ["abierto", "en_progreso"] } } }),
     prisma.ticket.count({
-      where: { estado: { in: ["abierto", "en_progreso"] }, prioridad: { in: ["alta", "critica"] } },
+      where: { ...scope, estado: { in: ["abierto", "en_progreso"] }, prioridad: { in: ["alta", "critica"] } },
     }),
     prisma.ticket.findMany({
+      where: scope,
       orderBy: { createdAt: "desc" },
       take: 5,
       select: { numero: true, titulo: true, estado: true, prioridad: true, modulo: true, createdAt: true },
     }),
     prisma.pedidoVenta.count({
-      where: { estado: { in: ["pendiente_pago", "confirmado", "en_picking"] } },
+      where: { ...scope, estado: { in: ["pendiente_pago", "confirmado", "en_picking"] } },
     }),
     prisma.pedidoVenta.findMany({
+      where: scope,
       orderBy: { createdAt: "desc" },
       take: 5,
       select: { numero: true, estado: true, createdAt: true },
     }),
-    prisma.cuentaCobrar.count({ where: { estado: "vencida" } }),
-    prisma.empresa.findFirst({ select: { nombre: true } }),
+    prisma.cuentaCobrar.count({ where: { estado: "vencida", cliente: { empresaId } } }),
+    prisma.empresa.findFirst({ where: { id: empresaId }, select: { nombre: true } }),
   ])
 
   const lastFac = lastFacturas[0]

@@ -207,3 +207,47 @@ export function validarWebhookMercadoLibre(
 
   return false
 }
+
+/**
+ * Secreto compartido (Bearer o header). Producción: fail-closed si no hay secreto.
+ * No acepta el secreto por query string (evita filtrarlo en logs).
+ */
+export function validarSecretoCompartido(
+  request: NextRequest,
+  secret: string | undefined,
+  headerNames: string[],
+): boolean {
+  const value = secret?.trim() ?? ""
+  if (!value) {
+    if (isProd()) return false
+    return allowInsecureWebhooks()
+  }
+  if (request.nextUrl.searchParams.get("secret") != null && isProd()) return false
+  const auth = request.headers.get("authorization")
+  if (auth === `Bearer ${value}`) return true
+  for (const name of headerNames) {
+    const got = request.headers.get(name)
+    if (got && timingSafeEqualStr(got, value)) return true
+  }
+  return false
+}
+
+/**
+ * Vercel deployment webhook.
+ * x-vercel-signature = hex(HMAC-SHA1(rawBody, secret))
+ * También acepta Authorization: Bearer <secret> para el worker interno.
+ */
+export function validarFirmaVercel(request: NextRequest, rawBody: string): boolean {
+  const secret =
+    process.env.VERCEL_WEBHOOK_SECRET?.trim() || process.env.WEBHOOK_SECRET?.trim() || ""
+  if (!secret) {
+    if (isProd()) return false
+    return allowInsecureWebhooks()
+  }
+  const auth = request.headers.get("authorization")
+  if (auth === `Bearer ${secret}`) return true
+  const sig = request.headers.get("x-vercel-signature")
+  if (!sig) return false
+  const expected = crypto.createHmac("sha1", secret).update(rawBody).digest("hex")
+  return timingSafeEqualStr(expected, sig)
+}

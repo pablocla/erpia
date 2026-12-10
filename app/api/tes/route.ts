@@ -10,7 +10,11 @@ import {
 import { calcularImpuestos, getRegisteredCountries } from "@/lib/tes/tax-engine"
 import type { TaxInput } from "@/lib/tes/types"
 
+import { getAuthContext } from "@/lib/auth/empresa-guard"
 export async function GET(request: NextRequest) {
+  const auth = await getAuthContext(request)
+  if (!auth.ok) return auth.response
+
   const usuario = await verificarToken(request)
   if (!usuario) return NextResponse.json({ error: "No autorizado" }, { status: 401 })
 
@@ -74,6 +78,9 @@ const LegacyCalcSchema = z.object({
 })
 
 export async function POST(request: NextRequest) {
+  const auth = await getAuthContext(request)
+  if (!auth.ok) return auth.response
+
   const usuario = await verificarToken(request)
   if (!usuario) return NextResponse.json({ error: "No autorizado" }, { status: 401 })
 

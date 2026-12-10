@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { z } from "zod"
 import { getOpoConfig } from "@/lib/opo/opo-config-service"
 import { resolveErpAdapter } from "@/lib/legacy-bridge/adapter-registry"
+import { getAuthContext } from "@/lib/auth/empresa-guard"
 
 const schema = z.object({
   cuit: z.string().min(10).max(13),
@@ -15,13 +16,21 @@ const schema = z.object({
  */
 export async function POST(request: NextRequest) {
   try {
+    const auth = await getAuthContext(request)
+    if (!auth.ok) return auth.response
+
     const body = await request.json()
     const parsed = schema.safeParse(body)
     if (!parsed.success) {
       return NextResponse.json({ error: "Datos inválidos" }, { status: 400 })
     }
 
-    const { cuit, empresaId } = parsed.data
+    if (parsed.data.empresaId !== auth.auth.empresaId) {
+      return NextResponse.json({ error: "No encontrado" }, { status: 404 })
+    }
+
+    const { cuit } = parsed.data
+    const empresaId = auth.auth.empresaId
     const cleanCuit = cuit.replace(/-/g, "")
 
     const config = await getOpoConfig(empresaId)

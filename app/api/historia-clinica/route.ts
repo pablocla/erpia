@@ -3,6 +3,7 @@ import { verificarToken } from "@/lib/auth/middleware"
 import { prisma } from "@/lib/prisma"
 import { z } from "zod"
 
+import { getAuthContext } from "@/lib/auth/empresa-guard"
 const crearConsultaSchema = z.object({
   pacienteId: z.number().int().positive(),
   motivo: z.string().min(1),
@@ -15,6 +16,9 @@ const crearConsultaSchema = z.object({
 })
 
 export async function GET(request: NextRequest) {
+  const auth = await getAuthContext(request)
+  if (!auth.ok) return auth.response
+
   try {
     const usuario = await verificarToken(request)
     if (!usuario) return NextResponse.json({ error: "No autorizado" }, { status: 401 })
@@ -60,6 +64,9 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const auth = await getAuthContext(request)
+  if (!auth.ok) return auth.response
+
   try {
     const usuario = await verificarToken(request)
     if (!usuario) return NextResponse.json({ error: "No autorizado" }, { status: 401 })

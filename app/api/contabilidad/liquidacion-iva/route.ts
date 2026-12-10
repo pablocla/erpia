@@ -3,6 +3,7 @@ import { verificarToken } from "@/lib/auth/middleware"
 import { AsientoService } from "@/lib/contabilidad/asiento-service"
 import { z } from "zod"
 
+import { getAuthContext } from "@/lib/auth/empresa-guard"
 const liquidacionSchema = z.object({
   mes: z.number().int().min(1).max(12),
   anio: z.number().int().min(2020).max(2099),
@@ -11,6 +12,9 @@ const liquidacionSchema = z.object({
 // ─── POST — Generate IVA monthly liquidation entry ──────────────────────────
 
 export async function POST(request: NextRequest) {
+  const auth = await getAuthContext(request)
+  if (!auth.ok) return auth.response
+
   try {
     const usuario = await verificarToken(request)
     if (!usuario) return NextResponse.json({ error: "No autorizado" }, { status: 401 })

@@ -12,9 +12,16 @@
 
 import { type NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
-import { verificarToken } from "@/lib/auth/middleware"
+import { getAuthContext } from "@/lib/auth/empresa-guard"
+import { z } from "zod"
 import fs from "fs"
 import path from "path"
+
+const setupSchema = z.object({
+  cuit: z.string().regex(/^\d{2}-?\d{8}-?\d$/, "CUIT inválido").optional(),
+  razonSocial: z.string().min(1).max(200).optional(),
+  puntoVenta: z.number().int().positive().max(9999).optional(),
+})
 
 export async function POST(request: NextRequest) {
   try {
@@ -26,24 +33,36 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const usuario = await verificarToken(request)
-    if (!usuario) return NextResponse.json({ error: "No autorizado" }, { status: 401 })
+    const auth = await getAuthContext(request)
+    if (!auth.ok) return auth.response
 
-    const body = await request.json().catch(() => ({}))
+    const raw = await request.json().catch(() => ({}))
+    const parsed = setupSchema.safeParse(raw)
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: "Payload inválido", detalles: parsed.error.flatten() },
+        { status: 400 },
+      )
+    }
 
-    // CUIT prioritized: body → env → default del certificado
-    const cuit: string =
-      (body.cuit as string | undefined)?.replace(/-/g, "") ||
-      process.env.AFIP_CUIT?.replace(/-/g, "") ||
-      "20237878486" // CUIT que figura en el certificado de homologación
+    const empresa = await prisma.empresa.findFirst({
+      where: { id: auth.auth.empresaId },
+    })
+    if (!empresa) return NextResponse.json({ error: "No encontrado" }, { status: 404 })
 
-    const razonSocial: string = (body.razonSocial as string | undefined) || "Empresa Homologación"
-    const puntoVenta: number = (body.puntoVenta as number | undefined) || 1
+    const cuitBody = parsed.data.cuit?.replace(/-/g, "")
+    const cuitEmpresa = (empresa.cuit || "").replace(/\D/g, "")
+    if (cuitBody && cuitEmpresa && cuitBody !== cuitEmpresa) {
+      return NextResponse.json({ error: "No encontrado" }, { status: 404 })
+    }
 
-    // Validar formato CUIT
+    const cuit = cuitEmpresa || cuitBody || ""
     if (!/^\d{11}$/.test(cuit)) {
       return NextResponse.json({ error: `CUIT inválido: "${cuit}" (debe tener 11 dígitos sin guiones)` }, { status: 400 })
     }
+
+    const razonSocial: string = parsed.data.razonSocial || empresa.razonSocial || "Empresa Homologación"
+    const puntoVenta: number = parsed.data.puntoVenta || empresa.puntoVenta || 1
 
     // Leer certificados desde el directorio del proyecto
     const certsDir = path.resolve(process.cwd(), "certificadosafip")
@@ -79,21 +98,15 @@ export async function POST(request: NextRequest) {
     const crtBase64 = Buffer.from(certPem).toString("base64")
     const keyBase64 = Buffer.from(keyPem).toString("base64")
 
-    // Upsert empresa
-    const empresa = await prisma.empresa.upsert({
-      where: { cuit },
-      update: {
+    const empresaActualizada = await prisma.empresa.update({
+      where: { id: auth.auth.empresaId },
+      data: {
         certificadoCRT: crtBase64,
         certificadoKEY: keyBase64,
-      },
-      create: {
-        cuit,
-        nombre: razonSocial,
-        razonSocial,
-        puntoVenta,
         entorno: "homologacion",
-        certificadoCRT: crtBase64,
-        certificadoKEY: keyBase64,
+        ...(!cuitEmpresa && cuit ? { cuit } : {}),
+        ...(parsed.data.razonSocial ? { razonSocial, nombre: razonSocial } : {}),
+        ...(parsed.data.puntoVenta ? { puntoVenta } : {}),
       },
     })
 
@@ -101,10 +114,10 @@ export async function POST(request: NextRequest) {
       success: true,
       mensaje: `Certificados de homologación cargados para CUIT ${cuit}.`,
       empresa: {
-        id: empresa.id,
-        cuit: empresa.cuit,
-        razonSocial: empresa.razonSocial,
-        puntoVenta: empresa.puntoVenta,
+        id: empresaActualizada.id,
+        cuit: empresaActualizada.cuit,
+        razonSocial: empresaActualizada.razonSocial,
+        puntoVenta: empresaActualizada.puntoVenta,
         tieneCertificado: true,
       },
       nota: [

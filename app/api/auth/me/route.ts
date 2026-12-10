@@ -1,20 +1,17 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { verificarAutenticacion, crearRespuestaNoAutorizado } from "@/lib/auth/middleware"
 import { AuthService } from "@/lib/auth/auth-service"
+import { getAuthContext } from "@/lib/auth/empresa-guard"
 
 export async function GET(request: NextRequest) {
   try {
-    const auth = await verificarAutenticacion(request)
-
-    if (!auth.autenticado) {
-      return crearRespuestaNoAutorizado(auth.error)
-    }
+    const auth = await getAuthContext(request)
+    if (!auth.ok) return auth.response
 
     const authService = new AuthService()
-    const usuario = await authService.obtenerUsuario(auth.usuario.userId)
+    const usuario = await authService.obtenerUsuario(auth.auth.userId)
 
-    if (!usuario) {
-      return NextResponse.json({ error: "Usuario no encontrado" }, { status: 404 })
+    if (!usuario || usuario.empresaId !== auth.auth.empresaId) {
+      return NextResponse.json({ error: "No encontrado" }, { status: 404 })
     }
 
     return NextResponse.json({

@@ -1,7 +1,18 @@
 import { NextRequest, NextResponse } from "next/server"
 import { procesarPedidoRappi, type RappiPayload } from "@/lib/delivery/rappi-service"
+import { validarSecretoCompartido } from "@/lib/auth/webhook-guard"
 
 export async function POST(request: NextRequest) {
+  if (
+    !validarSecretoCompartido(
+      request,
+      process.env.RAPPI_WEBHOOK_SECRET || process.env.WEBHOOK_SECRET,
+      ["x-rappi-signature"],
+    )
+  ) {
+    return NextResponse.json({ ok: false, error: "Unauthorized" }, { status: 401 })
+  }
+
   try {
     const body = (await request.json()) as RappiPayload
     const empresaIdParam = request.nextUrl.searchParams.get("empresaId")

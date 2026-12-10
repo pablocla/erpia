@@ -1,5 +1,6 @@
-import { NextResponse } from "next/server"
+import { type NextRequest, NextResponse } from "next/server"
 import { buildOfficePresence } from "@/lib/agent-city/presence-from-erp"
+import { getAuthContext } from "@/lib/auth/empresa-guard"
 import type { OfficePresence } from "@/types/agent-city"
 
 export const dynamic = "force-dynamic"
@@ -20,9 +21,12 @@ const empty = (): OfficePresence => ({
   events: [],
 })
 
-export async function GET() {
+export async function GET(request: NextRequest) {
+  const auth = await getAuthContext(request)
+  if (!auth.ok) return auth.response
+
   try {
-    const presence = await buildOfficePresence()
+    const presence = await buildOfficePresence(auth.auth.empresaId)
     return NextResponse.json(presence, {
       headers: { "Cache-Control": "no-store" },
     })

@@ -9,7 +9,11 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { TIPOS_COMPROBANTE_AFIP, ALICUOTAS_IVA_AFIP, CODIGOS_TRIBUTOS_AFIP, CODIGOS_SICORE, getTiposComprobanteActivos } from "@/lib/afip/tipos-comprobante"
 
+import { getAuthContext } from "@/lib/auth/empresa-guard"
 export async function GET(request: NextRequest) {
+  const auth = await getAuthContext(request)
+  if (!auth.ok) return auth.response
+
   const { searchParams } = new URL(request.url)
   const soloActivos = searchParams.get("activo") !== "false"
   const emitidoPor  = searchParams.get("emitidoPor") ?? undefined

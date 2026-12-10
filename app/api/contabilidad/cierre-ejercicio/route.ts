@@ -3,7 +3,11 @@ import { estadosFinancierosService } from "@/lib/contabilidad/estados-financiero
 import { verificarToken } from "@/lib/auth/middleware"
 import { prisma } from "@/lib/prisma"
 
+import { getAuthContext } from "@/lib/auth/empresa-guard"
 export async function GET(request: NextRequest) {
+  const auth = await getAuthContext(request)
+  if (!auth.ok) return auth.response
+
   try {
     const usuario = await verificarToken(request)
     if (!usuario) return NextResponse.json({ error: "No autorizado" }, { status: 401 })
@@ -23,6 +27,9 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const auth = await getAuthContext(request)
+  if (!auth.ok) return auth.response
+
   try {
     const usuario = await verificarToken(request)
     if (!usuario) return NextResponse.json({ error: "No autorizado" }, { status: 401 })

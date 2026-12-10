@@ -1,7 +1,11 @@
-import { NextResponse } from "next/server"
+import { type NextRequest, NextResponse } from "next/server"
 import { listProtheusServices } from "@/lib/opo/protheus-rest-client"
+import { getAuthContext } from "@/lib/auth/empresa-guard"
 
-export async function GET() {
+export async function GET(request: NextRequest) {
+  const auth = await getAuthContext(request)
+  if (!auth.ok) return auth.response
+
   try {
     // Usamos las credenciales de testing provistas por el usuario
     const creds = {

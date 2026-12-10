@@ -2,7 +2,7 @@ import { type NextRequest, NextResponse } from "next/server"
 import { FacturaService } from "@/lib/afip/factura-service"
 import { translateAfipError } from "@/lib/afip/afip-error-translator"
 import { z } from "zod"
-import { verificarToken } from "@/lib/auth/middleware"
+import { getAuthContext } from "@/lib/auth/empresa-guard"
 import { prisma } from "@/lib/prisma"
 import type { FacturaPayload } from "@/lib/types"
 import { getFiscalEmissionContext } from "@/lib/afip/fiscal-context"
@@ -85,8 +85,8 @@ async function normalizarPayload(body: unknown, empresaId: number): Promise<Fact
   if ("clienteId" in data) {
     const [empresa, cliente] = await Promise.all([
       prisma.empresa.findUnique({ where: { id: empresaId }, select: { cuit: true, puntoVenta: true } }),
-      prisma.cliente.findUnique({
-        where: { id: data.clienteId },
+      prisma.cliente.findFirst({
+        where: { id: data.clienteId, empresaId },
         select: { nombre: true, cuit: true, dni: true, condicionIva: true },
       }),
     ])
@@ -121,12 +121,27 @@ async function normalizarPayload(body: unknown, empresaId: number): Promise<Fact
 
 export async function POST(request: NextRequest) {
   try {
-    const usuario = await verificarToken(request)
-    if (!usuario) return NextResponse.json({ error: "No autorizado" }, { status: 401 })
+    const auth = await getAuthContext(request)
+    if (!auth.ok) return auth.response
+    const empresaId = auth.auth.empresaId
 
     const body = await request.json()
+    const validacionPrevia = payloadUnionSchema.safeParse(body)
+    if (!validacionPrevia.success) {
+      return NextResponse.json(
+        { error: "Datos inválidos", detalles: validacionPrevia.error.errors },
+        { status: 400 },
+      )
+    }
+    if ("clienteId" in validacionPrevia.data) {
+      const clientePropio = await prisma.cliente.findFirst({
+        where: { id: validacionPrevia.data.clienteId, empresaId },
+        select: { id: true },
+      })
+      if (!clientePropio) return NextResponse.json({ error: "No encontrado" }, { status: 404 })
+    }
 
-    const payload = await normalizarPayload(body, usuario.empresaId)
+    const payload = await normalizarPayload(body, empresaId)
     if (!payload) {
       const validacion = payloadUnionSchema.safeParse(body)
       return NextResponse.json(
@@ -140,7 +155,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: errorAfip }, { status: 400 })
     }
 
-    const fiscalCtx = await getFiscalEmissionContext(usuario.empresaId)
+    const fiscalCtx = await getFiscalEmissionContext(empresaId)
     payload.jurisdiccion = payload.jurisdiccion ?? fiscalCtx.jurisdiccion
     payload.emisorAgente = payload.emisorAgente ?? fiscalCtx.emisorAgente
 
@@ -156,8 +171,8 @@ export async function POST(request: NextRequest) {
     }
 
     const facturaDb = resultado.facturaId
-      ? await prisma.factura.findUnique({
-          where: { id: resultado.facturaId },
+      ? await prisma.factura.findFirst({
+          where: { id: resultado.facturaId, empresaId },
           select: { tipoCbte: true, modalidadAuth: true },
         })
       : null

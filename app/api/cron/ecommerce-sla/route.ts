@@ -1,14 +1,12 @@
-import { NextResponse } from "next/server"
+import { type NextRequest, NextResponse } from "next/server"
 import { checkEcommerceStockSLA } from "@/lib/ecommerce/stock-alerts-sla"
+import { requireCronAuth } from "@/lib/auth/cron-guard"
 
 export const dynamic = "force-dynamic"
 
-export async function GET(request: Request) {
-  // En un entorno real, validar Authorization o un secret para cron.
-  const authHeader = request.headers.get("authorization")
-  if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
-    return NextResponse.json({ error: "No autorizado" }, { status: 401 })
-  }
+export async function GET(request: NextRequest) {
+  const denied = requireCronAuth(request)
+  if (denied) return denied
 
   try {
     const result = await checkEcommerceStockSLA()

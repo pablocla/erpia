@@ -2,6 +2,7 @@ import { type NextRequest, NextResponse } from "next/server"
 import { z } from "zod"
 import { logError } from "@/lib/monitoring/error-logger"
 import { EcommerceCheckoutError, procesarCheckoutEcommerce } from "@/lib/ecommerce/checkout-service"
+import { getAuthContext } from "@/lib/auth/empresa-guard"
 
 const lineaSchema = z.object({
   productoId: z.number().int().positive(),
@@ -33,6 +34,9 @@ const checkoutSchema = z.object({
 
 export async function POST(request: NextRequest) {
   try {
+    const auth = await getAuthContext(request)
+    if (!auth.ok) return auth.response
+
     const body = await request.json()
     const parsed = checkoutSchema.safeParse(body)
 
@@ -40,7 +44,14 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Datos invalidos", detalles: parsed.error.errors }, { status: 400 })
     }
 
-    const result = await procesarCheckoutEcommerce(parsed.data)
+    if (parsed.data.empresaId !== auth.auth.empresaId) {
+      return NextResponse.json({ error: "No encontrado" }, { status: 404 })
+    }
+
+    const result = await procesarCheckoutEcommerce({
+      ...parsed.data,
+      empresaId: auth.auth.empresaId,
+    })
     return NextResponse.json(result, { status: 201 })
   } catch (error) {
     if (error instanceof EcommerceCheckoutError) {

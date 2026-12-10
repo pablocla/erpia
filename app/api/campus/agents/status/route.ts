@@ -3,7 +3,8 @@
  * Returns current status of all registered agents for the campus 2D view.
  */
 
-import { NextResponse } from "next/server"
+import { type NextRequest, NextResponse } from "next/server"
+import { getAuthContext } from "@/lib/auth/empresa-guard"
 
 // Agent configs matching the real agent-registry (hardcoded for now to avoid
 // importing the full agent system which has side effects via bootstrap.ts)
@@ -88,7 +89,10 @@ const CAMPUS_AGENTS = [
   },
 ]
 
-export async function GET() {
+export async function GET(request: NextRequest) {
+  const auth = await getAuthContext(request)
+  if (!auth.ok) return auth.response
+
   // Simulate some agents being active
   const now = new Date()
   const hour = now.getHours()

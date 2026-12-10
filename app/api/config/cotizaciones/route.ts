@@ -3,6 +3,7 @@ import { verificarToken } from "@/lib/auth/middleware"
 import { cotizacionService } from "@/lib/config/cotizacion-service"
 import { z } from "zod"
 
+import { getAuthContext } from "@/lib/auth/empresa-guard"
 const registrarSchema = z.object({
   monedaId: z.number().int().positive(),
   fecha: z.string(),
@@ -26,6 +27,9 @@ const fetchSchema = z.object({
 // ─── GET — List cotizaciones ────────────────────────────────────────────────
 
 export async function GET(request: NextRequest) {
+  const auth = await getAuthContext(request)
+  if (!auth.ok) return auth.response
+
   try {
     const usuario = await verificarToken(request)
     if (!usuario) return NextResponse.json({ error: "No autorizado" }, { status: 401 })
@@ -55,6 +59,9 @@ export async function GET(request: NextRequest) {
 // ─── POST — Register rate, convert, or fetch ────────────────────────────────
 
 export async function POST(request: NextRequest) {
+  const auth = await getAuthContext(request)
+  if (!auth.ok) return auth.response
+
   try {
     const usuario = await verificarToken(request)
     if (!usuario) return NextResponse.json({ error: "No autorizado" }, { status: 401 })

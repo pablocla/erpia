@@ -1,6 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { verificarAutenticacion, crearRespuestaNoAutorizado } from "@/lib/auth/middleware"
 import { AuthService } from "@/lib/auth/auth-service"
+import { getAuthContext } from "@/lib/auth/empresa-guard"
 import { z } from "zod"
 
 const cambiarPasswordSchema = z.object({
@@ -10,11 +10,8 @@ const cambiarPasswordSchema = z.object({
 
 export async function POST(request: NextRequest) {
   try {
-    const auth = await verificarAutenticacion(request)
-
-    if (!auth.autenticado) {
-      return crearRespuestaNoAutorizado(auth.error)
-    }
+    const auth = await getAuthContext(request)
+    if (!auth.ok) return auth.response
 
     const body = await request.json()
 
@@ -27,7 +24,7 @@ export async function POST(request: NextRequest) {
     const { passwordActual, passwordNueva } = validacion.data
 
     const authService = new AuthService()
-    const resultado = await authService.cambiarPassword(auth.usuario.userId, passwordActual, passwordNueva)
+    const resultado = await authService.cambiarPassword(auth.auth.userId, passwordActual, passwordNueva)
 
     if (!resultado.success) {
       return NextResponse.json({ error: resultado.error }, { status: 400 })

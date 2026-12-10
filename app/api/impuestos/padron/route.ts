@@ -4,6 +4,7 @@ import { padronService } from "@/lib/impuestos/padron-service"
 import type { OrganismoSoportado } from "@/lib/impuestos/padron-service"
 import { z } from "zod"
 
+import { getAuthContext } from "@/lib/auth/empresa-guard"
 const importarSchema = z.object({
   organismo: z.enum(["ARBA", "AGIP", "DGR_SF", "DGR_CBA", "DGR_MZA"]),
   tipoRegimen: z.string().default("percepcion_iibb"),
@@ -18,6 +19,9 @@ const consultaSchema = z.object({
 // ─── GET — Listar padrones / consultar CUIT / estadísticas ─────────────────
 
 export async function GET(request: NextRequest) {
+  const auth = await getAuthContext(request)
+  if (!auth.ok) return auth.response
+
   try {
     const usuario = await verificarToken(request)
     if (!usuario) return NextResponse.json({ error: "No autorizado" }, { status: 401 })
@@ -64,6 +68,9 @@ export async function GET(request: NextRequest) {
 // ─── POST — Importar CSV / Consultar alícuota específica ───────────────────
 
 export async function POST(request: NextRequest) {
+  const auth = await getAuthContext(request)
+  if (!auth.ok) return auth.response
+
   try {
     const usuario = await verificarToken(request)
     if (!usuario) return NextResponse.json({ error: "No autorizado" }, { status: 401 })

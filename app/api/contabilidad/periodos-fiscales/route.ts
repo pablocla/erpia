@@ -3,6 +3,7 @@ import { verificarToken } from "@/lib/auth/middleware"
 import { periodoFiscalService } from "@/lib/contabilidad/periodo-fiscal-service"
 import { z } from "zod"
 
+import { getAuthContext } from "@/lib/auth/empresa-guard"
 const cierreSchema = z.object({
   mes: z.number().int().min(1).max(12),
   anio: z.number().int().min(2020).max(2100),
@@ -17,6 +18,9 @@ const reabrirSchema = z.object({
 // ─── GET — List fiscal periods for the empresa ───────────────────────────────
 
 export async function GET(request: NextRequest) {
+  const auth = await getAuthContext(request)
+  if (!auth.ok) return auth.response
+
   try {
     const usuario = await verificarToken(request)
     if (!usuario) return NextResponse.json({ error: "No autorizado" }, { status: 401 })
@@ -41,6 +45,9 @@ export async function GET(request: NextRequest) {
 // ─── POST — Close a fiscal period ────────────────────────────────────────────
 
 export async function POST(request: NextRequest) {
+  const auth = await getAuthContext(request)
+  if (!auth.ok) return auth.response
+
   try {
     const usuario = await verificarToken(request)
     if (!usuario) return NextResponse.json({ error: "No autorizado" }, { status: 401 })
@@ -73,6 +80,9 @@ export async function POST(request: NextRequest) {
 // ─── PATCH — Reopen a closed period ──────────────────────────────────────────
 
 export async function PATCH(request: NextRequest) {
+  const auth = await getAuthContext(request)
+  if (!auth.ok) return auth.response
+
   try {
     const usuario = await verificarToken(request)
     if (!usuario) return NextResponse.json({ error: "No autorizado" }, { status: 401 })

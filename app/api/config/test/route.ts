@@ -1,8 +1,12 @@
-import { NextResponse } from "next/server"
+import { type NextRequest, NextResponse } from "next/server"
 import { config } from "@/lib/config"
+import { getAuthContext } from "@/lib/auth/empresa-guard"
 
 // Endpoint para verificar la configuración (solo en desarrollo)
-export async function GET() {
+export async function GET(request: NextRequest) {
+  const auth = await getAuthContext(request)
+  if (!auth.ok) return auth.response
+
   if (process.env.NODE_ENV === "production") {
     return NextResponse.json({ error: "No disponible en producción" }, { status: 403 })
   }
